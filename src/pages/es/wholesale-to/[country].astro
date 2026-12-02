@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { spanishMarketLandingPages } from '../../../data/spanishMarketLandingPages';
+import { getWhatsAppUrl } from '../../../lib/whatsapp';
+
+export function getStaticPaths() {
+  return spanishMarketLandingPages.map((market) => ({
+    params: { country: market.slug },
+    props: { market },
+  }));
+}
+const { market } = Astro.props as { market: (typeof spanishMarketLandingPages)[number] };
+const pageUrl = `https://www.fitcloo.com/es/wholesale-to/${market.slug}/`;
+const whatsappUrl = getWhatsAppUrl({ customMessage: market.message });
+const faq = [
+  ['¿Cuál es el pedido mínimo para los modelos en stock?', 'Unos 50 conjuntos o 50 prendas por modelo son una referencia habitual. Para algunas referencias se pueden consultar pruebas desde 20 prendas por modelo, siempre sujetas al stock. Los conjuntos se cuentan por conjuntos. Los requisitos de marca y de OEM se confirman por separado.'],
+  ...market.questions,
+];
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://www.fitcloo.com/es/' },
+      { '@type': 'ListItem', position: 2, name: market.name, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: market.headline,
+    url: pageUrl,
+    provider: { '@id': 'https://www.fitcloo.com/#organization' },
+    areaServed: { '@type': 'Country', name: market.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([question, answer]) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={market.title}
+  seoTitle={market.title}
+  description={market.description}
+  canonicalURL={pageUrl}
+  lang="es"
+  image="https://www.fitcloo.com/images/products/shared/ready-stock-warehouse.webp"
+  structuredData={structuredData}
+  autoArticleSchema={false}
+>
+  <article class="bg-[#070707] text-white">
+    <header class="mx-auto max-w-[1320px] px-6 py-16 md:px-10 md:py-24">
+      <nav aria-label="Ruta de navegación" class="mb-10 text-sm text-white/70">
+        <a href="/es/" class="underline underline-offset-4">Inicio</a><span aria-hidden="true"> / </span><span aria-current="page">{market.name}</span>
+      </nav>
+      <p class="mb-4 text-sm font-semibold text-[#d8b456]">Compra B2B desde China</p>
+      <h1 class="max-w-4xl text-4xl font-semibold leading-tight md:text-6xl">{market.headline}</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed text-white/80">{market.lead}</p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href="/es/ready-stock-activewear/" class="rounded border border-[#d8b456] bg-[#d8b456] px-5 py-3 font-semibold text-black">Ver modelos en stock</a>
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="rounded border border-white/40 px-5 py-3 font-medium">Cotizar por WhatsApp</a>
+      </div>
+    </header>
+    <section class="border-y border-white/10 bg-[#111111]">
+      <div class="mx-auto grid max-w-[1320px] gap-8 px-6 py-14 md:grid-cols-3 md:px-10">
+        <div><h2 class="text-xl font-semibold">Stock listo para consultar</h2><p class="mt-3 leading-relaxed text-white/75">Elige modelos del catálogo y confirma existencias por talla y color antes de cerrar el pedido.</p></div>
+        <div><h2 class="text-xl font-semibold"><a href="/es/private-label-activewear/" class="underline underline-offset-4">Marca privada</a></h2><p class="mt-3 leading-relaxed text-white/75">Consulta logo, etiquetas y embalaje en las referencias que admiten personalización.</p></div>
+        <div><h2 class="text-xl font-semibold"><a href="/es/oem-activewear-manufacturer/" class="underline underline-offset-4">Desarrollo OEM/ODM</a></h2><p class="mt-3 leading-relaxed text-white/75">Comparte una ficha técnica o un brief si necesitas cambiar el patrón, el tejido o la construcción.</p></div>
+      </div>
+    </section>
+    <div class="mx-auto max-w-[1320px] px-6 py-14 md:px-10">
+      <div class="grid gap-8 md:grid-cols-3">
+        {market.sections.map(([title, body]) => (
+          <section class="rounded-lg border border-white/15 p-6">
+            <h2 class="text-xl font-semibold">{title}</h2>
+            <p class="mt-3 leading-relaxed text-white/75">{body}</p>
+          </section>
+        ))}
+      </div>
+      <p class="mt-8"><a href={market.guide[0]} class="text-[#d8b456] underline underline-offset-4">{market.guide[1]}</a></p>
+      <section class="mt-14 max-w-4xl" aria-labelledby="market-faq">
+        <h2 id="market-faq" class="text-2xl font-semibold">Preguntas frecuentes de compradores</h2>
+        {faq.map(([question, answer]) => (
+          <details class="mt-4 rounded border border-white/15 p-4">
+            <summary class="cursor-pointer font-medium">{question}</summary>
+            <p class="mt-3 leading-relaxed text-white/75">{answer}</p>
+          </details>
+        ))}
+        <a href="/es/contact/" class="mt-8 inline-block rounded bg-[#d8b456] px-5 py-3 font-semibold text-black">Enviar solicitud de cotización</a>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

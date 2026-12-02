@@ -1,6 +1,7 @@
 import { intelligenceCategories } from '../data/intelligence';
 import { productCategories } from '../data/productCategories';
 import { marketLandingPaths } from '../data/marketLandingPages';
+import { spanishMarketLandingPaths } from '../data/spanishMarketLandingPages';
 import { spanishCategoryPages } from '../content/es/categories';
 import { spanishProducts } from '../content/es/products';
 import { spanishGuides } from '../content/es/guides';
@@ -181,6 +182,7 @@ const urls = Array.from(
     ...productDetailPages,
     ...blogPages,
     ...marketLandingPaths,
+    ...spanishMarketLandingPaths,
   ]),
 ).sort();
 

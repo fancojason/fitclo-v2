@@ -119,6 +119,7 @@ export const marketLandingPages: MarketLandingPage[] = [
     resourceLinks: [
       ['Australia wholesale gym wear sourcing guide', 'Compare activewear buying routes, product categories and the information needed for a useful quotation.', '/blogs/wholesale-gym-wear-australia-sourcing-guide/'],
       ['Australian private-label activewear guide', 'Review samples, branding choices, specifications and bulk-production checkpoints.', '/blogs/private-label-activewear-manufacturer-australia/'],
+      ['Yoga and studio activewear for New Zealand', 'Use the New Zealand buying brief when your delivery destination is in New Zealand.', '/wholesale-to/new-zealand/'],
       ['Sustainable activewear sourcing in Australia', 'Prepare evidence-based material and supplier questions without relying on vague sustainability claims.', '/blogs/sustainable-activewear-manufacturer-australia/'],
     ],
     additionalFaqs: [
@@ -212,6 +213,9 @@ export const marketLandingPages: MarketLandingPage[] = [
     seoTitle: 'Boutique Activewear Sourcing for Singapore | Fitclo',
     metaDescription: 'Build a focused activewear assortment for Singapore boutiques, studios and wellness brands. Compare samples, fabric feel, fit, branding and shipping scope.',
     headline: 'Boutique activewear sourcing for Singapore brands.',
+    resourceLinks: [
+      ['Gym sets and private-label activewear for Malaysia', 'Find the right briefing steps for a Malaysian delivery destination.', '/wholesale-to/malaysia/'],
+    ],
   },
   {
     slug: 'saudi-arabia',
@@ -256,6 +260,54 @@ export const marketLandingPages: MarketLandingPage[] = [
     seoTitle: 'Ready-Stock & OEM Activewear for Poland | Fitclo',
     metaDescription: 'Plan fitness and yoga ranges for Polish activewear brands. Compare current ready-stock styles with private-label and OEM routes, samples and delivery scope.',
     headline: 'Ready-stock and OEM activewear sourcing for Polish brands.',
+  },
+  {
+    slug: 'malaysia',
+    name: 'Malaysia',
+    buyerFocus: 'Online activewear sellers and fitness boutiques planning a focused range of coordinated training sets, leggings or sports bras.',
+    launchContext: 'Use a shared colour palette across a small launch assortment and check which sizes can be replenished before promoting a style online.',
+    planningPriorities: ['List each style code and the quantities you want by colour and size.', 'Confirm the logo method on the selected fabric before ordering branded stock.', 'Send the exact Malaysian postcode so the delivery scope can be quoted.'],
+    faqFocus: 'activewear boutiques and online sellers in Malaysia',
+    seoTitle: 'Wholesale Gym Sets and Private Label Activewear for Malaysia | Fitclo',
+    metaDescription: 'Source gym sets, leggings and sports bras for Malaysia from Fitclo in China. Check stock, size splits, samples, private-label options and freight scope.',
+    headline: 'Wholesale gym sets and private-label activewear for Malaysia.',
+    quickAnswer: 'Fitclo is based in Guangzhou, China. Malaysian buyers can request coordinated gym sets from current stock, check which styles accept branding and discuss custom development separately. Send style codes, a colour and size breakdown, and your delivery postcode for a quote.',
+    localPlanningTitle: 'Plan a Malaysian online launch around the stock you can confirm.',
+    localPlanningIntro: 'Check which combinations can ship together before committing to a launch date or taking customer pre-orders.',
+    localPlanningCards: [
+      ['Match sets before ordering', 'Confirm which top and bottom belong to the same style and whether different top and bottom sizes can be packed as a set. Ask for a stock check for the full size and colour breakdown.'],
+      ['Test branding on the chosen style', 'Send logo art and position. Ask for a physical sample or application trial if the logo sits on a high-stretch area such as a waistband.'],
+      ['Quote to your exact delivery address', 'State the city and postcode and whether delivery is in Peninsular Malaysia, Sabah or Sarawak. Ask for quotes on the same named place, with import and final-delivery responsibilities identified.'],
+    ],
+    resourceLinks: [
+      ['Wholesale matching sets with mixed sizes', 'Prepare the top and bottom size breakdown before requesting stock.', '/blogs/activewear-matching-sets-mixed-sizes-wholesale/'],
+      ['Ready-stock activewear catalogue', 'Shortlist models using the catalogue style codes.', '/ready-to-ship/'],
+    ],
+    additionalFaqs: [{ question: 'Can I quote a first order and future replenishment together?', answer: 'Send your initial size and colour allocations and the timing of a possible reorder. The initial proposal can include a separate replenishment plan. Future stock and branding terms should be reconfirmed when you reorder.' }],
+  },
+  {
+    slug: 'new-zealand',
+    name: 'New Zealand',
+    buyerFocus: 'Yoga and Pilates studios, independent activewear labels and small retailers building a first range or studio collection.',
+    launchContext: 'Start with the activity and size mix you need to serve, then use samples to choose a small group of styles that can be ordered together.',
+    planningPriorities: ['Shortlist a coordinated set and a separate style that suits your studio or store.', 'Check garment measurements and fit on a sample before setting your size allocation.', 'Compare sample freight and the later bulk delivery quote as separate costs.'],
+    faqFocus: 'studio owners, fitness retailers and activewear brands in New Zealand',
+    seoTitle: 'Yoga and Studio Activewear Wholesale for New Zealand | Fitclo',
+    metaDescription: 'Plan yoga and Pilates activewear for New Zealand studios and boutiques. Shortlist ready-stock styles, review fit samples and request a landed quote.',
+    headline: 'Yoga and studio activewear for New Zealand brands.',
+    quickAnswer: 'Fitclo works with buyers from Guangzhou, China. New Zealand buyers can use the ready-stock catalogue to shortlist studio styles, request fit samples and confirm whether the selected garments are suitable for private label. Provide your postcode and quantities for a shipment quote.',
+    localPlanningTitle: 'Build a studio assortment you can sample and reorder.',
+    localPlanningIntro: 'A focused first order gives you a clearer way to compare fit and see which styles merit a repeat buy.',
+    localPlanningCards: [
+      ['Fit for the class your customers take', 'Check waistband stability and coverage through the movements used in your classes. Use garment measurements and the approved sample to document fit feedback.'],
+      ['Track the units you plan to replenish', 'Record style, colour and size separately for sets and standalone garments. Request a fresh stock check before repeating a launch style.'],
+      ['Separate sample and carton freight', 'Provide the receiving postcode, desired delivery date and carton assumptions. Compare the named place, freight responsibilities and any excluded charges for the sample and bulk shipment separately.'],
+    ],
+    resourceLinks: [
+      ['Private-label Pilates clothing guide', 'Review the product choices behind a studio collection.', '/blogs/private-label-pilates-clothing-manufacturer-guide/'],
+      ['Activewear sizing and grading guide', 'Compare garment measurements before selecting the size mix.', '/blogs/activewear-sizing-and-grading-guide/'],
+    ],
+    additionalFaqs: [{ question: 'What should a New Zealand studio confirm on its first fit sample?', answer: 'Confirm the garment measurements, coverage and movement in the intended activity. Record the style code, size, fabric reference and any logo placement changes with the sample approval.' }],
   },
 ];
 

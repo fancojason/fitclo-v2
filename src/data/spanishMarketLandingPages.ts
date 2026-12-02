@@ -37,6 +37,30 @@ export const spanishMarketLandingPages = [
     ],
     guide: ['/blogs/latin-america-logistics-miami/', 'Lee la guía sobre consolidación por Miami (en inglés)'],
   },
+  {
+    slug: "colombia",
+    name: "Colombia",
+    title: "Ropa deportiva de marca privada y al por mayor para Colombia | Fitclo",
+    headline: "Ropa deportiva al por mayor para marcas de Colombia",
+    description: "Prepara tu primer pedido de conjuntos, leggings y tops para Colombia. Comprueba tallas, stock, muestras y opciones de marca privada en Fitclo.",
+    lead: "Fitclo fabrica en Guangzhou, China. Si estás preparando una colección para Colombia, puedes comparar una selección de stock con una propuesta de marca privada o de desarrollo. Detalla las prendas que necesitas y el reparto por color y talla antes de cotizar.",
+    message: "Hola Fitclo, estoy preparando un pedido para Colombia. Quiero cotizar conjuntos o prendas por separado, muestras, personalización y entrega en:",
+    sections: [["Define cómo vas a vender los conjuntos", "Indica si tu tienda venderá el conjunto cerrado o el top y el legging por separado. Envía los SKU y el reparto por talla de cada componente. Si necesitas combinar tallas distintas, pregunta si la referencia se puede vender de esa forma y confirma el stock."], ["Comprueba el ajuste antes de preparar tu catálogo", "Pide una tabla de medidas de la prenda y revisa la muestra en movimiento. Registra la talla y las medidas con las que vas a publicar la ficha. Para añadir un logo, confirma su posición, tamaño, acabado y resultado sobre el tejido elegido."], ["Solicita una cotización con un destino definido", "Incluye municipio, departamento, código postal, fecha deseada y datos del consignatario cuando estén disponibles. Pide que la propuesta separe prendas, personalización y transporte y detalle quién se hace cargo de cada tramo."]],
+    questions: [["¿Se pueden mezclar tallas y colores en el pedido?", "La combinación depende de cada referencia y del stock. Comparte el reparto por SKU y confirma si el conjunto se prepara como unidad cerrada."], ["¿Cuándo conviene pasar de marca privada a OEM?", "Si necesitas cambiar el patrón, las medidas o la construcción, prepara una ficha o brief de desarrollo. Los modelos existentes con logo y un producto nuevo se cotizan por separado."]],
+    guide: ["/es/guias/marca-privada-vs-oem-odm/", "Compara marca privada, OEM y ODM"],
+  },
+  {
+    slug: "ecuador",
+    name: "Ecuador",
+    title: "Ropa deportiva al por mayor para Ecuador: stock y cotización | Fitclo",
+    headline: "Stock y marca privada de ropa deportiva para compradores de Ecuador",
+    description: "Prepara una cotización de ropa deportiva para Ecuador con SKU, cantidades, muestras, etiquetado, cajas y un lugar de entrega acordado.",
+    lead: "Fitclo fabrica en Guangzhou, China. Para comparar una compra de ropa deportiva con destino a Ecuador, confirma primero las referencias y el alcance de la personalización. Envía el destino exacto y aclara si utilizarás tu propio agente de carga.",
+    message: "Hola Fitclo, quiero cotizar ropa deportiva para Ecuador. Enviaré los SKU, tallas, cantidades, requisitos de marca y lugar de entrega.",
+    sections: [["Organiza cada referencia antes de pedir el precio", "Separa conjuntos de prendas individuales y anota SKU, cantidades por color y talla y requisitos de marca. Para comprobar ajuste o acabado, indica qué muestras necesitas y qué cambios deben aprobarse antes de cotizar producción."], ["Compara propuestas que terminen en el mismo lugar", "Indica el destino final en Ecuador o el punto de entrega a tu agente. Pide el lugar convenido, la modalidad de transporte y una lista de gastos incluidos y excluidos. Confirma con tu operador quién gestiona la importación y el tramo final."], ["Prepara los datos del despacho con tu agente", "Confirma los datos de factura y lista de empaque que requiere tu operador. Antes del despacho, solicita dimensiones, peso, número de cajas y cantidades previstas. Usa esos datos para revisar que la propuesta de transporte corresponde al pedido final."]],
+    questions: [["¿Qué información necesita Fitclo para cotizar Ecuador?", "Comparte la referencia, el reparto por color y talla, el alcance de personalización y la ciudad y código postal o dirección de tu agente. Indica si la consulta es para una muestra o un pedido comercial."], ["¿Se puede coordinar el pedido con mi agente de carga?", "Envía su dirección e instrucciones de recepción. Confirma el punto de entrega, las cajas, los documentos y las responsabilidades antes de autorizar el despacho."]],
+    guide: ["/es/blogs/activewear-manufacturer-ecuador-import-planning/", "Consulta la guía de planificación de importación para Ecuador"],
+  },
 ] as const;
 
 export const spanishMarketLandingPaths = spanishMarketLandingPages.map(({ slug }) => `/es/wholesale-to/${slug}/`);

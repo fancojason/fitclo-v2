@@ -32,6 +32,7 @@ export const oemSpanishPage = {
     'Utiliza controles de inspección y revisión final del embalaje acordes con los requisitos confirmados del pedido.',
   ],
   faqs: [
+    { question: '¿Qué documentos guardo al aprobar una muestra OEM?', answer: 'Guarda el identificador de la muestra, la tabla de medidas con tolerancias, la referencia del tejido, la versión del arte y las correcciones pendientes. Si cambia el material o la construcción, acuerda por escrito qué se debe validar de nuevo antes de producir el pedido.' },
     { question: '¿Qué es la fabricación OEM de ropa deportiva?', answer: 'Es una modalidad en la que el comprador aporta o aprueba requisitos específicos como diseño, materiales, medidas, marca y embalaje, y el fabricante desarrolla y produce conforme a ese brief.' },
     { question: '¿Puedo iniciar un proyecto OEM sin un tech pack completo?', answer: 'Puedes comenzar con referencias y objetivos de producto, pero un brief técnico más claro reduce ambigüedades. Fitclo puede ayudarte a identificar la información necesaria antes del muestreo.' },
     { question: '¿Qué debo aprobar antes de la producción?', answer: 'Aprueba la muestra correspondiente, tejido, medidas, color, construcción, ubicación del logo, etiquetas, etiquetas colgantes y requisitos de embalaje en una referencia documentada.' },

@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { normalizeCloudflareEmail } from './normalize-cloudflare-email.mjs';
 
 const origin = 'https://www.fitcloo.com';
 const keyLocation = `${origin}/indexnow-key.txt`;
@@ -58,7 +59,12 @@ const verify = async ({url, kind}) => {
   }
   if (kind !== 'removed') {
     const built = await readFile(htmlPath(newDir, url), 'utf8');
-    if (meaningful(await response.text()) !== meaningful(built)) {
+    const live = await response.text();
+    const robotsHeader = response.headers.get('x-robots-tag') ?? '';
+    if (canonicalOf(live) !== url || hasNoindex(live) || /\b(?:noindex|none)\b/i.test(robotsHeader)) {
+      throw new Error(`Live page is not indexable under its canonical URL: ${url}`);
+    }
+    if (meaningful(normalizeCloudflareEmail(live)) !== meaningful(built)) {
       throw new Error(`Production content does not match this build: ${url}`);
     }
   }

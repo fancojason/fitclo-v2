@@ -147,8 +147,8 @@ export const spanishCategoryPages: SpanishCategory[] = [
     eyebrow: 'PLANIFICACIÓN DE SURTIDO PARA COMPRADORES B2B', title: 'ropa deportiva al por mayor',
     seoTitle: 'Ropa Deportiva al por Mayor | Surtido y Marca Privada | Fitclo',
     description: 'Planifica un surtido mayorista con Fitclo: compara prendas y conjuntos, SKU, MOQ verificado, tallas, muestras y personalización antes de comprar.',
-    heroTitle: 'Ropa deportiva al por mayor: organiza el surtido antes de confirmar cantidades.',
-    heroText: 'Para una tienda, estudio o marca, comprar varias referencias exige decidir qué función cumple cada una en la colección. Esta guía comercial ayuda a comparar prendas individuales y conjuntos, organizar SKU y preparar una solicitud de cotización. El catálogo de stock disponible permite después filtrar modelos y consultar sus colores y tallas actuales.',
+    heroTitle: 'Ropa deportiva de mujer al por mayor: stock y opciones de marca privada',
+    heroText: 'Si buscas leggings, sujetadores o conjuntos deportivos de mujer para una primera compra, filtra el catálogo de stock y anota los SKU que te interesan. Consulta qué referencias permiten un pedido de prueba y si admiten tu logo. Fitclo confirma cantidades, colores, tallas y opciones de marca según el modelo y el stock disponible.',
     productCodes: ['FC-LEG-103', 'FC-BRA-127', 'TZ4510-14'],
     productTranslations: {
       'FC-LEG-103': { name: 'Leggings de cintura alta', description: 'Una referencia de prenda individual para organizar el surtido por categoría. Confirma talla, color y condiciones para el código elegido.' },
@@ -168,7 +168,7 @@ export const spanishCategoryPages: SpanishCategory[] = [
       { question: '¿Puedo incorporar mi marca a los productos mayoristas?', answer: 'Las opciones de logo, etiquetas, etiquetas colgantes y embalaje se revisan sobre los modelos elegidos. Envía archivos y ubicaciones para definir la modalidad de marca privada y la muestra correspondiente.' },
       { question: '¿Qué información facilita una cotización útil?', answer: 'Envía códigos, cantidades por SKU, colores, tallas, muestras necesarias, requisitos de marca y destino. Separa cualquier cambio de diseño OEM/ODM de la selección de stock para que las condiciones puedan revisarse correctamente.' },
     ],
-    catalogPath: '/es/ready-stock-activewear/', catalogLabel: 'Filtrar modelos del programa de stock',
+    catalogPath: '/es/ready-stock-activewear/', catalogLabel: 'Ver modelos en stock y consultar el pedido mínimo',
     sources: ['src/data/productCatalog.ts: FC-LEG-103, FC-BRA-127, TZ4510-14', 'src/data/readyStockCatalog.ts', 'src/data/categorySourcingLandingPages.ts: sample and branding process', 'src/components/ReadyStockCatalog.astro'],
   },
   {

@@ -28,6 +28,20 @@ export default function russianMirrors({prefix='ru', language='ru', ogLocale='ru
       const canonical = site+target;
       const original = readFileSync(file,'utf8');
       const document = parse(original);
+      if (source === '/products/matching-sets/') {
+        // Locale mirrors copy the English HTML; keep this English-only change out of them.
+        const find = (node, match) => match(node) ? node : (node.childNodes || []).map(child => find(child, match)).find(Boolean);
+        const routes = find(document, node => node.attrs?.some(attr => attr.name === 'aria-labelledby' && attr.value === 'matching-sets-sourcing-routes'));
+        const heroCtas = find(document, node => node.attrs?.some(attr => attr.name === 'data-matching-sets-hero-ctas'));
+        if (!routes || !heroCtas) throw new Error('Missing English-only matching sets elements in locale mirror source');
+        routes.parentNode.childNodes = routes.parentNode.childNodes.filter(node => node !== routes);
+        const primary = heroCtas.childNodes.find(node => node.tagName === 'a');
+        const classes = primary.attrs.find(attr => attr.name === 'class');
+        classes.value = 'mt-9 ' + classes.value;
+        primary.childNodes.find(node => node.nodeName === '#text').value = 'REQUEST PRODUCT DEVELOPMENT';
+        primary.parentNode = heroCtas.parentNode;
+        heroCtas.parentNode.childNodes.splice(heroCtas.parentNode.childNodes.indexOf(heroCtas), 1, primary);
+      }
       const alternates = [];
       const whatsapp = (value, sku) => {
         if (!/^https:\/\/(?:api\.whatsapp\.com|wa\.me)\//.test(value)) return value;

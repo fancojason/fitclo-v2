@@ -135,7 +135,7 @@ const lastModifiedByPath = new Map<string, string>([
   ['/premium-womens-activewear-manufacturer-china/', '2026-07-27'],
   ['/products/', '2026-07-23'],
   ['/products/capri-workout-set/', '2026-07-23'],
-  ['/products/matching-sets/', '2026-07-23'],
+  ['/products/matching-sets/', '2026-12-10'],
   ['/products/racerback-tennis-skirt-set/', '2026-07-23'],
   ['/products/three-quarter-sleeve-capri-workout-set/', '2026-07-23'],
   ['/products/premium-3-piece-yoga-set/', '2026-07-28'],

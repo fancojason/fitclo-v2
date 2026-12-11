@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { productCategories } from '../../data/productCategories';
 
 const pageUrl = 'https://www.fitcloo.com/ru/china-activewear-manufacturer-russia/';
-const englishUrl = 'https://www.fitcloo.com/premium-womens-activewear-manufacturer-china/';
 const whatsAppMessage = encodeURIComponent(
   'Hello Fitclo, I am sourcing private label activewear for Russia. Please send MOQ, ready stock styles, samples and wholesale pricing.',
 );
@@ -92,11 +91,7 @@ const structuredData = [
   canonicalURL={pageUrl}
   image="https://www.fitcloo.com/images/product-categories/product-catalog-showroom-hero-v2.webp"
   structuredData={structuredData}
-  alternateLinks={[
-    { hreflang: 'ru', href: pageUrl },
-    { hreflang: 'en', href: englishUrl },
-    { hreflang: 'x-default', href: englishUrl },
-  ]}
+  alternateLinks={[]}
 >
   <article class="bg-[#050505] text-white">
     <section class="relative min-h-[680px] overflow-hidden border-b border-[#d8b456]/20">

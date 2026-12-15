@@ -1,0 +1,25 @@
+import reference from '../data/llms-reference.txt?raw';
+import { supplier as s } from '../data/supplier';
+
+export function GET() {
+  const facts = [
+    '## Supplier facts',
+    '',
+    `[Ordering terms and verification guide](${s.url}) — reviewed ${s.updated}.`,
+    s.summary,
+    '',
+    ...s.routes.flatMap(r => [
+      `### [${r.name}](${s.url}#${r.id})`,
+      r.description, ...r.terms.map(t => '- '+t), r.ask, ''
+    ]),
+    s.shipping,
+    '',
+    '## Buyer verification',
+    '',
+    ...s.checks.map(([name,href,detail]) => `- [${name}](${new URL(href,s.url).href}): ${detail}`),
+    ''
+  ].join('\n');
+  return new Response(reference.replace('## Primary Topics', facts+'\n## Primary Topics'), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
+}

@@ -1,3 +1,5 @@
+import { aiReferral } from './ai-referral.mjs';
+
 const attributionKey = 'fitclo-inquiry-attribution';
 const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 let visit: Record<string, string>;
@@ -7,7 +9,9 @@ type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknow
 export function trackInquiryEvent(eventName: string, parameters: Record<string, string> = {}) {
   const language = document.documentElement.lang || 'en';
   const analytics = window as AnalyticsWindow;
+  const source = aiReferral(visit?.ai_source);
   const eventParameters = {
+    ...(source ? { ai_source: source } : {}),
     language,
     site_language: language,
     page_path: window.location.pathname,
@@ -22,6 +26,10 @@ export function trackInquiryEvent(eventName: string, parameters: Record<string, 
 export function initInquiryTracking() {
   if (document.documentElement.dataset.inquiryTracking === 'ready') return;
   document.documentElement.dataset.inquiryTracking = 'ready';
+  const url = new URL(window.location.href);
+  if (aiReferral(url.searchParams.get('utm_source') || '', document.referrer)) {
+    trackInquiryEvent('ai_referral_landing');
+  }
   const startedForms = new WeakSet<HTMLFormElement>();
   const invalidForms = new WeakSet<HTMLFormElement>();
   const findForm = (target: EventTarget | null) =>
@@ -70,7 +78,10 @@ export function initInquiryAttribution() {
   try { stored = JSON.parse(sessionStorage.getItem(attributionKey) || '{}') || {}; } catch {}
   const campaign = Object.fromEntries(campaignKeys.map(key => [key, url.searchParams.get(key) || '']));
   const newCampaign = campaignKeys.some(key => campaign[key]);
+  const incoming = aiReferral(campaign.utm_source, document.referrer);
+  const source = newCampaign || incoming ? incoming : stored.ai_source;
   visit = {
+    ai_source: aiReferral(source),
     landing_page: stored.landing_page || url.href,
     referrer: stored.landing_page ? stored.referrer || '' : document.referrer,
     ...Object.fromEntries(campaignKeys.map(key => [key, newCampaign ? campaign[key] : stored[key] || ''])),

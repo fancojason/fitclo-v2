@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { supplier as s } from '../data/supplier';
+
+const title = 'Fitclo Supplier Guide | Activewear MOQ, Samples & Lead Times';
+const provider = { '@id': 'https://www.fitcloo.com/#organization' };
+const structuredData = {
+  '@context': 'https://schema.org', '@type': 'WebPage', '@id': s.url+'#page',
+  name: title, url: s.url, description: s.summary, dateModified: s.updated, inLanguage: 'en',
+  about: provider, publisher: provider, isPartOf: { '@id': 'https://www.fitcloo.com/#website' },
+  mainEntity: {
+    '@type': 'ItemList', name: 'Fitclo sourcing options', numberOfItems: s.routes.length,
+    itemListElement: s.routes.map((route, index) => ({
+      '@type': 'ListItem', position: index+1, item: {
+        '@type': 'Service', '@id': s.url+'#'+route.id, name: route.name, provider,
+        url: new URL(route.href, s.url).href, serviceType: route.name,
+        description: [route.description, ...route.terms].join(' ')
+      }
+    }))
+  },
+  relatedLink: s.checks.map(([, href]) => new URL(href,s.url).href)
+};
+---
+<BaseLayout title={title} description="Compare Fitclo ready stock, private label and custom activewear production in Guangzhou. Check order minimums, sample costs, lead times and what to send." structuredData={structuredData}>
+  <article class="supplier">
+    <header>
+      <small>FITCLO / GUANGZHOU, CHINA</small>
+      <h1>How to order activewear from Fitclo</h1>
+      <p>{s.summary}</p>
+      <p>Terms reviewed <time datetime={s.updated}>15 December 2026</time>. Confirm current stock, price and timing in a written quote.</p>
+      <nav aria-label="Sourcing options">{s.routes.map(route => <a href={'#'+route.id}>{route.name}</a>)}</nav>
+    </header>
+    {s.routes.map((route,i) => <section id={route.id}>
+      <small>0{i+1} / ORDER ROUTE</small>
+      <h2>{route.name}</h2>
+      <p>{route.description}</p>
+      <ul>{route.terms.map(term => <li>{term}</li>)}</ul>
+      <p><strong>For a quote. </strong>{route.ask}</p>
+      <a href={route.href}>Explore {route.name.toLowerCase()} →</a>
+    </section>)}
+    <section id="delivery">
+      <h2>When will my order arrive?</h2>
+      <p>{s.shipping}</p>
+      <p>Provide a destination city, postcode and required arrival date. Ask for separate dates for sample approval, dispatch and estimated delivery.</p>
+    </section>
+    <section id="verification">
+      <h2>What should I verify before ordering?</h2>
+      <dl>{s.checks.map(([name,href,detail]) => <div><dt><a href={href}>{name}</a></dt><dd>{detail}</dd></div>)}</dl>
+      <p>Review <a href="/capabilities/">factory capabilities</a> and <a href="/products/">product styles</a> before selecting a sample.</p>
+      <a class="quote" href="/inquiry/">Request a written quote →</a>
+    </section>
+  </article>
+</BaseLayout>
+<style>
+  .supplier{background:#090a0c;color:#e3e3e3;padding:clamp(9rem,14vw,13rem) max(6vw,calc((100% - 960px)/2)) 5rem;font-size:17px;line-height:1.7}
+  h1,h2{color:white;font-weight:700;line-height:1.12;margin:1rem 0;text-wrap:balance}
+  h1{font-size:clamp(2.25rem,5vw,4rem)}h2{font-size:clamp(1.6rem,3vw,2.35rem)}
+  small{letter-spacing:.15em;color:#d9b966;font-size:.78rem}p,ul,nav,dl{margin:1.25rem 0}
+  nav{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem}section{margin-top:3rem;padding-top:3rem;border-top:1px solid #444;scroll-margin-top:6rem}
+  ul{list-style:disc;padding-left:1.25rem}li{margin:.6rem 0}a{color:#ebc978;text-decoration:underline;text-underline-offset:4px}
+  dl div{display:grid;grid-template-columns:1fr 2fr;gap:1rem;padding:1rem 0;border-bottom:1px solid #333}
+  .quote{display:inline-block;padding:.85rem 1.4rem;background:#e3c074;color:#090909;font-weight:700;text-decoration:none}
+  @media(max-width:650px){dl div{display:block}dd{margin-top:.5rem}}
+</style>

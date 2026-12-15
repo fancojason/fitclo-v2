@@ -33,6 +33,7 @@ test("CRM failure never changes a successful inquiry response", async () => {
           phone: "+1 555 0100",
           company: "Example Activewear",
           country: "United States",
+          ai_source: "claude",
           inquiry_type: "Ready to ship",
           product_type: "Yoga sets",
           quantity: "100 sets",
@@ -61,6 +62,8 @@ test("CRM failure never changes a successful inquiry response", async () => {
     assert.equal(calls[1].options.headers.Authorization, "Bearer crm-test-secret");
 
     const crmPayload = JSON.parse(calls[1].options.body);
+    assert.equal(crmPayload.attribution.ai_source, "claude");
+    assert.match(JSON.parse(calls[0].options.body).html, /ai_source:.*claude/);
     assert.equal(crmPayload.name, "Test Buyer");
     assert.equal(crmPayload.whatsapp, "+1 555 0100");
     assert.equal(crmPayload.inquiryType, "Ready to ship");

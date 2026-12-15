@@ -9,7 +9,7 @@ const escapeHtml = (value) => String(value ?? "")
 const detailRow = (label, value, fallback = "Not provided") =>
   `<p><strong>${label}:</strong> ${escapeHtml(value || fallback)}</p>`;
 
-const attributionFields = ['landing_page', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+const attributionFields = ['landing_page', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ai_source'];
 const invalid = (error, status = 400) => new Response(JSON.stringify({ error }), {
   status, headers: { 'Content-Type': 'application/json' },
 });
@@ -113,6 +113,8 @@ export async function onRequestPost(context) {
     try { data = await request.json(); } catch { return invalid('Invalid JSON'); }
     if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid('Invalid inquiry');
     if (Object.entries(data).some(([key, value]) => key !== 'attachment' && (typeof value !== 'string' || value.length > 5000))) return invalid('Invalid field or field too long');
+
+    if (!['chatgpt', 'claude', 'gemini', 'copilot', 'perplexity'].includes(data.ai_source)) delete data.ai_source;
 
     // Quietly accept bot submissions caught by the hidden website field.
     if (data.website) {

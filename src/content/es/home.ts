@@ -1,6 +1,9 @@
 import { businessFacts, businessFactsEs } from '../../data/businessFacts';
 
 export const homeSpanishTranslations = [
+  [[businessFacts.readyStock.trial, businessFacts.oem.moq].join(' '), [businessFactsEs.readyStockTrial, businessFactsEs.oemMoq].join(' ')],
+  [[businessFacts.readyStock.dispatch, businessFacts.oem.sampleDevelopment, businessFacts.oem.bulkProduction].join(' '), [businessFactsEs.readyStockDispatch, businessFactsEs.oemSampleDevelopment, businessFactsEs.oemBulkProduction].join(' ')],
+  [[businessFacts.oem.bulkProduction, businessFacts.readyStock.dispatch, businessFacts.shipping].join(' '), [businessFactsEs.oemBulkProduction, businessFactsEs.readyStockDispatch, businessFactsEs.shipping].join(' ')],
   [businessFacts.readyStock.trial, businessFactsEs.readyStockTrial],
   [businessFacts.readyStock.dispatch, businessFactsEs.readyStockDispatch],
   [businessFacts.readyStock.sample, businessFactsEs.readyStockSample],

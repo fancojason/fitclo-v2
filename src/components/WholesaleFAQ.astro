@@ -1,5 +1,6 @@
 ---
 import { businessFacts } from '../data/businessFacts';
+const spanish = Astro.url.pathname === '/es/';
 const faqs = [
   {
     question: "What is the MOQ for custom activewear?",
@@ -31,7 +32,11 @@ const faqs = [
         Activewear Wholesale <span class="text-[#C9A84C] italic">FAQ</span>
       </h2>
       <p class="text-[#888888] text-[15px] md:text-[16px] leading-[1.8] max-w-[800px] mx-auto">
-        Compare <a href="/supplier-facts/" class="text-[#e3c074] underline underline-offset-4">order minimums, sample fees and lead times</a> for stock, private label and custom production.
+        {spanish ? (
+          <span>Consulta los <a href="/supplier-facts/" hreflang="en" class="text-[#e3c074] underline underline-offset-4">pedidos mínimos, costes de muestras y plazos de Fitclo</a> para stock, marca privada y fabricación a medida (guía en inglés).</span>
+        ) : (
+          <>Compare <a href="/supplier-facts/" class="text-[#e3c074] underline underline-offset-4">order minimums, sample fees and lead times</a> for stock, private label and custom production.</>
+        )}
       </p>
     </div>
 

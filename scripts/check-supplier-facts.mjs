@@ -24,3 +24,7 @@ for(const dir of ['', 'blogs/fabrics/', 'blogs/activewear-colorfastness-testing-
   assert.ok(read(dir+'index.html').includes('href="/supplier-facts/'),dir);
 }
 console.log('Supplier references, visible terms, JSON-LD and internal links verified.');
+const spanishFaq = read('es/index.html').split('id="wholesale-faq"')[1].split('</section>')[0];
+assert.ok(spanishFaq.includes('pedidos mínimos') && spanishFaq.includes('El MOQ habitual'));
+assert.ok(spanishFaq.includes('La producción suele tardar'));
+assert.doesNotMatch(spanishFaq, /Selected ready-stock|Bulk production usually|order minimums/);

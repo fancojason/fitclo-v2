@@ -29,6 +29,9 @@ export const supplier = {
     ['Colorfastness', '/blogs/activewear-colorfastness-testing-guide/', 'Ask which fabric, dye lot and color were tested. Check the test method and result against the intended use.'],
     ['Sports bra padding', '/blogs/sports-bra-padding-options-manufacturing-guide/', 'Specify removable or fixed pads and check movement, edge visibility and shape after washing.'],
     ['Fabric selection', '/blogs/fabrics/', 'Compare composition, weight, opacity and stretch recovery on the actual sample.'],
+    ['Manufacturing costs', '/blogs/activewear-manufacturing-cost-guide/', 'Request a price per garment or per complete set for the same size split. List sample fees, branding setup, packing and freight separately.'],
+    ['Flatlock seams', '/blogs/four-needle-six-thread-engineering/', 'Inspect both sides of a sample seam. Check for skipped stitches, thread breaks and rubbing at the inner thigh after stretching the garment.'],
+    ['Nylon 66 versus standard nylon', '/blogs/nylon-66-vs-standard-nylon/', 'Compare swatches of similar weight and construction. Ask for abrasion and recovery results for the exact fabric under consideration.'],
     ['Production inspection', '/activewear-quality-control-inspection/', 'Agree on measurement tolerances and inspection points before the bulk order.']
   ]
 };

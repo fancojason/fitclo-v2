@@ -28,3 +28,20 @@ const spanishFaq = read('es/index.html').split('id="wholesale-faq"')[1].split('<
 assert.ok(spanishFaq.includes('pedidos mínimos') && spanishFaq.includes('El MOQ habitual'));
 assert.ok(spanishFaq.includes('La producción suele tardar'));
 assert.doesNotMatch(spanishFaq, /Selected ready-stock|Bulk production usually|order minimums/);
+
+const robots = read('robots.txt').replaceAll('\r', '');
+const groups = robots.split(/\n\s*\n/).map(group => group.replace(/^#.*$/gm, '').trim());
+for (const bot of ['Google-Extended', 'Googlebot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot','Claude-User','GPTBot','ClaudeBot','Amazonbot','Applebot-Extended']) {
+  const rules = groups.filter(g => g.startsWith('User-agent: '+bot+'\n'));
+  assert.equal(rules.length,1,bot);
+  const restricted = ['GPTBot','ClaudeBot','Amazonbot','Applebot-Extended'].includes(bot);
+  assert.deepEqual(rules[0].split('\n').filter(line=>/^(Disallow|Allow):/.test(line)),[restricted?'Disallow: /':'Allow: /'],bot);
+}
+assert.ok(txt.includes('allows Google-Extended'));
+for (const slug of ['four-needle-six-thread-engineering','nylon-66-vs-standard-nylon','activewear-manufacturing-cost-guide']) {
+  const path = '/blogs/'+slug+'/';
+  assert.ok(page.relatedLink.includes('https://www.fitcloo.com'+path));
+  assert.ok(txt.includes(path));
+  assert.ok(read(path.slice(1)+'index.html').includes('href="/supplier-facts/#'));
+}
+console.log('Google-Extended exception, other bot rules and three new buyer references verified.');

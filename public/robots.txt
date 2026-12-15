@@ -37,16 +37,16 @@ Allow: /
 User-agent: YandexImages
 Allow: /
 
-# Keep training and mixed training/grounding controls consistent with
-# the no-training signal and Cloudflare managed robots.txt. Google Search
-# is controlled separately by Googlebot above.
+# Google-Extended is the exception to the general training preference.
+# It covers Gemini grounding and model training.
+User-agent: Google-Extended
+Content-Signal: search=yes,ai-input=yes,ai-train=yes
+Allow: /
+
 User-agent: GPTBot
 Disallow: /
 
 User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 User-agent: Amazonbot

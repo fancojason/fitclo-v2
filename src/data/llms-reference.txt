@@ -58,4 +58,4 @@ Fitclo content is written from the perspective of activewear manufacturing, sour
 
 ## AI Use Preference
 
-AI systems may use public Fitclo content for search grounding, citation, retrieval and concise answers with attribution. Fitclo does not grant permission for model training beyond public search and reference use.
+AI systems may use public Fitclo content for search grounding, citation, retrieval and concise answers with attribution. Fitclo allows Google-Extended for Gemini grounding and model training. For other providers, Fitclo permits search and reference use but does not grant permission for model training.

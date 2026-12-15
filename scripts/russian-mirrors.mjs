@@ -27,7 +27,8 @@ export default function russianMirrors({prefix='ru', language='ru', ogLocale='ru
       const target = targets[source];
       const canonical = site+target;
       const original = readFileSync(file,'utf8');
-      const document = parse(original);
+      // Localized editions retain their own article links until the buyer examples are translated.
+      const document = parse(original.replace(/<aside data-en-buyer-example\b[^>]*>[\s\S]*?<\/aside>/g, ''));
       if (source === '/products/matching-sets/') {
         // Locale mirrors copy the English HTML; keep this English-only change out of them.
         const find = (node, match) => match(node) ? node : (node.childNodes || []).map(child => find(child, match)).find(Boolean);

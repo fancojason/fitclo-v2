@@ -119,7 +119,7 @@ const breadcrumbSchema = {
   structuredData={[serviceSchema, faqSchema, breadcrumbSchema]}
   includeBreadcrumbSchema={false}
 >
-  <main class="premium-manufacturer-page bg-[#090a0c] text-white">
+  <div class="premium-manufacturer-page bg-[#090a0c] text-white">
     <section class="relative min-h-[680px] overflow-hidden pt-[112px]">
       <div class="absolute inset-0">
         <img src={heroImage} alt="Premium women's activewear manufacturer in China factory floor" class="h-full w-full object-cover opacity-55" />
@@ -252,6 +252,12 @@ const breadcrumbSchema = {
       </div>
     </section>
 
+    <aside data-en-buyer-example="true" style="max-width:920px;margin:2rem auto;padding:clamp(20px,4vw,40px);background:#141414;color:#fff;border-left:3px solid #c9a84c;text-align:left">
+      <h2 style="font-size:clamp(22px,3vw,30px);line-height:1.25;margin:0 0 16px;color:#fff">Compare two factories on one matching set</h2>
+      <p style="color:#eee;line-height:1.7;margin-bottom:14px">Give each supplier the same bra and legging brief. Ask for the fabric code, finished measurements in two sizes, logo placement tolerances and a quote that separates the set price from packaging and freight.</p>
+      <p style="color:#eee;line-height:1.7;margin-bottom:16px">Check both pieces together under daylight and indoor light. If the colors differ, record the fabric lots and agree on a reference swatch for each piece before approving bulk production.</p>
+      <a style="color:#e4c67c;text-decoration:underline" href="/private-label-yoga-sets/">Review private label yoga sets</a>
+    </aside>
     <section class="py-20">
       <div class="mx-auto max-w-[980px] px-6 lg:px-10">
         <div class="rounded-[8px] border border-[#d8b456]/30 bg-[#14110a] p-8 md:p-10">
@@ -266,5 +272,5 @@ const breadcrumbSchema = {
     </section>
 
     <InquiryForm />
-  </main>
+  </div>
 </BaseLayout>

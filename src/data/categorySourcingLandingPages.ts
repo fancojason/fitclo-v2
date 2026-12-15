@@ -81,7 +81,7 @@ export const categorySourcingLandingPages: CategorySourcingLandingPage[] = [
     eyebrow: 'SEAMLESS ACTIVEWEAR MANUFACTURER',
     title: 'Seamless Activewear Manufacturer: Development, MOQ and Quality Checks',
     seoTitle: 'Seamless Activewear Manufacturer | Private Label & OEM/ODM',
-    description: 'Work with Fitclo on seamless activewear sourcing and development. Compare seamless knit styles, fabric direction, sizing, samples, logo and packaging options, quality checks and ready-stock routes.',
+    description: 'Compare seamless activewear samples, knit fabrics, sizing and private label options. Ask Fitclo about ready stock or custom production for your brand.',
     heroTitle: 'Plan seamless activewear with the knit zones, fit and recovery in view.',
     heroText: 'Seamless leggings, bras and coordinated sets need a brief that looks beyond color and silhouette. Define the target use, knit feel, support areas, opacity expectations, size range and branding route before approving a sample.',
     productCodes: ['TZ2557-6', 'TZ4535-2', 'FC-BRA-102'],

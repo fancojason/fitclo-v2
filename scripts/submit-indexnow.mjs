@@ -1,6 +1,8 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { normalizeCloudflareEmail } from './normalize-cloudflare-email.mjs';
+
+import { metadata } from './search-metadata.mjs';
 
 const origin = 'https://www.fitcloo.com';
 const keyLocation = `${origin}/indexnow-key.txt`;
@@ -39,9 +41,19 @@ for (const url of new Set([...current, ...previous])) {
   }
   if (!previous.has(url)) { changes.push({ url, kind: 'added' }); continue; }
   const oldHtml = await readFile(htmlPath(oldDir, url), 'utf8');
-  if (meaningful(html) !== meaningful(oldHtml)) changes.push({ url, kind: 'updated' });
+  const reason = [];
+  if (meaningful(html) !== meaningful(oldHtml)) reason.push('main');
+  const previousMetadata = metadata(oldHtml);
+  metadata(html).forEach((value, i) => {
+    if (value !== previousMetadata[i]) reason.push(i === 0 ? 'title' : 'description');
+  });
+  if (reason.length) changes.push({ url, kind: 'updated', reason });
 }
 console.log(`IndexNow candidates: ${changes.length} (${changes.filter(x => x.kind === 'added').length} added, ${changes.filter(x => x.kind === 'updated').length} updated, ${changes.filter(x => x.kind === 'removed').length} removed).`);
+if (changes.length > maxChanges || process.argv.includes('--dry-run')) {
+  for (const {url, kind, reason} of changes) console.log(kind, reason?.join('+') ?? '-', url);
+}
+if (process.argv.includes('--dry-run')) process.exit(0);
 if (changes.length > maxChanges) throw new Error(`More than ${maxChanges} changed pages; review manually before notification.`);
 if (!changes.length) process.exit(0);
 if (!keyValid) { console.log('INDEXNOW_KEY not configured; notification skipped.'); process.exit(0); }
@@ -63,6 +75,10 @@ const verify = async ({url, kind}) => {
     const robotsHeader = response.headers.get('x-robots-tag') ?? '';
     if (canonicalOf(live) !== url || hasNoindex(live) || /\b(?:noindex|none)\b/i.test(robotsHeader)) {
       throw new Error(`Live page is not indexable under its canonical URL: ${url}`);
+    }
+    const expected = metadata(built);
+    if (metadata(live).some((value, i) => value !== expected[i])) {
+      throw new Error(`Production metadata does not match this build: ${url}`);
     }
     if (meaningful(normalizeCloudflareEmail(live)) !== meaningful(built)) {
       throw new Error(`Production content does not match this build: ${url}`);

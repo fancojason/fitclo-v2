@@ -2,8 +2,8 @@
 title: "French Terry vs Brushed Fleece: Which Fabric Is Better for Hoodies, Joggers and Sweatshirts?"
 slug: "french-terry-vs-brushed-fleece-hoodies-joggers"
 proposed_url: "https://www.fitcloo.com/blogs/french-terry-vs-brushed-fleece-hoodies-joggers/"
-meta_title: "French Terry vs Brushed Fleece for Hoodies | Fitclo"
-meta_description: "Compare French terry and brushed fleece by texture, warmth, GSM, fiber content and best uses for custom hoodies, sweatshirts, joggers and activewear."
+meta_title: "French Terry vs Fleece for Joggers & Hoodies | Fitclo"
+meta_description: "What does brushed inside mean on joggers? Compare fleece and French terry sweatpants for warmth, texture and drape, with sample checks for buyers."
 category: "Fabric Guide / Activewear Intelligence"
 primary_keyword: "french terry vs brushed fleece"
 secondary_keywords:
@@ -21,7 +21,7 @@ images:
 
 # French Terry vs Brushed Fleece: Which Fabric Is Better for Hoodies, Joggers and Sweatshirts?
 
-Two hoodies may look almost identical on the outside but feel completely different when you put them on. The reason is often the fabric's inner surface: one may use **French terry (loopback fabric)**, while the other uses **brushed-back fleece**.
+What does “brushed inside” mean on joggers? The loops on the inside have been raised into a soft, fuzzy layer. At a similar fabric weight, choose brushed fleece for a warmer feel or loopback French terry for a lighter feel indoors. Turn the cuff inside out to check the finish.
 
 For activewear and casualwear brands, that choice affects the garment's warmth, comfort, silhouette, seasonality and sourcing specifications. This guide explains the differences and how to choose the right fabric for hoodies, sweatshirts, joggers, shorts and matching lounge sets.
 

@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buyerCases } from '../data/buyerCases';
+import { getWhatsAppUrl } from '../lib/whatsapp';
+
+const url = 'https://www.fitcloo.com/activewear-sourcing-questions/';
+const topics = {Stock:'ready-to-ship/', Branding:'private-label/', Fit:'activewear-sampling-product-development/', Fabric:'blogs/fabrics/', Development:'oem-activewear-manufacturer/'};
+const schema = {
+  '@context':'https://schema.org','@type':'FAQPage','@id':url+'#faq', url, inLanguage:'en',
+  publisher:{'@id':'https://www.fitcloo.com/#organization'},
+  mainEntity: buyerCases.map(c=>({
+    '@type':'Question','@id':url+'#'+c.id, name:c.question,
+    acceptedAnswer:{'@type':'Answer',text:c.answer},
+    mentions:c.styles.map(s=>({'@id':new URL(s.href+'#product',url).href}))
+  }))
+};
+const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
+  'Hello Fitclo, I am comparing '+c.styles.map(s=>s.code).join(', ')+'. '+c.brief+' Destination: __. Target quantity: __. Required arrival date: __.'});
+---
+<BaseLayout title="Wholesale Activewear FAQ | Examples by Style & MOQ | Fitclo" description="Compare Fitclo styles for mixed sizes, private labels, fabric samples and bulk orders. Find specific product codes and prepare a quote request." structuredData={schema}>
+  <article class="cases">
+    <header>
+      <small>FITCLO / BUYER QUESTIONS</small>
+      <h1>Which activewear styles fit your order?</h1>
+      <p>Compare {buyerCases.flatMap(c=>c.styles).length} styles by cut, fabric and order type. Each answer links to the exact garments and a question you can send to Fitclo.</p>
+      <p>Quantities are catalog references per style. Confirm stock, colors, size combinations and logo minimums in writing. <a href="/supplier-facts/">Check sample fees and lead times →</a></p>
+    </header>
+    <nav aria-label="Browse sourcing questions">
+      {buyerCases.map((c,i)=><a href={'#'+c.id}><span>{String(i+1).padStart(2,'0')}</span>{c.question}</a>)}
+    </nav>
+    {buyerCases.map((c,i)=><section id={c.id}>
+      <small>{String(i+1).padStart(2,'0')} / {c.topic}</small>
+      <h2>{c.question}</h2>
+      <p>{c.answer}</p>
+      <div class="cards">
+        {c.styles.map(s=><a href={s.href}>
+          <img src={s.image} alt={s.name} width="92" height="116" loading="lazy"/>
+          <div><strong>{s.code}</strong>{s.name}<span>{s.moq} per style →</span></div>
+        </a>)}
+      </div>
+      <aside>
+        <strong>Sample inquiry</strong>
+        <p>{c.brief}</p>
+        <a href={wa(c)} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp inquiry ↗</a>
+        <a href={'/'+topics[c.topic]}>Explore {c.topic.toLowerCase()} options →</a>
+      </aside>
+    </section>)}
+    <footer>Have a tech pack or a reference photo? <a href="/inquiry/">Send your specifications →</a></footer>
+  </article>
+</BaseLayout>
+<style>
+.cases{background:#090a0c;color:#e6e6e6;padding:clamp(9rem,13vw,12rem) max(6vw,calc((100% - 1080px)/2)) 5rem;font-size:17px;line-height:1.65}
+h1,h2{font-weight:700;line-height:1.1;text-wrap:balance;color:white;margin:1rem 0}
+h1{font-size:clamp(2.5rem,5vw,4.8rem)}h2{font-size:clamp(1.65rem,3vw,2.6rem)}
+small{letter-spacing:.16em;font-size:.76rem;text-transform:uppercase;color:#dfbd74}
+p{max-width:80ch;margin:1rem 0}a{color:#edcb86;text-underline-offset:4px;text-decoration:underline}
+nav,.cards{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:2rem 0}
+nav a,.cards a{display:flex;align-items:center;gap:15px;background:#17191c;color:#eee;padding:14px;font-size:15px;line-height:1.45;text-decoration:none}
+nav a:hover,.cards a:hover{background:#27282a}
+span,strong{display:block;color:#e6c176}section,footer{border-top:1px solid #3b3b3b;margin-top:3rem;padding-top:3rem;scroll-margin-top:6rem}
+img{width:92px;height:116px;object-fit:contain;background:white;flex:none}
+.cards span{margin-top:.45rem;font-size:14px}
+aside{border-left:2px solid #d2ac61;padding:0 1.3rem}aside a{display:inline-block;margin:0 1.5rem .45rem 0}aside p{margin:.35rem 0 1rem}
+@media(max-width:760px){nav,.cards{grid-template-columns:1fr}.cards a{padding:10px}.cards div{overflow-wrap:anywhere}}
+</style>

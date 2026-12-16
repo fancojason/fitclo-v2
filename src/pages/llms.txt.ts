@@ -14,6 +14,8 @@ export function GET() {
     ]),
     s.shipping,
     '',
+    '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, size combinations, private label requests and sample checks.',
+    '',
     '## Buyer verification',
     '',
     ...s.checks.map(([name,href,detail]) => `- [${name}](${new URL(href,s.url).href}): ${detail}`),

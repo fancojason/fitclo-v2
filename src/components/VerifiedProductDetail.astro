@@ -23,6 +23,8 @@ const categoryLabel = categoryLabels[product.category] || 'Products';
 const categoryUrl = `/products/${product.category}/`;
 const imageAlt = product.imageAlt?.includes(product.styleCode) ? product.imageAlt : `${product.imageAlt || product.name}, style ${product.styleCode}`;
 const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category });
+import { buyerCases } from '../data/buyerCases';
+const buying = buyerCases.find(c=>c.styles.some(s=>s.code===product.styleCode));
 const productSchema = {
   '@context': 'https://schema.org', '@type': 'Product', '@id': `${url}#product`,
   name: product.name, sku: product.styleCode, description: product.description,
@@ -63,6 +65,10 @@ const breadcrumbSchema = {
       </section>
       <section class="mt-20 border-t border-white/15 pt-12"><p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">SOURCING ROUTES</p><h2 class="mt-4 text-3xl font-bold">Ready stock, branding and custom development</h2><div class="mt-8 grid gap-7 md:grid-cols-3"><div><h3 class="text-lg font-bold">Ready-stock inquiry</h3><p class="mt-3 text-sm leading-7 text-white/70">The catalog lists this as a ready-stock style. The {product.moq} figure is a catalog reference, not a guarantee of live stock or a fixed color/size mix. {businessFacts.readyStock.dispatch}</p></div><div><h3 class="text-lg font-bold">Branding on an existing style</h3><p class="mt-3 text-sm leading-7 text-white/70">Ask which logo, label, hang-tag or packaging options are feasible for this specific style. Branding can change minimums and timing.</p></div><div><h3 class="text-lg font-bold">OEM/ODM version</h3><p class="mt-3 text-sm leading-7 text-white/70">For changes to fabric, pattern or construction, send a tech pack and quantity plan. {businessFacts.oem.moq}</p></div></div><p class="mt-8 text-sm leading-7 text-white/60">Ready-stock sample costs depend on the selected style. Freight, delivery time, DDP availability and taxes depend on the destination and shipping route.</p></section>
       <section class="mt-20 border-t border-white/15 pt-12"><h2 class="text-3xl font-bold">Continue your shortlist</h2><p class="mt-5 leading-8 text-white/70">{related && <>Compare <a href={related.href} class="text-[#d8b456] underline">{related.label}</a>, </>}browse all <a href={categoryUrl} class="text-[#d8b456] underline">{categoryLabel.toLowerCase()}</a>, or read the <a href="/blogs/" class="text-[#d8b456] underline">Fitclo buying guides</a>. When you contact us, include style {product.styleCode} so we can check the right product.</p></section>
+      {buying && <aside data-en-buyer-example="true" class="mt-10 border-t border-white/15 pt-8">
+        <p class="mb-3 text-sm text-white/70">BUYER QUESTION</p>
+        <a href={'/activewear-sourcing-questions/#'+buying.id} class="text-lg text-[#edcb86] underline underline-offset-4">{buying.question}</a>
+      </aside>}
     </div>
   </main>
 </BaseLayout>

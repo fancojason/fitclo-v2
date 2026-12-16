@@ -4,7 +4,7 @@ import { buyerCases } from '../data/buyerCases';
 import { getWhatsAppUrl } from '../lib/whatsapp';
 
 const url = 'https://www.fitcloo.com/activewear-sourcing-questions/';
-const topics = {Stock:'ready-to-ship/', Branding:'private-label/', Fit:'activewear-sampling-product-development/', Fabric:'blogs/fabrics/', Development:'oem-activewear-manufacturer/'};
+const topics = {Budget:'guides/pricing/', Shipping:'supplier-facts/#delivery', Stock:'ready-to-ship/', Branding:'private-label/', Fit:'activewear-sampling-product-development/', Fabric:'blogs/fabrics/', Development:'oem-activewear-manufacturer/'};
 const schema = {
   '@context':'https://schema.org','@type':'FAQPage','@id':url+'#faq', url, inLanguage:'en',
   publisher:{'@id':'https://www.fitcloo.com/#organization'},
@@ -17,7 +17,7 @@ const schema = {
 const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
   'Hello Fitclo, I am comparing '+c.styles.map(s=>s.code).join(', ')+'. '+c.brief+' Destination: __. Target quantity: __. Required arrival date: __.'});
 ---
-<BaseLayout title="Wholesale Activewear FAQ | Examples by Style & MOQ | Fitclo" description="Compare Fitclo styles for mixed sizes, private labels, fabric samples and bulk orders. Find specific product codes and prepare a quote request." structuredData={schema}>
+<BaseLayout title="Wholesale Activewear FAQ | Examples by Style & MOQ | Fitclo" description="Compare Fitclo styles, order minimums, logo samples, freight and reorders. Find specific product codes and prepare a wholesale quote request." structuredData={schema}>
   <article class="cases">
     <header>
       <small>FITCLO / BUYER QUESTIONS</small>
@@ -25,6 +25,14 @@ const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
       <p>Compare {buyerCases.flatMap(c=>c.styles).length} styles by cut, fabric and order type. Each answer links to the exact garments and a question you can send to Fitclo.</p>
       <p>Quantities are catalog references per style. Confirm stock, colors, size combinations and logo minimums in writing. <a href="/supplier-facts/">Check sample fees and lead times →</a></p>
     </header>
+    <div id="question-search" hidden>
+      <label for="find-case">Find a question by topic or style code</label>
+      <div class="tools">
+        <input id="find-case" type="search" placeholder="Try MOQ, DDP, sample fee or 3366" />
+        <button type="button">Clear</button>
+      </div>
+      <output for="find-case" aria-live="polite"></output>
+    </div>
     <nav aria-label="Browse sourcing questions">
       {buyerCases.map((c,i)=><a href={'#'+c.id}><span>{String(i+1).padStart(2,'0')}</span>{c.question}</a>)}
     </nav>
@@ -48,7 +56,38 @@ const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
     <footer>Have a tech pack or a reference photo? <a href="/inquiry/">Send your specifications →</a></footer>
   </article>
 </BaseLayout>
+<script>
+  const tools = document.querySelector<HTMLElement>('#question-search');
+  if (tools) {
+    const input = tools.querySelector('input')!;
+    const output = tools.querySelector('output')!;
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('.cases > section')).map(section => ({
+      section, link:document.querySelector<HTMLAnchorElement>('.cases nav a[href="#'+section.id+'"]')!,
+      words:(section.textContent || '').toLowerCase()
+    }));
+    const update = () => {
+      const terms = input.value.toLowerCase().trim().replace(/\bmoq\b/g,'minimum').split(/\s+/);
+      let count = 0;
+      for (const row of rows) {
+        const show = terms.every(t=>row.words.includes(t));
+        row.section.hidden = row.link.hidden = !show;
+        if (show) count++;
+      }
+      output.textContent = count ? count+' of '+rows.length+' questions' : 'No matches. Try a shorter phrase or send us your specifications below.';
+    };
+    input.addEventListener('input',update);
+    tools.querySelector('button')!.addEventListener('click',()=>{input.value='';update();input.focus()});
+    window.addEventListener('hashchange',()=>{if(input.value){input.value='';update();document.getElementById(location.hash.slice(1))?.scrollIntoView()}});
+    tools.hidden=false;
+    update();
+  }
+</script>
 <style>
+.cases [hidden]{display:none!important}
+.tools{display:flex;gap:10px;margin:.5rem 0}
+.tools input{flex:1;min-width:0;background:#17191c;border:1px solid #888;color:#fff;padding:.7rem}
+.tools button{background:#eac780;color:#111;padding:.7rem 1rem;font-weight:bold}
+output{color:#c4c4c4;font-size:.9rem}
 .cases{background:#090a0c;color:#e6e6e6;padding:clamp(9rem,13vw,12rem) max(6vw,calc((100% - 1080px)/2)) 5rem;font-size:17px;line-height:1.65}
 h1,h2{font-weight:700;line-height:1.1;text-wrap:balance;color:white;margin:1rem 0}
 h1{font-size:clamp(2.5rem,5vw,4.8rem)}h2{font-size:clamp(1.65rem,3vw,2.6rem)}

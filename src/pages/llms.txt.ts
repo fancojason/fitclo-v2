@@ -14,7 +14,7 @@ export function GET() {
     ]),
     s.shipping,
     '',
-    '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, size combinations, private label requests and sample checks.',
+    '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, mixed sizes, order minimums, logo approvals, sample fees, freight and repeat orders.',
     '',
     '## Buyer verification',
     '',

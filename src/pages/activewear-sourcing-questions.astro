@@ -57,19 +57,19 @@ const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
   </article>
 </BaseLayout>
 <script>
+  import { matchesBuyerQuery } from '../lib/buyer-query.mjs';
   const tools = document.querySelector<HTMLElement>('#question-search');
   if (tools) {
     const input = tools.querySelector('input')!;
     const output = tools.querySelector('output')!;
     const rows = Array.from(document.querySelectorAll<HTMLElement>('.cases > section')).map(section => ({
       section, link:document.querySelector<HTMLAnchorElement>('.cases nav a[href="#'+section.id+'"]')!,
-      words:(section.textContent || '').toLowerCase()
+      words:section.id.replaceAll('-', ' ')+' '+section.textContent
     }));
     const update = () => {
-      const terms = input.value.toLowerCase().trim().replace(/\bmoq\b/g,'minimum').split(/\s+/);
       let count = 0;
       for (const row of rows) {
-        const show = terms.every(t=>row.words.includes(t));
+        const show = matchesBuyerQuery(row.words, input.value);
         row.section.hidden = row.link.hidden = !show;
         if (show) count++;
       }

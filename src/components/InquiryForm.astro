@@ -1,7 +1,7 @@
 ---
 const language = Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
 const isSpanish = language === 'es';
-const { product, guide, marketCountry } = Astro.props;
+const { product, guide, marketCountry, program } = Astro.props;
 const copy = isSpanish ? {
   eyebrow: 'SOLICITA UNA COTIZACIÓN GRATUITA', title: 'Cotización gratuita +', mockup: 'Diseño de logo', timing: 'en 24 horas',
   intro: 'Sin compromiso y sin spam. Nuestro asesor de ropa deportiva se pondrá en contacto contigo con una propuesta de diseño gratuita y precio directo de fábrica.',
@@ -47,7 +47,10 @@ if (guide && isSpanish) Object.assign(copy, {
 <section id="inquiry" class="py-24 bg-[#0e0e12] text-white overflow-hidden">
   <div class="max-w-[1000px] mx-auto px-6 lg:px-10">
     <!-- Header Section (Replicated from Luxopack) -->
-    <div class="text-center mb-10">
+    {program ? <div class="mx-auto mb-10 max-w-[800px]">
+      <h2 class="text-3xl font-bold">{program.quote}</h2>
+      <p class="mt-4 text-white/75">Share approximate order volumes and your delivery market. Leave out customer data and confidential supplier pricing.</p>
+    </div> : <div class="text-center mb-10">
       <p class="text-[11px] font-[600] tracking-[0.3em] text-[#C9A84C] uppercase mb-2 font-['Century_Gothic',sans-serif]">
         {copy.eyebrow}
       </p>
@@ -63,7 +66,7 @@ if (guide && isSpanish) Object.assign(copy, {
       <p class="text-[14px] md:text-[15px] text-white/40 font-['Century_Gothic',sans-serif] max-w-2xl mx-auto leading-relaxed">
         {copy.intro}
       </p>
-    </div>
+    </div>}
 
     <div class="max-w-[800px] mx-auto">
       <!-- Consultant Card -->
@@ -94,7 +97,7 @@ if (guide && isSpanish) Object.assign(copy, {
       </div>
 
       <!-- Inquiry Form -->
-      <form id="inquiry-form" class="space-y-6 font-['Century_Gothic',sans-serif]" data-language={language} data-page-path={Astro.url.pathname} data-sending={copy.sending} data-success={copy.success} data-error={copy.error} data-no-file={copy.noFile}>
+      <form id="inquiry-form" data-program={program?.label} class="space-y-6 font-['Century_Gothic',sans-serif]" data-language={language} data-page-path={Astro.url.pathname} data-sending={copy.sending} data-success={copy.success} data-error={copy.error} data-no-file={copy.noFile}>
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="absolute left-[-9999px]" aria-hidden="true" />
         <input type="hidden" name="language" value={language} />
         {marketCountry && <input type="hidden" name="country" value={marketCountry} />}
@@ -218,6 +221,12 @@ if (guide && isSpanish) Object.assign(copy, {
 
         <!-- Full Width Message -->
         <div class="space-y-2">
+          {program && <div class="mb-5 grid gap-5">
+            {[[program.field,program.hint],[program.volume,'Approximate figures are fine. Include pieces or sets.']].map(([field,hint])=>
+              <label class="block text-sm font-semibold">{field} (optional)
+                <input type="text" data-brief={field} maxlength="300" placeholder={hint} class="mt-2 w-full bg-[#15151a] border border-white/20 rounded px-4 py-3 text-white"/>
+              </label>)}
+          </div>}
           <label for="inquiry-message" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.more}</label>
           <textarea 
             id="inquiry-message" name="message"

@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InquiryForm from '../../components/InquiryForm.astro';
+import { programs } from '../../data/buyerPrograms';
+import { getWhatsAppUrl } from '../../lib/whatsapp';
+
+export function getStaticPaths() {
+  return programs.map(program=>({params:{slug:program.slug},props:{program}}));
+}
+const { program:p } = Astro.props;
+const url = 'https://www.fitcloo.com/sourcing/'+p.slug+'/';
+const schema = {
+  '@context':'https://schema.org','@type':'FAQPage','@id':url+'#faq',url,inLanguage:'en',
+  publisher:{'@id':'https://www.fitcloo.com/#organization'},
+  mainEntity:p.qa.map(([name,text],i)=>({'@type':'Question','@id':url+'#question-'+(i+1),name,acceptedAnswer:{'@type':'Answer',text}}))
+};
+const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss this order: ${p.label}. Product and quantity by style/color: __. ${p.field}: __. ${p.volume}: __. Destination and target arrival: __.`});
+---
+<BaseLayout title={p.title} description={p.description} structuredData={schema}>
+  <article class="program">
+    <header>
+      <small>FITCLO / {p.label}</small>
+      <h1>{p.headline}</h1>
+      <p>{p.lead}</p>
+      <a class="cta" href="#inquiry">{p.quote} →</a>
+      <a href={wa} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp brief ↗</a>
+    </header>
+    <section class="example">
+      <small>Planning example · Illustrative quantities</small>
+      <h2>{p.example}</h2>
+      <p>{p.math}</p>
+      <p>{p.gate}</p>
+    </section>
+    <section id="faq">
+      {p.qa.map(([q,a],i)=><div class="answer" id={'question-'+(i+1)}><h2>{q}</h2><p>{a}</p></div>)}
+    </section>
+    <nav aria-label="Order planning resources">
+      <small>Before you request a quote</small>
+      {p.refs.map(([href,label])=><a href={href}>{label} →</a>)}
+      <a href="/supplier-facts/">Verify Fitclo’s order terms →</a>
+    </nav>
+    <nav aria-label="Other sourcing options">
+      <small>Other buying needs</small>
+      {programs.filter(x=>x.slug!==p.slug).map(x=><a href={'/sourcing/'+x.slug+'/'}>{x.label} →</a>)}
+      <a href="/activewear-sourcing-questions/">Find styles by buying question →</a>
+    </nav>
+  </article>
+  <InquiryForm program={p}/>
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#inquiry-form');
+  form?.addEventListener('formdata',e=>{
+    const brief = Array.from(form.querySelectorAll<HTMLInputElement>('[data-brief]'))
+      .filter(input=>input.value.trim()).map(input=>input.dataset.brief+': '+input.value.trim());
+    e.formData.set('message',[form.dataset.program,...brief,e.formData.get('message')].filter(Boolean).join('\n'));
+  });
+</script>
+<style>
+.program{background:#090a0c;padding:clamp(9rem,13vw,12rem) max(6vw,calc((100% - 1040px)/2)) 4rem;color:#eee;line-height:1.7;font-size:17px}
+small{display:block;color:#e1bd75;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:bold}
+h1,h2{line-height:1.12;text-wrap:balance;font-weight:700;margin:1rem 0;color:white}
+h1{font-size:clamp(2.4rem,5vw,4.6rem);max-width:22ch}h2{font-size:clamp(1.4rem,2.6vw,2rem)}
+p{max-width:76ch;margin:1rem 0;color:#ccc}a{display:inline-block;color:#ecc87a;text-decoration:underline;text-underline-offset:4px;margin:1rem 1.6rem 0 0}
+.cta{background:#dfba70;color:#111;text-decoration:none;padding:.8rem 1.3rem;font-weight:bold}
+.example{margin:3rem 0;padding:clamp(1.3rem,4vw,3rem);background:#17191c;border-left:3px solid #e1bd75}
+.answer,nav{border-top:1px solid #383838;padding:1.6rem 0;scroll-margin-top:7rem}
+@media(min-width:850px){.answer{display:grid;grid-template-columns:2fr 3fr;gap:3rem}}
+</style>

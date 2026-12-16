@@ -1,6 +1,8 @@
 import reference from '../data/llms-reference.txt?raw';
 import { supplier as s } from '../data/supplier';
 
+import { programs } from '../data/buyerPrograms';
+
 export function GET() {
   const facts = [
     '## Supplier facts',
@@ -15,6 +17,9 @@ export function GET() {
     s.shipping,
     '',
     '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, mixed sizes, order minimums, logo approvals, sample fees, freight and repeat orders.',
+    '',
+    '## Buying programs',
+    ...programs.map(p=>' - ['+p.label+'](https://www.fitcloo.com/sourcing/'+p.slug+'/): '+p.description),
     '',
     '## Buyer verification',
     '',

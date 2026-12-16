@@ -33,6 +33,7 @@ const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
       </div>
       <output for="find-case" aria-live="polite"></output>
     </div>
+    <p><a href="/sourcing/switch-activewear-manufacturer/">Compare a second factory</a> · <a href="/sourcing/bulk-activewear-importers/">Plan an import order</a> · <a href="/sourcing/creator-activewear-collections/">Prepare a creator drop</a></p>
     <nav aria-label="Browse sourcing questions">
       {buyerCases.map((c,i)=><a href={'#'+c.id}><span>{String(i+1).padStart(2,'0')}</span>{c.question}</a>)}
     </nav>

@@ -1,0 +1,76 @@
+import { businessFacts as facts } from './businessFacts';
+
+export const programs = [
+  {
+    slug: 'switch-activewear-manufacturer',
+    label: 'Established brands',
+    title: 'Switch Activewear Manufacturers | Second Sourcing | Fitclo',
+    headline: 'Move a proven style to a second factory',
+    description: 'Compare a new yoga wear supplier against your best seller. Plan fit approval, pilot quantities, quality checks and a staged handover with Fitclo in Guangzhou.',
+    lead: 'Keep your current supplier active while you test Fitclo against one repeat seller. Start with a style that has stable demand, an approved size chart and a problem you can measure.',
+    quote: 'Request a second-source comparison',
+    field: 'What needs to improve over your current supply?',
+    hint: 'For example, inconsistent inseams on repeat orders or delayed replenishment',
+    volume: 'Last three orders, reorder interval and next planned quantity',
+    example: 'A phased transfer of 3,000 leggings',
+    math: 'Suppose you sell 3,000 black leggings per quarter. Keep 2,700 with your current supplier and request a pilot quote for 300 in one approved color. If the pilot fails inspection, your exposure is limited to that run. Confirm capacity and minimums before allocating the order.',
+    gate: 'Release the next share only after comparing the pilot with a retained sample, checking the size split and reviewing returns from the same sales channel.',
+    refs: [['/blogs/activewear-reorder-fabric-substitution/','Approve a fabric substitution'],['/activewear-quality-control-inspection/','Plan production checks'],['/products/leggings/','Compare leggings']],
+    qa: [
+      ['Can Fitclo quote a style we have sold for several years?', 'Yes. Share a sample or tech pack you have the right to use, your size chart and a short list of features that must stay unchanged. You can remove the incumbent factory name and confidential pricing. Mark any requested improvements separately.'],
+      ['How do we protect the fit customers already know?', 'Record the relaxed waist, front and back rise, inseam and leg opening by size. Agree on how to measure and on acceptable tolerances. Ask for the core size and size extremes, then check them after the same wash and wear routine as your reference.'],
+      ['How should we compare a lower unit quote?', 'Ask both factories to quote the same fabric, construction, order split, branding and freight basis. If a new supplier saves $0.60 per piece but transition costs are $900, the illustrative break-even volume is 1,500 pieces before returns or delays.'],
+      ['Can we change only the fabric or waistband?', 'Separate the original specification from the proposed change. Request a control sample and a changed sample in the same size. Compare recovery, opacity and waistband movement before approving a revision. '+facts.oem.moq],
+      ['What should happen before a repeat order?', 'Keep a signed sample, dated measurement sheet, color standard, approved trim list and packing instructions. Require written approval before any fabric, shade, elastic or label substitution. Ask for a new lot swatch when the dye batch changes.'],
+      ['When should we move more volume?', 'Compare actual dispatch dates, defects per inspected unit and fit-related returns against your current supplier. Set pass criteria before ordering. Keep a backup allocation until at least one repeat lot meets those criteria.']
+    ]
+  },
+  {
+    slug: 'bulk-activewear-importers',
+    label: 'Importers & distributors',
+    title: 'Bulk Activewear for Importers & Distributors | Fitclo',
+    headline: 'Build a wholesale order you can compare by carton',
+    description: 'Prepare a bulk yoga wear RFQ with quantities by SKU, packing ratios, freight terms, shipment dates and repeat-order requirements for your distribution network.',
+    lead: 'For a multi-store or distributor order, give Fitclo a purchase plan by style, color, size and destination. Specify whether you receive mixed cartons at one warehouse or need store-ready packs.',
+    quote: 'Request an itemized import quote',
+    field: 'Destination and packing requirements',
+    hint: 'City or port, postcode, freight basis, barcode and carton requirements',
+    volume: 'Quantity per SKU and color, number of deliveries and target dates',
+    example: 'A 2,400-set distribution order',
+    math: 'Two styles × three colors × 400 sets gives six order lines. For each 400-set line, an illustrative S/M/L/XL split of 15/35/30/20% gives 60, 140, 120 and 80 sets. If the approved pack holds 20 sets, the full order needs 120 cartons.',
+    gate: 'Confirm packed dimensions and gross weight on a test carton before booking freight. A three-piece jacket set may need a different carton count from a bra and leggings set.',
+    refs: [['/blogs/fob-vs-ddp-vs-dap-activewear-imports/','Compare freight terms'],['/products/matching-sets/','Review wholesale sets'],['/blogs/logistics-of-large-scale-import/','Plan a large shipment']],
+    qa: [
+      ['Can I consolidate multiple styles in one purchase order?', 'Send one line per style and color with its size breakdown. Ask Fitclo to confirm minimums and stock separately for every line. A large total order does not automatically satisfy each style or color minimum.'],
+      ['Can I request a quote for several destination countries?', 'Use a separate delivery address and target receipt date per destination. Request the same product specification for each quote, then separate the freight, insurance, destination charges and exclusions. '+facts.shipping],
+      ['How do I calculate landed cost per sellable set?', 'Add goods, labels, packing, transport and applicable destination costs without counting included charges twice. Divide by sellable sets received. For example, $24,000 in total costs divided by 2,400 sellable sets gives $10 per set. This example is not a Fitclo price.'],
+      ['What should be on a store-ready packing brief?', 'Send the buyer SKU, barcode file, color and size codes, units per inner pack, store allocation, carton marks and maximum carton weight. Approve a scan test and photos of one packed carton before authorizing the run.'],
+      ['How do we arrange inspection and shipment documents?', 'Agree on inspection timing, sampling scope and who approves corrective action. Request draft invoice and packing list totals by purchase order. Have your broker confirm the documents and labeling required at destination before printing.'],
+      ['Can we split one order into monthly releases?', 'List the volume and required arrival date for each release. Ask for separate confirmation of material reservation, storage, production slots and freight. Compare one consolidated shipment with staggered deliveries before agreeing to the schedule.']
+    ]
+  },
+  {
+    slug: 'creator-activewear-collections',
+    label: 'Instagram & TikTok brands',
+    title: 'Yoga Wear for Instagram & TikTok Creator Brands | Fitclo',
+    headline: 'Plan your next yoga wear drop from actual sales',
+    description: 'Turn Instagram, TikTok Shop or studio sales into a yoga wear order. Compare branded stock with custom development, plan sizes and prepare a replenishment brief.',
+    lead: 'Bring your last drop’s paid orders, returns and stockouts by size. Fitclo can compare existing styles with a custom collection. If this is your first launch, start with fit samples and a small, confirmed assortment.',
+    quote: 'Discuss a launch or restock',
+    field: 'Sales channel and launch goal',
+    hint: 'Instagram, TikTok Shop or studio. Include your launch date and top-selling fit.',
+    volume: 'Previous units sold, returns by size and next drop quantity',
+    example: 'A repeat drop after 800 paid orders',
+    math: 'If 800 single-set orders produced 80 returns, 720 sets stayed with customers. For an illustrative target of 900 retained sets, a 20/40/30/10% size mix gives 180 S, 360 M, 270 L and 90 XL. Deduct usable stock before requesting a quote.',
+    gate: 'Check which sizes sold out first. A size that vanished on day one can look less popular than it really was. Avoid sizing a production run from follower count alone.',
+    refs: [['/activewear-sourcing-questions/#mix-sizes','Compare yoga sets'],['/private-label/','Check branding options'],['/ready-to-ship/','Shortlist stock styles']],
+    qa: [
+      ['Can I launch a first collection without developing a new pattern?', 'Select an existing fit, approve a plain sample and request a logo test before ordering. '+facts.readyStock.trial+' Confirm any separate minimums for labels and packaging.'],
+      ['Can I develop a signature silhouette after a successful drop?', 'Send a fit reference you own or can use, revised measurements and the specific change you want. A deeper waistband or new neckline may require a new pattern. '+facts.oem.moq],
+      ['How should I test a Pilates set before filming?', 'Try it in the studio lighting you plan to use. Check coverage in a deep bend, strap movement and the waistband after a session. Compare the filmed sample with the final production color and logo size before publishing product claims.'],
+      ['How far ahead should I plan a custom launch?', facts.oem.sampleDevelopment+' '+facts.oem.bulkProduction+' Allow separate time for revisions, photography, freight and receiving. Confirm the warehouse receipt date before announcing a drop.'],
+      ['What if a TikTok video sells out one size?', 'Send the exact SKU, color and quantity short by size. Ask what can be released now and what needs production. Compare the cost of a split shipment with waiting for a full size run. Do not promise a restock date until confirmed.'],
+      ['How do I brief a supplier without sharing customer data?', 'A summary of units sold, refunds, common fit complaints and sizes still on hand is enough for planning. Remove customer names, addresses, payment details and individual order records.']
+    ]
+  }
+];

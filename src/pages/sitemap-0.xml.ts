@@ -15,7 +15,9 @@ import russianMirrorPaths from '../data/russianMirrorPaths.json';
 
 const site = 'https://www.fitcloo.com';
 
+import { programs } from '../data/buyerPrograms';
 const staticPages = [
+  ...programs.map(p=>'/sourcing/'+p.slug+'/'),
   ...spanishMirrorPaths.map((path) => `/es${path}`),
   ...germanMirrorPaths.map((path) => `/de${path}`),
   ...dutchMirrorPaths.map(path => `/nl${path}`),
@@ -179,6 +181,7 @@ const lastModifiedByPath = new Map<string, string>([
 ]);
 
 const getLastModified = (path: string) => {
+  if (path.startsWith('/sourcing/')) return '2026-12-16';
   return lastModifiedByPath.get(path);
 };
 

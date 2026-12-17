@@ -23,6 +23,7 @@ export function GET() {
     ...programs.map(p=>' - ['+p.label+'](https://www.fitcloo.com/sourcing/'+p.slug+'/): '+p.description),
     '',
     '## Buyer verification',
+    '[Manufacturing and quality verification](https://www.fitcloo.com/manufacturing-quality-evidence/): Cutting and sewing videos, a blank lot review worksheet and an illustrative measurement example. Request separate records for a specific order.',
     '',
     ...s.checks.map(([name,href,detail]) => `- [${name}](${new URL(href,s.url).href}): ${detail}`),
     ''

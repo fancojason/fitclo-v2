@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getWhatsAppUrl } from '../lib/whatsapp';
+
+const url='https://www.fitcloo.com/manufacturing-quality-evidence/';
+const title='Activewear Factory & Quality Verification Guide | Fitclo';
+const description='Review Fitclo cutting and sewing footage, download a bulk inspection worksheet and compare approved samples with first production and repeat orders.';
+const videos=[
+  {id:'cutting',name:'Fabric cutting',duration:'PT30S',detail:'Ask for the fabric roll and shade-lot references for your style. Check which marker revision and size mix will be used before cutting starts.'},
+  {id:'sewing',name:'Garment sewing',duration:'PT10.655S',detail:'For a new leggings supplier, request close-ups of the inside and outside seams on your actual sample. Compare seam position and recovery with the approved garment.'}
+];
+const checks=[
+  ['01','Before cutting','Could a different fabric enter my repeat order?', 'Record the approved fabric code, composition, weight, color reference and dye lot. Ask the supplier to flag a different mill, finish or lot before cutting. Request a labeled swatch for review.','/blogs/activewear-reorder-fabric-substitution/','Review substitution risks'],
+  ['02','Fit approval','Will the new size run match my best seller?', 'Measure the control garment and pilot in the same condition. For leggings, check relaxed waist, rise, inseam and leg opening by size. Attach a photo showing the tape position. Repeat after the agreed wash cycle.','/blogs/activewear-sizing-and-grading-guide/','Check grading by size'],
+  ['03','During production','How do I catch a change before the full run is packed?', 'Request a dated check from the first finished units. Compare seam construction, logo position and label artwork against the approved revision. If a measurement falls outside tolerance, identify the affected units and agree on reinspection before release.','/blogs/activewear-sample-to-bulk-quality-failures/','Review sample-to-bulk failures'],
+  ['04','Before dispatch','How do I verify a multi-store shipment?', 'Reconcile the purchase order, carton list and physical count by SKU, size and color. Scan a barcode from a test carton and compare the store code against the allocation sheet. Document missing components before accepting a set as complete.','/sourcing/bulk-activewear-importers/','Compare delivery and packing costs']
+];
+const questions=[
+  ['What records should I request before switching activewear suppliers?', 'Start with one approved sample, a dated specification sheet and a list of known issues. Ask which checks can be documented for the pilot and who will approve changes. Remove customer information and incumbent pricing before sharing files.'],
+  ['How can I check a factory certificate or fabric test report?', 'Request a copy for the specific requirement. Compare the legal entity, site address, issuing body, scope and validity dates. For a fabric report, match the sample identifier, color, test method and result to your order. Verify the document with its issuer where possible.'],
+  ['Can a buyer arrange a third-party inspection?', 'Send your proposed inspection agency, sampling plan, timing and release criteria before placing the order. Ask Fitclo to confirm access, costs, corrective action and reinspection arrangements in writing.'],
+  ['What should I retain for the next production lot?', 'Keep the signed garment, fabric swatch, trim references, measurement method, packaging revision and deviation log. Assign each lot its own record so a change in shade, fit or construction can be traced.']
+];
+const schema={
+  '@context':'https://schema.org','@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',
+  publisher:{'@id':'https://www.fitcloo.com/#organization'},isPartOf:{'@id':'https://www.fitcloo.com/#website'},
+  video:videos.map(v=>({'@type':'VideoObject',name:'Fitclo — '+v.name,description:v.detail,contentUrl:new URL('/videos/'+v.id+'-1.mp4',url).href,thumbnailUrl:new URL('/images/'+v.id+'-1-poster.webp',url).href,duration:v.duration,uploadDate:'2024-01-15'})),
+  hasPart:questions.map(([name,text],i)=>({'@type':'Question','@id':url+'#verification-'+i,name,acceptedAnswer:{'@type':'Answer',text}}))
+};
+const wa=getWhatsAppUrl({customMessage:'Hello Fitclo, please confirm which records you can provide for a pilot and repeat order. Style: __. Units by color: __. Critical measurement or quality concern: __. Required inspection date: __.'});
+---
+<BaseLayout title={title} description={description} structuredData={schema}>
+  <article class="evidence">
+    <header>
+      <small>FITCLO / GUANGZHOU, CHINA</small>
+      <h1>From approved sample to repeat order</h1>
+      <p>Compare a new supplier with your current production using the same garment, measurements and release criteria. The factory footage below shows production activities. For a specific order, request dated records tied to its style and lot.</p>
+      <a class="cta" href="/downloads/fitclo-lot-review.csv" download>Download the lot review sheet · CSV ↓</a>
+      <a href="#checks">See the four checks ↓</a>
+    </header>
+    <section>
+      <small>PUBLIC FACTORY FOOTAGE</small>
+      <h2>Cutting and sewing at Fitclo</h2>
+      <div class="films">
+        {videos.map(v=><figure>
+          <video controls playsinline preload="none" aria-label={v.name} poster={'/images/'+v.id+'-1-poster.webp'} src={'/videos/'+v.id+'-1.mp4'}></video>
+          <figcaption><h3>{v.name}</h3>{v.detail}</figcaption>
+        </figure>)}
+      </div>
+      <p><a href="/capabilities/">Explore factory capabilities →</a></p>
+    </section>
+    <section id="checks">
+      <small>ORDER-SPECIFIC RECORDS TO REQUEST</small>
+      <h2>Four checks for a production handover</h2>
+      {checks.map(([id,stage,q,answer,href,label])=><div class="row">
+        <small>{id} / {stage}</small><div><h3>{q}</h3><p>{answer}</p><a href={href}>{label} →</a></div>
+      </div>)}
+    </section>
+    <section class="example">
+      <small>MEASUREMENT EXAMPLE · ILLUSTRATIVE ONLY</small>
+      <h2>When should a lot be reviewed?</h2>
+      <p>Suppose the agreed flat waist width for size M is 34 cm with a tolerance of ±0.5 cm. The range is 33.5–34.5 cm. The following readings are examples, not Fitclo inspection results.</p>
+      <table><thead><tr><th>Sample</th><th>Width</th><th>Next step</th></tr></thead><tbody>
+        <tr><td>Approved</td><td>34.0 cm</td><td>Keep as reference</td></tr>
+        <tr><td>First lot</td><td>34.4 cm</td><td>Within range</td></tr>
+        <tr><td>Repeat lot</td><td>34.8 cm</td><td>Hold for review</td></tr>
+      </tbody></table>
+      <p>One outlying measurement calls for a repeat check using the same method. Apply the agreed sampling plan before deciding whether to release the lot.</p>
+      <a href="/activewear-quality-control-inspection/">Plan inspection points →</a>
+    </section>
+    <section>
+      <small>BUYER QUESTIONS</small>
+      <h2>Documents and supplier checks</h2>
+      {questions.map(([q,a],i)=><div id={'verification-'+i}><h3>{q}</h3><p>{a}</p></div>)}
+    </section>
+    <section>
+      <small>PREPARE YOUR PILOT</small>
+      <h2>Send one style for review</h2>
+      <p>Share a reference you have permission to use, the target quantity by size and color, your main quality concern and the delivery market. Ask which records are available before committing to bulk production.</p>
+      <p><a href="/downloads/fitclo-activewear-tech-pack-template.docx" download>Tech pack template · DOCX</a> <a href="/sourcing/switch-activewear-manufacturer/#order-planner">Compare factory switching costs</a></p>
+      <a class="cta" href="/inquiry/">Send your specifications →</a>
+      <a href={wa} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp brief ↗</a>
+    </section>
+  </article>
+</BaseLayout>
+<style>
+.evidence{background:#0a0b0d;color:#ddd;padding:clamp(9rem,14vw,13rem) max(6vw,calc((100% - 1080px)/2)) 6rem;line-height:1.7;font-size:17px}
+small{color:#e4c27c;font-size:12px;letter-spacing:.13em;font-weight:bold;text-transform:uppercase}
+h1,h2,h3{font-weight:700;line-height:1.15;color:white;text-wrap:balance}
+h1{font-size:clamp(2.6rem,6vw,5rem);margin:1.2rem 0;max-width:21ch}
+h2{font-size:clamp(1.9rem,3vw,2.7rem);margin:.8rem 0 1.8rem}
+h3{font-size:1.3rem;margin:1.5rem 0 .6rem}
+section{border-top:1px solid #383838;margin-top:4rem;padding-top:3rem;scroll-margin-top:5rem}
+p{max-width:78ch;margin:1rem 0}
+a{display:inline-block;color:#efcf8c;text-decoration:underline;text-underline-offset:4px;margin:.5rem 1rem .5rem 0}
+.cta{background:#e0bd75;color:#111;padding:.75rem 1.1rem;text-decoration:none;font-weight:bold}
+.films,.row{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.row{grid-template-columns:1fr 2.6fr;padding:1.7rem 0;border-top:1px solid #353638}
+.row h3{margin-top:0}video{width:100%;aspect-ratio:16/9;object-fit:contain;background:black}
+.example{background:#17181b;padding:clamp(1rem,4vw,3rem);border-top:2px solid #e0bd75}
+table{width:100%;text-align:left}th,td{padding:.8rem .4rem;border-bottom:1px solid #454545}th{color:#edce89}
+@media(max-width:680px){.films,.row{grid-template-columns:1fr;gap:1rem}table{font-size:14px}}
+</style>

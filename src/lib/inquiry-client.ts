@@ -1,7 +1,6 @@
-import { aiReferral } from './ai-referral.mjs';
+import { aiReferral, attributionForVisit, volumeBands } from './ai-referral.mjs';
 
 const attributionKey = 'fitclo-inquiry-attribution';
-const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 let visit: Record<string, string>;
 
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
@@ -76,16 +75,7 @@ export function initInquiryAttribution() {
   const url = new URL(window.location.href);
   let stored: Record<string, string> = {};
   try { stored = JSON.parse(sessionStorage.getItem(attributionKey) || '{}') || {}; } catch {}
-  const campaign = Object.fromEntries(campaignKeys.map(key => [key, url.searchParams.get(key) || '']));
-  const newCampaign = campaignKeys.some(key => campaign[key]);
-  const incoming = aiReferral(campaign.utm_source, document.referrer);
-  const source = newCampaign || incoming ? incoming : stored.ai_source;
-  visit = {
-    ai_source: aiReferral(source),
-    landing_page: stored.landing_page || url.href,
-    referrer: stored.landing_page ? stored.referrer || '' : document.referrer,
-    ...Object.fromEntries(campaignKeys.map(key => [key, newCampaign ? campaign[key] : stored[key] || ''])),
-  };
+  visit = attributionForVisit(url.href, document.referrer, stored);
   try { sessionStorage.setItem(attributionKey, JSON.stringify(visit)); } catch {}
   return visit;
 }
@@ -127,7 +117,7 @@ export async function submitInquiry(fields: Record<string, FormDataEntryValue>) 
   // A confirmed provider acceptance is a lead event, not proof of inbox delivery.
   const result = await response.clone().json().catch(() => null);
   if (response.ok && result?.success && result.id) {
-    trackInquiryEvent('generate_lead', { form_type: fields.product_code ? 'product_inquiry' : 'inquiry', product_code: String(fields.product_code || ''), inquiry_id: result.id });
+    trackInquiryEvent('generate_lead', { ...volumeBands(fields.quantity), form_type: fields.product_code ? 'product_inquiry' : 'inquiry', product_code: String(fields.product_code || ''), inquiry_id: result.id });
     trackInquiryEvent('quote_form_submit', { form_type: fields.product_code ? 'product_inquiry' : 'inquiry', style_code: String(fields.product_code || ''), source_component: 'InquiryForm' });
   } else {
     trackInquiryEvent('form_submit_error', {

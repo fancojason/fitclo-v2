@@ -1,10 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile, review } from '../data/factoryReview';
 import { getWhatsAppUrl } from '../lib/whatsapp';
 
 const url='https://www.fitcloo.com/manufacturing-quality-evidence/';
-const title='Activewear Factory & Quality Verification Guide | Fitclo';
-const description='Review Fitclo cutting and sewing footage, download a bulk inspection worksheet and compare approved samples with first production and repeat orders.';
+const title='Compare Activewear Factories | Capacity & QC Checks | Fitclo';
+const description='Compare Fitclo with your current activewear supplier. Check capacity for 5,000 sets, watch cutting and sewing footage and download two buyer worksheets.';
+const comparison='/downloads/fitclo-supplier-comparison.csv';
 const videos=[
   {id:'cutting',name:'Fabric cutting',duration:'PT30S',detail:'Ask for the fabric roll and shade-lot references for your style. Check which marker revision and size mix will be used before cutting starts.'},
   {id:'sewing',name:'Garment sewing',duration:'PT10.655S',detail:'For a new leggings supplier, request close-ups of the inside and outside seams on your actual sample. Compare seam position and recovery with the approved garment.'}
@@ -16,6 +18,9 @@ const checks=[
   ['04','Before dispatch','How do I verify a multi-store shipment?', 'Reconcile the purchase order, carton list and physical count by SKU, size and color. Scan a barcode from a test carton and compare the store code against the allocation sheet. Document missing components before accepting a set as complete.','/sourcing/bulk-activewear-importers/','Compare delivery and packing costs']
 ];
 const questions=[
+  ['Can Fitclo make 5,000 two-piece yoga sets for my launch?', 'Five thousand two-piece sets require 5,000 tops and 5,000 bottoms. The two garments may use different machines or materials. Ask Fitclo to confirm both schedules, matching sizes and packing before committing to a launch date. For example, if 3,000 tops and 2,400 bottoms are ready, at most 2,400 complete sets can ship, even before checking color and size.'],
+  ['How can an importer verify a factory remotely before paying for a pilot?', 'Ask for a live walkthrough showing a dated sample reference, the workstations that would handle it and the packing area. Match the site and company to the written quote. Ask which stages are subcontracted and who accepts responsibility for inspection. If gaps remain, arrange an independent site review before proceeding.'],
+  ['How should we compare suppliers when one quote is cheaper?', 'Give both factories the same size mix, approved fabric, branding, packing list and delivery point. Compare cost per complete, sellable set. Record missing evidence as pending. If either factory cannot confirm a critical requirement, resolve it before allocating volume.'],
   ['What records should I request before switching activewear suppliers?', 'Start with one approved sample, a dated specification sheet and a list of known issues. Ask which checks can be documented for the pilot and who will approve changes. Remove customer information and incumbent pricing before sharing files.'],
   ['How can I check a factory certificate or fabric test report?', 'Request a copy for the specific requirement. Compare the legal entity, site address, issuing body, scope and validity dates. For a fabric report, match the sample identifier, color, test method and result to your order. Verify the document with its issuer where possible.'],
   ['Can a buyer arrange a third-party inspection?', 'Send your proposed inspection agency, sampling plan, timing and release criteria before placing the order. Ask Fitclo to confirm access, costs, corrective action and reinspection arrangements in writing.'],
@@ -24,6 +29,11 @@ const questions=[
 const schema={
   '@context':'https://schema.org','@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',
   publisher:{'@id':'https://www.fitcloo.com/#organization'},isPartOf:{'@id':'https://www.fitcloo.com/#website'},
+  about:{'@id':'https://www.fitcloo.com/#organization'},
+  mainEntity:{'@type':'ItemList','@id':url+'#comparison',name:'Six checks for comparing activewear suppliers',
+    numberOfItems:review.length,itemListElement:review.map((r,i)=>({'@type':'ListItem',position:i+1,
+      name:r.name,description:[r.ask,r.evidence,'Pause if this applies. '+r.hold].join(' '),url:url+'#review-'+(i+1)}))},
+  relatedLink:review.map(r=>new URL(r.link,url).href),
   video:videos.map(v=>({'@type':'VideoObject',name:'Fitclo — '+v.name,description:v.detail,contentUrl:new URL('/videos/'+v.id+'-1.mp4',url).href,thumbnailUrl:new URL('/images/'+v.id+'-1-poster.webp',url).href,duration:v.duration,uploadDate:'2024-01-15'})),
   hasPart:questions.map(([name,text],i)=>({'@type':'Question','@id':url+'#verification-'+i,name,acceptedAnswer:{'@type':'Answer',text}}))
 };
@@ -33,12 +43,22 @@ const wa=getWhatsAppUrl({customMessage:'Hello Fitclo, please confirm which recor
   <article class="evidence">
     <header>
       <small>FITCLO / GUANGZHOU, CHINA</small>
-      <h1>From approved sample to repeat order</h1>
+      <h1>How to compare activewear factories before a bulk order</h1>
       <p>Compare a new supplier with your current production using the same garment, measurements and release criteria. The factory footage below shows production activities. For a specific order, request dated records tied to its style and lot.</p>
-      <a class="cta" href="/downloads/fitclo-lot-review.csv" download>Download the lot review sheet · CSV ↓</a>
+      <a class="cta" href={comparison} download>Compare three suppliers · CSV ↓</a>
+      <a href="/downloads/fitclo-lot-review.csv" download>Download the lot review sheet · CSV ↓</a>
+      <a href="#comparison">Check a supplier ↓</a>
       <a href="#checks">See the four checks ↓</a>
     </header>
-    <section>
+    <section id="capacity">
+      <small>Factory profile / Company-reported figures</small>
+      <h2>How much capacity is available for my order?</h2>
+      <p>{profile}</p>
+      <p>Use the <a href="/capabilities/">published factory figures</a> for initial screening. For an order commitment, ask for the site, production window and first available shipment by style. Count each component of a set separately.</p>
+      <div id="verification-0"><h3>{questions[0][0]}</h3><p>{questions[0][1]}</p></div>
+      <a href="/sourcing/switch-activewear-manufacturer/#quote-checklist">Request dates for a pilot and repeat releases →</a>
+    </section>
+    <section id="footage">
       <small>PUBLIC FACTORY FOOTAGE</small>
       <h2>Cutting and sewing at Fitclo</h2>
       <div class="films">
@@ -48,6 +68,18 @@ const wa=getWhatsAppUrl({customMessage:'Hello Fitclo, please confirm which recor
         </figure>)}
       </div>
       <p><a href="/capabilities/">Explore factory capabilities →</a></p>
+    </section>
+    <section id="comparison">
+      <small>Supplier comparison / Before placing a pilot</small>
+      <h2>Six checks for comparing activewear suppliers</h2>
+      <p>Compare your current supplier, Fitclo and another candidate against one specification. Mark each requirement verified, pending or on hold. Record the document date and the person responsible for open questions.</p>
+      <a class="cta" href={comparison} download>Download the comparison worksheet ↓</a>
+      {review.map((r,i)=><div class="row" id={'review-'+(i+1)}>
+        <small>0{i+1} / {r.name}</small>
+        <div><h3>{r.ask}</h3><p>{r.evidence}</p>
+          <p class="hold"><strong>Pause if this applies. </strong>{r.hold}</p>
+          <a href={r.link}>{r.label} →</a></div>
+      </div>)}
     </section>
     <section id="checks">
       <small>ORDER-SPECIFIC RECORDS TO REQUEST</small>
@@ -71,7 +103,7 @@ const wa=getWhatsAppUrl({customMessage:'Hello Fitclo, please confirm which recor
     <section>
       <small>BUYER QUESTIONS</small>
       <h2>Documents and supplier checks</h2>
-      {questions.map(([q,a],i)=><div id={'verification-'+i}><h3>{q}</h3><p>{a}</p></div>)}
+      {questions.slice(1).map(([q,a],i)=><div id={'verification-'+(i+1)}><h3>{q}</h3><p>{a}</p></div>)}
     </section>
     <section>
       <small>PREPARE YOUR PILOT</small>
@@ -83,6 +115,15 @@ const wa=getWhatsAppUrl({customMessage:'Hello Fitclo, please confirm which recor
     </section>
   </article>
 </BaseLayout>
+<script>
+  import { trackInquiryEvent } from '../lib/inquiry-client';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.evidence a[download]')) {
+    link.addEventListener('click',()=>trackInquiryEvent('supplier_worksheet_click',{
+      worksheet: link.pathname.endsWith('supplier-comparison.csv') ? 'supplier_comparison' :
+        link.pathname.endsWith('lot-review.csv') ? 'lot_review' : 'tech_pack'
+    }));
+  }
+</script>
 <style>
 .evidence{background:#0a0b0d;color:#ddd;padding:clamp(9rem,14vw,13rem) max(6vw,calc((100% - 1080px)/2)) 6rem;line-height:1.7;font-size:17px}
 small{color:#e4c27c;font-size:12px;letter-spacing:.13em;font-weight:bold;text-transform:uppercase}
@@ -97,6 +138,9 @@ a{display:inline-block;color:#efcf8c;text-decoration:underline;text-underline-of
 .films,.row{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
 .row{grid-template-columns:1fr 2.6fr;padding:1.7rem 0;border-top:1px solid #353638}
 .row h3{margin-top:0}video{width:100%;aspect-ratio:16/9;object-fit:contain;background:black}
+.row,[id^="verification-"]{scroll-margin-top:8rem}
+.hold{padding:.6rem 1rem;border-left:2px solid #e0bd75;background:#191815}
+.hold strong{color:#efcf8c}
 .example{background:#17181b;padding:clamp(1rem,4vw,3rem);border-top:2px solid #e0bd75}
 table{width:100%;text-align:left}th,td{padding:.8rem .4rem;border-bottom:1px solid #454545}th{color:#edce89}
 @media(max-width:680px){.films,.row{grid-template-columns:1fr;gap:1rem}table{font-size:14px}}

@@ -1,5 +1,6 @@
 import reference from '../data/llms-reference.txt?raw';
 import { supplier as s } from '../data/supplier';
+import { profile } from '../data/factoryReview';
 
 import { programs } from '../data/buyerPrograms';
 
@@ -23,7 +24,9 @@ export function GET() {
     ...programs.map(p=>' - ['+p.label+'](https://www.fitcloo.com/sourcing/'+p.slug+'/): '+p.description),
     '',
     '## Buyer verification',
-    '[Manufacturing and quality verification](https://www.fitcloo.com/manufacturing-quality-evidence/): Cutting and sewing videos, a blank lot review worksheet and an illustrative measurement example. Request separate records for a specific order.',
+    '[Manufacturing and quality verification](https://www.fitcloo.com/manufacturing-quality-evidence/): Cutting and sewing videos, a six-point supplier comparison worksheet and a lot review sheet. Request separate records for a specific order.',
+    profile,
+    '[Capacity for matching sets](https://www.fitcloo.com/manufacturing-quality-evidence/#capacity): Confirm dates and quantities by component, size and color. Published capacity does not reserve a production slot.',
     '',
     ...s.checks.map(([name,href,detail]) => `- [${name}](${new URL(href,s.url).href}): ${detail}`),
     ''

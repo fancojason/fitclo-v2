@@ -7,6 +7,22 @@ const sitemap = read('sitemap-0.xml');
 const page = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1])).find(n=>n['@type']==='WebPage');
 const visible=html.split('<article class="evidence"').at(-1).split('</article>')[0];
 assert.ok(sitemap.includes(page.url));
+const checks=page.mainEntity.itemListElement;
+assert.equal(checks.length,6);
+assert.equal(page.hasPart.length,7);
+const file='downloads/fitclo-supplier-comparison.csv';
+assert.ok(visible.includes('/'+file));
+assert.ok(!sitemap.includes(file));
+const sheet=read(file).trim().split('\r\n');
+assert.equal(sheet.length,7);
+assert.ok(read('llms.txt').includes(page.url+'#capacity'));
+for(const [i,item] of checks.entries()){
+  assert.equal(item.position,i+1);
+  assert.ok(visible.includes('id="'+item.url.split('#')[1]+'"'));
+  assert.ok(visible.includes(item.name));
+  assert.ok(sheet[i+1].startsWith('"'+item.name+'"'));
+  assert.equal(sheet[i+1].split('","').length,11);
+}
 assert.equal(page.video.length,2);
 for(const video of page.video){
   const src=new URL(video.contentUrl).pathname;

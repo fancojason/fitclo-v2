@@ -21,3 +21,13 @@ test('leaves malformed data and preserves changes to text and link attributes', 
   assert.notEqual(normalizeCloudflareEmail(edge.replace('class="contact"', 'class="changed"')), source);
   assert.equal(normalizeCloudflareEmail(`<main>Old MOQ. ${edge}</main>`), `<main>Old MOQ. ${source}</main>`);
 });
+test('handles a subject and nested icon markup without discarding changes',()=>{
+  const mailto = address+'?subject=Activewear%20Sourcing%20Inquiry';
+  const code = Buffer.from([key, ...Buffer.from(mailto).map(n => n ^ key)]).toString('hex');
+  const nested = '<span><svg></svg></span><span>Sales</span><span>';
+  const input = edge.replace(token,code).replace(span,nested+span+'</span>');
+  const expected = source.replace('mailto:'+address,'mailto:'+mailto).replace('>'+address+'<','>'+nested+address+'</span><');
+  assert.equal(normalizeCloudflareEmail(input),expected);
+  assert.notEqual(normalizeCloudflareEmail(input.replace('Sales','Info')),expected);
+  assert.equal(normalizeCloudflareEmail(input.replace(labelToken,'ff')),input.replace(labelToken,'ff'));
+});

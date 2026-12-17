@@ -50,7 +50,7 @@ const wa = (c:typeof buyerCases[number])=>getWhatsAppUrl({customMessage:
       <aside>
         <strong>Sample inquiry</strong>
         <p>{c.brief}</p>
-        <a href={'/inquiry/#bulk='+c.styles.map(s=>encodeURIComponent(s.code)).join(',')}>Quote these styles →</a>
+        <a href={'/inquiry/#bulk='+c.styles.map(s=>encodeURIComponent(s.code)).join(',')}>Start a quote with these styles →</a>
         <a href={wa(c)} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp inquiry ↗</a>
         <a href={'/'+topics[c.topic]}>Explore {c.topic.toLowerCase()} options →</a>
       </aside>

@@ -70,6 +70,10 @@ export default function russianMirrors({prefix='ru', language='ru', ogLocale='ru
             if (child.nodeName === '#text') child.value = JSON.stringify(localizeSchema(JSON.parse(child.value))).replaceAll('<','\\u003c');
           }
         }
+        if (node.attrs?.some(a=>a.name==='data-english-quote')) {
+          node.parentNode.childNodes=node.parentNode.childNodes.filter(child=>child!==node);
+          return;
+        }
         if (skipped.has(node.tagName)) return;
         if (node.nodeName === '#text') node.value = translate(node.value);
         if (node.attrs) {

@@ -31,6 +31,14 @@ export function linkLocales(root) {
     }
   }
   // The Spanish editorial archive is distinct from the buyer guides at /es/guias/.
+  // Static Spanish pages include translated addresses even outside alternate groups.
+  for (const path of paths) {
+    if (!path.startsWith('/es/')) continue;
+    const file = join(root, path, 'index.html');
+    const source = readFileSync(file, 'utf8');
+    const fixed = source.replace(/\bventas@fitcloo\.com\b/gi, 'sales@fitcloo.com');
+    if (source !== fixed) writeFileSync(file, fixed);
+  }
   // Keep the archive self-canonical without claiming the same English counterpart.
   if (paths.has('/es/guides/') && !groups.has('/es/guides/')) {
     const file = join(root, 'es/guides/index.html');

@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
 import { normalizeCloudflareEmail } from './normalize-cloudflare-email.mjs';
 
 const address = 'sales@example.com';
 const key = 37;
+
+test('localized contact labels preserve Fitclo email addresses', () => {
+  const dir = new URL('../src/content/', import.meta.url);
+  for (const file of readdirSync(dir).filter(name => name.endsWith('-mirror.json'))) {
+    const data = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+    JSON.stringify(data, (source, value) => {
+      if (typeof value === 'string' && source.includes('@fitcloo.com')) {
+        const emails = text => (text.match(/[\w.+-]+@fitcloo\.com/gi) || []).sort();
+        assert.deepEqual(emails(value), emails(source), file);
+      }
+      return value;
+    });
+  }
+});
 const token = Buffer.from([key, ...Buffer.from(address).map((n) => n ^ key)]).toString('hex');
 const labelKey = 109;
 const labelToken = Buffer.from([labelKey, ...Buffer.from(address).map((n) => n ^ labelKey)]).toString('hex');

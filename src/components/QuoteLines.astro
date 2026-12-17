@@ -4,7 +4,7 @@ import { productDetailLinks } from '../data/productDetailLinks';
 const styles=productCatalog.filter(p=>productDetailLinks[p.id]).sort((a,b)=>a.styleCode.localeCompare(b.styleCode));
 ---
 <div id="bulk" hidden data-english-quote>
-  <h3>Compare up to 15 style and color lines</h3>
+  <h3>Request pricing for up to 15 style and color combinations</h3>
   <p>Use one line per style or color. Include the size split if known. Quantities are requests, subject to stock and minimums per style.</p>
   <div id="quote-lines"></div>
   <template id="quote-row">

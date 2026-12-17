@@ -27,7 +27,7 @@ const structuredData = {
       <small>FITCLO / GUANGZHOU, CHINA</small>
       <h1>How to order activewear from Fitclo</h1>
       <p>{s.summary}</p>
-      <p>Terms reviewed <time datetime={s.updated}>15 December 2026</time>. Confirm current stock, price and timing in a written quote.</p>
+      <p>Terms reviewed <time datetime={s.updated}>17 December 2026</time>. Confirm current stock, price and timing in a written quote.</p>
       <nav aria-label="Sourcing options">{s.routes.map(route => <a href={'#'+route.id}>{route.name}</a>)}</nav>
     </header>
     {s.routes.map((route,i) => <section id={route.id}>
@@ -36,6 +36,7 @@ const structuredData = {
       <p>{route.description}</p>
       <ul>{route.terms.map(term => <li>{term}</li>)}</ul>
       <p><strong>For a quote. </strong>{route.ask}</p>
+      {route.id==='oem' && <p><a href="/sourcing/switch-activewear-manufacturer/#minimums">Compare your current minimum with a smaller order →</a></p>}
       <a href={route.href}>Explore {route.name.toLowerCase()} →</a>
     </section>)}
     <section id="delivery">

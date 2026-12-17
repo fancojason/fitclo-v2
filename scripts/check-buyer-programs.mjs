@@ -12,7 +12,11 @@ for(const url of urls){
  const path=new URL(url).pathname;
  const html=read(path.slice(1)+'index.html'), doc=parse(html);
  const faq=nodes(doc,'script').filter(n=>attr(n,'type')==='application/ld+json').flatMap(n=>JSON.parse(text(n))).find(x=>x['@type']==='FAQPage');
- assert.equal(faq.mainEntity.length,12);
+ const transfer=path.includes('switch-activewear-manufacturer');
+ assert.equal(faq.mainEntity.length,transfer?16:12);
+ const brief=[...nodes(doc,'select'),...nodes(doc,'input')].filter(n=>attr(n,'data-transfer'));
+ assert.equal(brief.length,transfer?5:0);
+ for(const field of brief)assert.equal(attr(field,'form'),'inquiry-form');
  const requests=nodes(doc,'input').filter(n=>attr(n,'data-request')!==undefined);
  assert.equal(requests.length,3);
  for(const request of requests){

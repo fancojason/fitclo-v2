@@ -1,5 +1,6 @@
 ---
 import BuyerPlanner from '../../components/BuyerPlanner.astro';
+import SetComparison from '../../components/SetComparison.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InquiryForm from '../../components/InquiryForm.astro';
 import { programs } from '../../data/buyerPrograms';
@@ -10,6 +11,7 @@ export function getStaticPaths() {
   return programs.map(program=>({params:{slug:program.slug},props:{program}}));
 }
 const { program:p } = Astro.props;
+const transfer = p.slug==='switch-activewear-manufacturer';
 const decision = decisions[p.slug];
 const checks = decision.checks.map(({question,answer})=>[question,answer]);
 const url = 'https://www.fitcloo.com/sourcing/'+p.slug+'/';
@@ -27,11 +29,20 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       <small>FITCLO / {p.label}</small>
       <h1>{p.headline}</h1>
       <p>{p.lead}</p>
-      <a class="cta" href="#inquiry">{p.quote} →</a>
+      <a class="cta" href={transfer?'#transfer-brief':'#inquiry'}>{p.quote} →</a>
+      {transfer && <a href="#minimums">Compare order minimums ↓</a>}
       <a href="#order-planner">Try the calculator ↓</a>
       <a href="#decisions">Compare buying options ↓</a>
       <a href={wa} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp brief ↗</a>
     </header>
+    {transfer && <section id="development">
+      <small>Photo or physical sample</small>
+      <h2>Bring a reference, even without a tech pack</h2>
+      {p.qa.slice(0,4).map(([q,a],i)=><div class="answer" id={'question-'+(i+1)}><h3>{q}</h3><p>{a}</p></div>)}
+      <a href="#transfer-brief">Start a sample review →</a>
+      <a href="/supplier-facts/#oem">Check development fees and timing →</a>
+    </section>}
+    {transfer && <SetComparison/>}
     <section class="example">
       <small>Planning example · Illustrative quantities</small>
       <h2>{p.example}</h2>
@@ -51,10 +62,11 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
     </section>
     <section id="faq">
       <h2>More questions from buyers</h2>
-      {p.qa.map(([q,a],i)=><div class="answer" id={'question-'+(i+1)}><h2>{q}</h2><p>{a}</p></div>)}
+      {p.qa.map(([q,a],i)=>(!transfer || i>=4) && <div class="answer" id={'question-'+(i+1)}><h2>{q}</h2><p>{a}</p></div>)}
     </section>
     <nav aria-label="Order planning resources">
       <small>Before you request a quote</small>
+      {!transfer && <a href="/sourcing/switch-activewear-manufacturer/#minimums">Compare minimum orders by color for custom sets →</a>}
       {p.refs.map(([href,label])=><a href={href}>{label} →</a>)}
       <a href="/manufacturing-quality-evidence/">Download the lot review worksheet →</a>
       <a href="/inquiry/#bulk">Send a multi-style pricing request with quantities and size splits →</a>
@@ -65,6 +77,41 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       {programs.filter(x=>x.slug!==p.slug).map(x=><a href={'/sourcing/'+x.slug+'/'}>{x.label} →</a>)}
       <a href="/activewear-sourcing-questions/">Find styles by buying question →</a>
     </nav>
+    {transfer && <fieldset id="transfer-brief">
+      <legend>What would make a switch worthwhile?</legend>
+      <p>Optional. Choose a priority and add any details you want included in your inquiry. Leave confidential pricing blank. The calculators above do not fill these fields.</p>
+      <div class="details">
+        <label>My priority
+          <select form="inquiry-form" data-transfer="Priority">
+            <option value="">Choose if relevant</option>
+            <option>Lower price for the same specification</option>
+            <option>Lower minimum per style or color</option>
+            <option>Both price and minimum order</option>
+            <option>Improve fit, quality or reliability</option>
+          </select>
+        </label>
+        <label>Development reference
+          <select form="inquiry-form" data-transfer="Reference">
+            <option value="">Choose if relevant</option>
+            <option>Photo or Instagram reference</option>
+            <option>Physical sample to mail</option>
+            <option>Tech pack or pattern</option>
+          </select>
+        </label>
+        <label>Target price, currency and delivery terms
+          <input class="clarity-mask" form="inquiry-form" data-transfer="Target price" maxlength="120" placeholder="Price range per set or piece, FOB or delivered"/>
+        </label>
+        <label>Current factory minimum
+          <input class="clarity-mask" form="inquiry-form" data-transfer="Current minimum" maxlength="120" placeholder="Per style and per color, with units"/>
+        </label>
+        <label>Desired quantity by style and color
+          <input class="clarity-mask" form="inquiry-form" data-transfer="Requested split" maxlength="200" placeholder="One style, 100 black and 100 navy sets"/>
+        </label>
+      </div>
+      <p>Attach one PNG or PDF up to 10 MB in the form below, or send a photo via WhatsApp after opening the chat. For a garment, ask us for mailing details first.</p>
+      <a href="#inquiry">Continue to the inquiry form ↓</a>
+      <a href={wa} target="_blank" rel="noopener noreferrer">Send a photo separately on WhatsApp ↗</a>
+    </fieldset>}
     <fieldset id="quote-checklist">
       <legend>What should Fitclo confirm?</legend>
       <p>Choose any requests to include with your inquiry below. Add your own quantities and dates in the form. Calculator entries are excluded from your message.</p>
@@ -84,7 +131,9 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       .filter(input=>input.value.trim()).map(input=>input.dataset.brief+': '+input.value.trim());
     const requests = Array.from(document.querySelectorAll<HTMLInputElement>('#quote-checklist [data-request]:checked'))
       .map(input=>'Please confirm: '+input.value);
-    e.formData.set('message',[form.dataset.program,...brief,...requests,e.formData.get('message')].filter(Boolean).join('\n'));
+    const transfer = Array.from(document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('#transfer-brief [data-transfer]'))
+      .filter(input=>input.form===form && input.value.trim()).map(input=>input.dataset.transfer+': '+input.value.trim());
+    e.formData.set('message',[form.dataset.program,...transfer,...brief,...requests,e.formData.get('message')].filter(Boolean).join('\n'));
   });
 </script>
 <style>
@@ -106,4 +155,11 @@ input{width:1.25rem;height:1.25rem;flex:none;margin-top:.3rem;accent-color:#e1bd
 input:checked+span{color:#f2cf85}
 @media(max-width:849px){#decisions h3{margin-bottom:1rem}}
 @media(min-width:850px){.answer{display:grid;grid-template-columns:2fr 3fr;gap:3rem}}
+#development,#transfer-brief{scroll-margin-top:8rem;margin:3rem 0}
+#development h3{font-size:1.35rem;font-weight:bold;color:#f2cf85;line-height:1.35}
+#development .answer p{margin:0}
+#transfer-brief{min-width:0;border:1px solid #94794c;padding:0 clamp(1rem,3vw,2rem) 1.5rem;background:#151619}
+.details{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr))}
+.details label{display:grid;gap:.45rem;grid-template-rows:1fr auto;min-width:0;padding:.6rem 0;font-size:15px;cursor:auto}
+.details input,.details select{background:#090a0c;color:white;padding:.65rem;border:1px solid #888;width:100%;height:auto;min-width:0;font-size:16px;margin:0}
 </style>

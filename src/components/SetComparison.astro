@@ -1,0 +1,70 @@
+---
+import {compareSets, setTerms, pilotTerms} from '../lib/set-comparison.mjs';
+const fields=[
+  ['Sets needed by color, separated by commas','120, 80'],
+  ['Current minimum per style','500'],
+  ['Current minimum per color','250'],
+  ['Current price per set (USD)','10'],
+  ['Alternative price per set (USD)','11'],
+  ['Extra one-time switching fees (USD)','150']
+];
+const estimate=compareSets(...fields.map(f=>f[1]))!;
+---
+<section id="minimums">
+  <small>One style / Complete sets</small>
+  <h2>Is a smaller order worth a higher unit price?</h2>
+  <p>{setTerms} {pilotTerms}</p>
+  <p>For example, 100 black and 100 navy sets of one style meet both minimums. A 150 black and 50 navy split needs a color exception. A single run of 50 sets needs approval for both minimums.</p>
+  <h3>Compare first-order spending</h3>
+  <p>Enter one quantity per color for the same design. Use comparable quotes for complete sets with the same fabric, branding and delivery terms. Enter 0 for an unrestricted minimum. Prices below are fictional examples.</p>
+  <div class="grid-fields">
+    {fields.map(([label,value],i)=><label>{label}
+      <input class="clarity-mask" type="text" inputmode={i===0?'text':i<3?'numeric':'decimal'} maxlength={i===0?140:9} value={value} autocomplete="off"/>
+    </label>)}
+  </div>
+  <output aria-live="polite">
+    <span>Current supplier</span><b>{estimate.current}</b>
+    <span>Alternative at Fitclo’s standard minimums</span><b>{estimate.proposed}</b>
+    <strong>{estimate.result}</strong>
+    <span>{estimate.note}</span>
+  </output>
+  <p>Each color is raised to its minimum first, then the style minimum applies. Decide how to allocate any extra sets with the factory. Lower upfront spending can reflect fewer units bought. Compare unit economics separately.</p>
+  <p>Excludes unlisted costs and the conditional 50-set option. Figures stay out of the inquiry.</p>
+  <button type="button">Reset example</button>
+  <a href="#transfer-brief">Ask for a price or MOQ review →</a>
+</section>
+<script>
+  import {compareSets} from '../lib/set-comparison.mjs';
+  const section=document.querySelector<HTMLElement>('#minimums');
+  if(section){
+    const inputs=Array.from(section.querySelectorAll('input'));
+    const [before,after]=section.querySelectorAll('output b');
+    const result=section.querySelector('output strong')!;
+    const note=section.querySelector('output span:last-child')!;
+    const refresh=()=>{
+      const [split,style,color,oldPrice,newPrice,fees]=inputs.map(i=>i.value.trim());
+      const estimate=compareSets(split,style,color,oldPrice,newPrice,fees);
+      before.textContent=estimate?.current??'—';
+      after.textContent=estimate?.proposed??'—';
+      result.textContent=estimate?.result??'Check the order details';
+      note.textContent=estimate?.note??'Use 1–20 whole color quantities of 1–99,999 each, whole minimums up to 999,999 and positive prices with up to two decimals. Fees may be zero.';
+    };
+    section.addEventListener('input',refresh);
+    section.querySelector('button')!.addEventListener('click',()=>{inputs.forEach(i=>i.value=i.defaultValue);refresh()});
+    refresh();
+  }
+</script>
+<style>
+section{margin:3rem 0;background:#151619;border:1px solid #625537;padding:clamp(1rem,4vw,2.5rem);scroll-margin-top:8rem}
+small{color:#e1bd75;text-transform:uppercase;letter-spacing:.12em}
+h2,h3{font-weight:bold;line-height:1.2;margin:1rem 0;font-size:clamp(1.45rem,3vw,2rem)}
+h3{font-size:1.3rem;margin-top:2rem}
+p{color:#ccc;margin:.9rem 0;max-width:78ch}
+.grid-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.4rem 0}
+label{display:flex;flex-direction:column;justify-content:space-between;font-size:15px}
+input{padding:.65rem;width:100%;margin-top:.35rem;background:#090a0c;border:1px solid #777;color:white;font-size:17px}
+output{display:grid;gap:.4rem;padding:1rem;background:#090a0c}
+output span{font-size:15px;color:#ccc}strong{color:#e1bd75;margin-top:.6rem;font-size:1.15rem}
+button,a{display:inline-block;color:#ecc87a;text-decoration:underline;text-underline-offset:4px;margin:1rem 1.5rem 0 0}
+@media(max-width:650px){.grid-fields{grid-template-columns:1fr}}
+</style>

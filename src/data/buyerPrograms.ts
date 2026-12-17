@@ -1,23 +1,28 @@
 import { businessFacts as facts } from './businessFacts';
+import { setTerms, pilotTerms } from '../lib/set-comparison.mjs';
 
 export const programs = [
   {
     slug: 'switch-activewear-manufacturer',
     label: 'Established brands',
-    title: 'Switch Activewear Manufacturers | Second Sourcing | Fitclo',
-    headline: 'Move a proven style to a second factory',
-    description: 'Compare a new yoga wear supplier against your best seller. Plan fit approval, pilot quantities, quality checks and a staged handover with Fitclo in Guangzhou.',
-    lead: 'Keep your current supplier active while you test Fitclo against one repeat seller. Start with a style that has stable demand, an approved size chart and a problem you can measure.',
-    quote: 'Request a second-source comparison',
+    title: 'Switch Activewear Suppliers | Compare Price & MOQ | Fitclo',
+    headline: 'Is your activewear supplier too expensive or asking for too many units?',
+    description: 'Compare prices and minimums for a proven yoga set. Start with a photo or mail a sample to Fitclo for fabric matching, construction review and pilot planning.',
+    lead: 'Start with one best seller. If your current price is high, ask Fitclo for the same specification at the same volume. If the minimum order forces you to carry slow colors, compare the cost of buying only what you need. A photo is enough to start.',
+    quote: 'Compare my price or minimum order',
     field: 'What needs to improve over your current supply?',
-    hint: 'For example, inconsistent inseams on repeat orders or delayed replenishment',
+    hint: 'For example, a lower price at the same quality or fewer sets per color',
     volume: 'Last three orders, reorder interval and next planned quantity',
     example: 'A phased transfer of 3,000 leggings',
     math: 'Suppose you sell 3,000 black leggings per quarter. Keep 2,700 with your current supplier and request a pilot quote for 300 in one approved color. If the pilot fails inspection, your exposure is limited to that run. Confirm capacity and minimums before allocating the order.',
     gate: 'Release the next share only after comparing the pilot with a retained sample, checking the size split and reviewing returns from the same sales channel.',
     refs: [['/blogs/activewear-reorder-fabric-substitution/','Approve a fabric substitution'],['/activewear-quality-control-inspection/','Plan production checks'],['/products/leggings/','Compare leggings']],
     qa: [
-      ['Can Fitclo quote a style we have sold for several years?', 'Yes. Share a sample or tech pack you have the right to use, your size chart and a short list of features that must stay unchanged. You can remove the incumbent factory name and confidential pricing. Mark any requested improvements separately.'],
+      ['Can Fitclo develop yoga wear from an Instagram photo without a tech pack?', 'Yes. One clear image is enough to start development. Mark the neckline, seams, waistband or other details you want. A photo from another brand can guide a new design for your label. For an exact reproduction, use a design you own or have permission to reproduce. Approve a physical sample to confirm fit, feel and construction.'],
+      ['Can I mail my best-selling yoga set to Fitclo for reproduction?', 'Yes. Confirm the shipping address, sample return and whether any destructive testing is allowed before sending it. Fitclo can examine the cut, stitches, lining, trims and finish, source a comparable fabric and develop a sample. Compare stretch, weight, opacity and measurements with your original before approving production.'],
+      ['What if my current factory already offers a lower price?', 'Ask for a quote against the same complete set, quantity, packaging and delivery point. If your existing supplier costs less and meets your quality, timing and minimum order needs, keeping that order in place may make more sense. Consider a separate trial only if it solves another problem, such as excess stock in slower colors.'],
+      ['Can Fitclo make 50 matching sets per style and color?', setTerms+' '+pilotTerms],
+      ['Can Fitclo quote a style we have sold for several years?', 'Yes. Send an image or garment reference and mark which details must stay unchanged. An optional target price range with currency and delivery basis helps us assess fit early. You can omit the supplier name, invoice and confidential pricing.'],
       ['How do we protect the fit customers already know?', 'Record the relaxed waist, front and back rise, inseam and leg opening by size. Agree on how to measure and on acceptable tolerances. Ask for the core size and size extremes, then check them after the same wash and wear routine as your reference.'],
       ['How should we compare a lower unit quote?', 'Ask both factories to quote the same fabric, construction, order split, branding and freight basis. If a new supplier saves $0.60 per piece but transition costs are $900, the illustrative break-even volume is 1,500 pieces before returns or delays.'],
       ['Can we change only the fabric or waistband?', 'Separate the original specification from the proposed change. Request a control sample and a changed sample in the same size. Compare recovery, opacity and waistband movement before approving a revision. '+facts.oem.moq],
@@ -72,7 +77,7 @@ export const programs = [
     refs: [['/activewear-sourcing-questions/#mix-sizes','Compare yoga sets'],['/private-label/','Check branding options'],['/ready-to-ship/','Shortlist stock styles']],
     qa: [
       ['Can I launch a first collection without developing a new pattern?', 'Select an existing fit, approve a plain sample and request a logo test before ordering. '+facts.readyStock.trial+' Confirm any separate minimums for labels and packaging.'],
-      ['Can I develop a signature silhouette after a successful drop?', 'Send a fit reference you own or can use, revised measurements and the specific change you want. A deeper waistband or new neckline may require a new pattern. '+facts.oem.moq],
+      ['Can I develop a signature silhouette after a successful drop?', 'Send a photo to start, then confirm measurements and the design changes you want. A deeper waistband or new neckline may require a new pattern. '+setTerms+' '+pilotTerms],
       ['How should I test a Pilates set before filming?', 'Try it in the studio lighting you plan to use. Check coverage in a deep bend, strap movement and the waistband after a session. Compare the filmed sample with the final production color and logo size before publishing product claims.'],
       ['How far ahead should I plan a custom launch?', facts.oem.sampleDevelopment+' '+facts.oem.bulkProduction+' Allow separate time for revisions, photography, freight and receiving. Confirm the warehouse receipt date before announcing a drop.'],
       ['What if a TikTok video sells out one size?', 'Send the exact SKU, color and quantity short by size. Ask what can be released now and what needs production. Compare the cost of a split shipment with waiting for a full size run. Do not promise a restock date until confirmed.'],

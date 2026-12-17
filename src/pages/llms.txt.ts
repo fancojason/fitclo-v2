@@ -20,6 +20,8 @@ export function GET() {
     '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, mixed sizes, order minimums, logo approvals, sample fees, freight and repeat orders.',
     '',
     '## Buying programs',
+    '[Photo or physical sample development](https://www.fitcloo.com/sourcing/switch-activewear-manufacturer/#transfer-brief): A photo can start development without a tech pack. Mail an authorized garment for fabric sourcing and construction matching. Confirm the sample before production.',
+    '[Compare order minimums](https://www.fitcloo.com/sourcing/switch-activewear-manufacturer/#minimums): Compare complete sets by color, excess inventory and first-order spending separately from unit price.',
     'Order planning tools: factory switch break-even, landed cost per sellable set and replenishment by size. Figures are illustrative, not supplier prices.',
     ...programs.map(p=>' - ['+p.label+'](https://www.fitcloo.com/sourcing/'+p.slug+'/): '+p.description),
     '',

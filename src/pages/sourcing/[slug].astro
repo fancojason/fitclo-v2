@@ -1,4 +1,5 @@
 ---
+import BuyerPlanner from '../../components/BuyerPlanner.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InquiryForm from '../../components/InquiryForm.astro';
 import { programs } from '../../data/buyerPrograms';
@@ -23,6 +24,7 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       <h1>{p.headline}</h1>
       <p>{p.lead}</p>
       <a class="cta" href="#inquiry">{p.quote} →</a>
+      <a href="#order-planner">Try the calculator ↓</a>
       <a href={wa} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp brief ↗</a>
     </header>
     <section class="example">
@@ -31,6 +33,7 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       <p>{p.math}</p>
       <p>{p.gate}</p>
     </section>
+    <BuyerPlanner slug={p.slug} />
     <section id="faq">
       {p.qa.map(([q,a],i)=><div class="answer" id={'question-'+(i+1)}><h2>{q}</h2><p>{a}</p></div>)}
     </section>

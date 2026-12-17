@@ -1,0 +1,47 @@
+---
+import { tools, plan } from '../lib/buyer-planning.mjs';
+const key = Astro.props.slug as keyof typeof tools;
+const tool = tools[key];
+const [result,note] = plan(key,tool.fields.map(f=>f[1]));
+---
+<section class="planner" id="order-planner" data-tool={key} aria-labelledby="tool-title">
+  <small>ORDER PLANNING / EDIT THE EXAMPLE</small>
+  <h2 id="tool-title">{tool.name}</h2>
+  <p>{tool.note}</p>
+  <div class="fields">
+    {tool.fields.map(([label,value,kind])=><label>{label}
+      <input class="clarity-mask" type="number" inputmode={kind==='money'?'decimal':'numeric'} min={kind==='units'?1:0} step={kind==='money'?0.01:1} max="10000000" autocomplete="off" value={value}/>
+    </label>)}
+  </div>
+  <output aria-live="polite"><strong>{result}</strong><span>{note}</span></output>
+  <div class="actions"><button type="button">Reset example</button><a href="#inquiry">Discuss your order →</a></div>
+  <p class="fine">Planning estimates only. These figures are not a Fitclo quote. Calculator entries are not added to your inquiry.</p>
+</section>
+<script>
+  import { plan } from '../lib/buyer-planning.mjs';
+  for(const panel of document.querySelectorAll<HTMLElement>('[data-tool]')){
+    const fields=Array.from(panel.querySelectorAll('input'));
+    function refresh(){
+      const [result,note]=plan(panel.dataset.tool!,fields.map(f=>f.value));
+      panel.querySelector('output strong')!.textContent=result;
+      panel.querySelector('output span')!.textContent=note;
+    }
+    panel.addEventListener('input',refresh);
+    panel.querySelector('button')!.addEventListener('click',()=>{fields.forEach(f=>f.value=f.defaultValue);refresh()});
+    refresh();
+  }
+</script>
+<style>
+.planner{border:1px solid #574d33;padding:clamp(1.2rem,4vw,2.5rem);margin:3rem 0;scroll-margin-top:7rem;background:#111215}
+small{color:#e1bd75;letter-spacing:.12em;font-size:12px}
+h2{font-size:clamp(1.55rem,3vw,2rem);font-weight:700;margin:.65rem 0;line-height:1.2}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+label{font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
+input{width:100%;margin-top:.4rem;background:#090a0c;border:1px solid #777;padding:.6rem .8rem;font-size:18px;color:white}
+input:focus{outline:2px solid #e1bd75}
+output{display:block;padding:1rem 0;border-top:1px solid #514931}
+strong{display:block;color:#f2cf85;font-size:clamp(1.4rem,3vw,2rem)}
+.actions{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}button,a{color:#edd291;text-decoration:underline;text-underline-offset:4px}
+.fine{font-size:14px;color:#bbb;margin-top:1rem}
+@media(max-width:600px){.fields{grid-template-columns:1fr}}
+</style>

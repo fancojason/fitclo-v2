@@ -116,7 +116,7 @@ const lastModifiedByPath = new Map<string, string>([
   ['/es/guias/problemas-calidad-ropa-deportiva-muestra-produccion/', '2026-10-17'],
   ...spanishProducts.map((product): [string, string] => [`/es/products/${product.slug}/`, '2026-09-07']),
   ...spanishCategoryPages.map((page): [string, string] => [`/es/${page.slug}/`, '2026-09-06']),
-  ['/', '2026-12-15'],
+  ['/', '2026-12-17'],
   ['/blogs/activewear-manufacturing-cost-guide/', '2026-12-15'],
   ['/blogs/four-needle-six-thread-engineering/', '2026-12-15'],
   ['/blogs/nylon-66-vs-standard-nylon/', '2026-12-15'],
@@ -181,7 +181,7 @@ const lastModifiedByPath = new Map<string, string>([
 ]);
 
 const getLastModified = (path: string) => {
-  if (path.startsWith('/sourcing/')) return '2026-12-16';
+  if (path.startsWith('/sourcing/')) return '2026-12-17';
   return lastModifiedByPath.get(path);
 };
 

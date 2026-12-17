@@ -19,6 +19,7 @@ export function GET() {
     '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, mixed sizes, order minimums, logo approvals, sample fees, freight and repeat orders.',
     '',
     '## Buying programs',
+    'Order planning tools: factory switch break-even, landed cost per sellable set and replenishment by size. Figures are illustrative, not supplier prices.',
     ...programs.map(p=>' - ['+p.label+'](https://www.fitcloo.com/sourcing/'+p.slug+'/): '+p.description),
     '',
     '## Buyer verification',

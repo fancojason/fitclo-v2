@@ -12,7 +12,7 @@ for(const url of urls){
  const path=new URL(url).pathname;
  const html=read(path.slice(1)+'index.html'), doc=parse(html);
  const faq=nodes(doc,'script').filter(n=>attr(n,'type')==='application/ld+json').flatMap(n=>JSON.parse(text(n))).find(x=>x['@type']==='FAQPage');
- assert.equal(faq.mainEntity.length,6);
+ assert.equal(faq.mainEntity.length,9);
  const article=nodes(doc,'article')[0];
  for(const q of faq.mainEntity){
   assert.ok(text(article).includes(q.name),q.name);
@@ -25,6 +25,6 @@ for(const url of urls){
  const form=nodes(doc,'form').find(n=>attr(n,'id')==='inquiry-form');
  assert.ok(attr(form,'data-program'));
  assert.equal(nodes(form,'input').filter(n=>attr(n,'data-brief')).length,2);
- for(const hub of ['supplier-facts/index.html','activewear-sourcing-questions/index.html','llms.txt'])assert.ok(read(hub).includes(path),path);
+ for(const hub of ['index.html','supplier-facts/index.html','activewear-sourcing-questions/index.html','llms.txt'])assert.ok(read(hub).includes(path),path);
  console.log(path,'OK');
 }

@@ -21,7 +21,8 @@ for (const q of schema.mainEntity) {
   for (const a of hrefs.filter(a=>a.startsWith('/'))) {
     const [path,hash]=a.split('#');
     assert.ok(sitemap.includes('https://www.fitcloo.com'+path+'</loc>'),a);
-    if(hash) assert.ok(read(path.slice(1)+'index.html').includes('id="'+hash+'"'),a);
+    if(hash?.startsWith('bulk=')) assert.ok(read('inquiry/index.html').includes('id="bulk"'));
+    else if(hash) assert.ok(read(path.slice(1)+'index.html').includes('id="'+hash+'"'),a);
   }
   for(const item of q.mentions){
     const url=new URL(item['@id']);

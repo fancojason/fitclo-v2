@@ -68,6 +68,7 @@ const breadcrumbSchema = {
       {buying && <aside data-en-buyer-example="true" class="mt-10 border-t border-white/15 pt-8">
         <p class="mb-3 text-sm text-white/70">BUYER QUESTION</p>
         <a href={'/activewear-sourcing-questions/#'+buying.id} class="text-lg text-[#edcb86] underline underline-offset-4">{buying.question}</a>
+        <a class="block mt-4 underline" href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)}>Include this style in a bulk quote →</a>
       </aside>}
     </div>
   </main>

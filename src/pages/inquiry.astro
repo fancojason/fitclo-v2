@@ -1,5 +1,6 @@
 ---
 import { getWhatsAppUrl } from '../lib/whatsapp';
+import QuoteLines from '../components/QuoteLines.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const inputClass = 'mt-2 w-full rounded-[4px] border border-white/12 bg-[#141516] px-4 py-3 text-[13px] text-white outline-none placeholder:text-white/30 transition focus:border-[#cfad4b]/70';
@@ -73,6 +74,7 @@ const contactPageSchema = {
             <div class="grid gap-4 sm:grid-cols-2"><div><label for="name" class={labelClass}>Your Name *</label><input id="name" name="name" type="text" required autocomplete="name" placeholder="John Doe" class={inputClass} /></div><div><label for="company" class={labelClass}>Brand / Company *</label><input id="company" name="company" type="text" required autocomplete="organization" placeholder="Acme Studios" class={inputClass} /></div></div>
             <div class="mt-4"><label for="email" class={labelClass}>Email Address *</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="john@example.com" class={inputClass} /></div>
             <fieldset class="mt-4"><legend class={labelClass}>I’m looking for *</legend><div class="mt-2 grid gap-2 sm:grid-cols-2"><label class="cursor-pointer"><input type="radio" name="inquiry_type" value="Ready-stock wholesale" class="choice-input sr-only" required checked /><span class="choice-control"><span>Ready to ship (RTS)</span><span class="choice-check">✓</span></span></label><label class="cursor-pointer"><input type="radio" name="inquiry_type" value="Custom / private label / OEM" class="choice-input sr-only" required /><span class="choice-control"><span>Custom activewear</span><span class="choice-check">✓</span></span></label></div></fieldset>
+            <QuoteLines />
             <div class="mt-4"><label for="message" class={labelClass}>Tell us what you need *</label><textarea id="message" name="message" rows="4" required placeholder="E.g. 200 ready-stock yoga sets with private labels, or a custom sports bra and leggings range. Tell us your target quantity, sizes, colours, logo needs and timeline…" class={inputClass + ' min-h-[120px] resize-y leading-[1.65]'}></textarea></div>
             <div class="hidden"><input name="country" value="Not specified" /><input name="product_type" value="See message" /><input name="quantity" value="Not specified" /></div>
             <button type="submit" class="mt-5 flex min-h-[54px] w-full items-center justify-center gap-4 rounded-[4px] bg-[linear-gradient(110deg,#ddb958,#edc979,#d9ad45)] px-8 text-[12px] font-black uppercase tracking-[0.18em] text-[#111] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-70"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"></path><path d="M22 2 11 13"></path></svg><span data-submit-label>Send message</span></button>

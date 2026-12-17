@@ -1,0 +1,107 @@
+---
+import { productCatalog } from '../data/productCatalog';
+import { productDetailLinks } from '../data/productDetailLinks';
+const styles=productCatalog.filter(p=>productDetailLinks[p.id]).sort((a,b)=>a.styleCode.localeCompare(b.styleCode));
+---
+<div id="bulk" hidden>
+  <h3>Request prices for multiple styles</h3>
+  <p>Use one line per style or color. Include the size split if known. Quantities are requests, subject to stock and minimums per style.</p>
+  <div id="quote-lines"></div>
+  <template id="quote-row">
+    <fieldset>
+      <legend>Style</legend>
+      <label>Style code
+        <select required data-sku>
+          <option value="">Select a style</option>
+          {styles.map(p=><option value={p.styleCode} data-unit={/sets/i.test(p.moq)||p.styleCode==='3335'?'sets':'pcs'} data-image={p.image} data-moq={p.moq}>{p.styleCode} · {p.name}</option>)}
+        </select>
+      </label>
+      <div class="pair">
+        <img width="64" height="80" alt="" hidden />
+        <label>Requested quantity <span></span>
+          <input type="number" min="1" max="9999999" step="1" required inputmode="numeric" data-qty/>
+        </label>
+      </div>
+      <p class="reference"></p>
+      <label>Color and sizes (optional)
+        <input data-split type="text" maxlength="110" placeholder="Black · S 40 / M 80 / L 60 / XL 20"/>
+      </label>
+      <button type="button" data-remove>Remove line</button>
+    </fieldset>
+  </template>
+  <button type="button" id="add-line">+ Add a style</button>
+  <output aria-live="polite"></output>
+  <p class="reminder" hidden>Your list will be included with the message below. Add your destination and desired delivery date before sending.</p>
+</div>
+<script>
+  import { summarizeOrder } from '../lib/quote-lines.mjs';
+  const box=document.querySelector<HTMLElement>('#bulk')!;
+  const form=box.closest('form')!;
+  const rows=box.querySelector<HTMLElement>('#quote-lines')!;
+  const template=box.querySelector<HTMLTemplateElement>('#quote-row')!;
+  const add=box.querySelector<HTMLButtonElement>('#add-line')!;
+  const message=form.querySelector<HTMLTextAreaElement>('textarea[name=message]')!;
+  const limit=15;
+  function update(){
+    const lines=Array.from(rows.querySelectorAll('fieldset')).map((row,i)=>{
+      const sel=row.querySelector('select')!;
+      const option=sel.selectedOptions[0];
+      const img=row.querySelector('img')!;
+      const unit=option.dataset.unit;
+      row.querySelector('legend')!.textContent='Line '+(i+1);
+      row.querySelector('span')!.textContent=unit==='sets'?'(complete sets)':unit?'(pieces)':'';
+      if(option.dataset.image && img.getAttribute('src')!==option.dataset.image) img.src=option.dataset.image;
+      img.hidden=!sel.value;
+      row.querySelector('.reference')!.textContent=option.dataset.moq ? 'Catalog reference: '+option.dataset.moq+' · confirm before ordering' : '';
+      return {sku:sel.value,unit,quantity:row.querySelector<HTMLInputElement>('[data-qty]')!.value,details:row.querySelector<HTMLInputElement>('[data-split]')!.value};
+    });
+    const summary=summarizeOrder(lines);
+    add.disabled=lines.length>=limit;
+    box.querySelector('output')!.textContent=lines.length ? (summary.complete?'Total: ':'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
+    box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length;
+    message.setCustomValidity(summary.brief.length+message.value.length+2>5000?'Shorten the message or remove lines to stay within 5,000 characters.':'');
+    return summary;
+  }
+  function insert(code=''){
+    if(rows.children.length>=limit)return;
+    const fragment=template.content.cloneNode(true) as DocumentFragment;
+    const sel=fragment.querySelector('select')!;
+    if(code){sel.value=code;if(!sel.value)return;}
+    rows.append(fragment);
+    update();
+    if(!code)sel.focus();
+  }
+  box.hidden=false;
+  add.addEventListener('click',()=>insert());
+  box.addEventListener('input',update);
+  message.addEventListener('input',update);
+  box.addEventListener('click',e=>{
+    if(e.target instanceof HTMLElement && e.target.matches('[data-remove]')){
+      e.target.closest('fieldset')?.remove();update();add.focus();
+    }
+  });
+  form.addEventListener('formdata',e=>{
+    const s=update();
+    if(s.brief && s.complete){
+      e.formData.set('quantity',s.quantity);
+      e.formData.set('message',s.brief+'\n\n'+message.value);
+    }
+  });
+  form.addEventListener('reset',()=>{rows.replaceChildren();queueMicrotask(update)});
+  const hash=location.hash;
+  if(hash==='#bulk'||hash.startsWith('#bulk=')){
+    if(hash.startsWith('#bulk='))for(const code of hash.slice(6).split(',').slice(0,limit)){
+      try{insert(decodeURIComponent(code))}catch{}
+    }
+    requestAnimationFrame(()=>box.scrollIntoView());
+  }
+</script>
+<style>
+#bulk{margin:1.25rem 0;scroll-margin-top:6rem;border-top:1px solid #444;border-bottom:1px solid #444;padding:1rem 0;font-size:14px;line-height:1.55;color:#ddd}
+h3{font-size:18px;font-weight:700;color:white}p{margin:.55rem 0}
+fieldset{min-width:0;border:1px solid #625438;border-radius:8px;padding:.8rem;margin:1.25rem 0}
+legend,button,output{color:#e9c681;font-weight:600}legend{padding:0 .4rem}
+label,output{display:block;min-width:0}select,input{display:block;width:100%;max-width:100%;min-width:0;background:#171719;border:1px solid #666;color:#fff;border-radius:4px;padding:.65rem;font-size:16px;margin:.35rem 0}
+.pair{display:flex;gap:1rem;align-items:center;margin-top:.75rem}.pair label{flex:1}img{object-fit:contain;background:white}
+button{padding:.6rem 0;text-decoration:underline;text-underline-offset:4px}button:disabled{opacity:.55}
+</style>

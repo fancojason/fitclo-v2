@@ -143,7 +143,7 @@ const lastModifiedByPath = new Map<string, string>([
   ['/es/private-label-activewear/', '2026-09-04'],
   ['/es/ready-stock-activewear/', '2026-09-04'],
   ['/guides/', '2026-07-10'],
-  ['/inquiry/', '2026-08-16'],
+  ['/inquiry/', '2026-12-17'],
   ['/private-label/', '2026-10-15'],
   ['/premium-womens-activewear-manufacturer-china/', '2026-07-27'],
   ['/products/', '2026-12-16'],

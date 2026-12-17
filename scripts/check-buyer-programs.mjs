@@ -12,9 +12,18 @@ for(const url of urls){
  const path=new URL(url).pathname;
  const html=read(path.slice(1)+'index.html'), doc=parse(html);
  const faq=nodes(doc,'script').filter(n=>attr(n,'type')==='application/ld+json').flatMap(n=>JSON.parse(text(n))).find(x=>x['@type']==='FAQPage');
- assert.equal(faq.mainEntity.length,9);
+ assert.equal(faq.mainEntity.length,12);
+ const requests=nodes(doc,'input').filter(n=>attr(n,'data-request')!==undefined);
+ assert.equal(requests.length,3);
+ for(const request of requests){
+  assert.equal(attr(request,'form'),'inquiry-form');
+  assert.equal(attr(request,'checked'),undefined);
+  assert.ok(text(nodes(doc,'fieldset').find(n=>attr(n,'id')==='quote-checklist')).includes(attr(request,'value')));
+ }
+ assert.equal(nodes(doc,'link').find(n=>attr(n,'rel')==='canonical').attrs.find(a=>a.name==='href').value,url);
  const article=nodes(doc,'article')[0];
  for(const q of faq.mainEntity){
+  assert.ok(html.includes('id="'+q['@id'].split('#')[1]+'"'));
   assert.ok(text(article).includes(q.name),q.name);
   assert.ok(text(article).includes(q.acceptedAnswer.text),q.name);
  }

@@ -3,17 +3,21 @@ import BuyerPlanner from '../../components/BuyerPlanner.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InquiryForm from '../../components/InquiryForm.astro';
 import { programs } from '../../data/buyerPrograms';
+import { decisions } from '../../data/buyerDecisions';
 import { getWhatsAppUrl } from '../../lib/whatsapp';
 
 export function getStaticPaths() {
   return programs.map(program=>({params:{slug:program.slug},props:{program}}));
 }
 const { program:p } = Astro.props;
+const decision = decisions[p.slug];
+const checks = decision.checks.map(({question,answer})=>[question,answer]);
 const url = 'https://www.fitcloo.com/sourcing/'+p.slug+'/';
 const schema = {
   '@context':'https://schema.org','@type':'FAQPage','@id':url+'#faq',url,inLanguage:'en',
   publisher:{'@id':'https://www.fitcloo.com/#organization'},
-  mainEntity:p.qa.map(([name,text],i)=>({'@type':'Question','@id':url+'#question-'+(i+1),name,acceptedAnswer:{'@type':'Answer',text}}))
+  name:p.headline, description:p.description,
+  mainEntity:[...p.qa,...checks].map(([name,text],i)=>({'@type':'Question','@id':url+'#question-'+(i+1),name,acceptedAnswer:{'@type':'Answer',text}}))
 };
 const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss this order: ${p.label}. Product and quantity by style/color: __. ${p.field}: __. ${p.volume}: __. Destination and target arrival: __.`});
 ---
@@ -25,6 +29,7 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       <p>{p.lead}</p>
       <a class="cta" href="#inquiry">{p.quote} →</a>
       <a href="#order-planner">Try the calculator ↓</a>
+      <a href="#decisions">Compare buying options ↓</a>
       <a href={wa} target="_blank" rel="noopener noreferrer">Prepare a WhatsApp brief ↗</a>
     </header>
     <section class="example">
@@ -34,7 +39,18 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       <p>{p.gate}</p>
     </section>
     <BuyerPlanner slug={p.slug} />
+    <section id="decisions">
+      <small>Buyer decisions / Planning examples</small>
+      <h2>{decision.title}</h2>
+      <p>Example volumes and costs illustrate buying decisions. Ask Fitclo to confirm prices, capacity and dates for your order.</p>
+      {decision.checks.map(({question,answer},i)=><div class="answer" id={'question-'+(p.qa.length+i+1)}>
+        <h3>{question}</h3><p>{answer}</p>
+      </div>)}
+      <a href={decision.product[0]}>{decision.product[1]} →</a>
+      <a href="#quote-checklist">Choose what to verify in your quote ↓</a>
+    </section>
     <section id="faq">
+      <h2>More questions from buyers</h2>
       {p.qa.map(([q,a],i)=><div class="answer" id={'question-'+(i+1)}><h2>{q}</h2><p>{a}</p></div>)}
     </section>
     <nav aria-label="Order planning resources">
@@ -49,6 +65,15 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
       {programs.filter(x=>x.slug!==p.slug).map(x=><a href={'/sourcing/'+x.slug+'/'}>{x.label} →</a>)}
       <a href="/activewear-sourcing-questions/">Find styles by buying question →</a>
     </nav>
+    <fieldset id="quote-checklist">
+      <legend>What should Fitclo confirm?</legend>
+      <p>Choose any requests to include with your inquiry below. Add your own quantities and dates in the form. Calculator entries are excluded from your message.</p>
+      {decision.checks.map(({request})=><label>
+        <input type="checkbox" form="inquiry-form" data-request value={request}/>
+        <span>{request}</span>
+      </label>)}
+      <a href="#inquiry">Continue to your inquiry ↓</a>
+    </fieldset>
   </article>
   <InquiryForm program={p}/>
 </BaseLayout>
@@ -57,7 +82,9 @@ const wa = getWhatsAppUrl({customMessage:`Hello Fitclo, I would like to discuss 
   form?.addEventListener('formdata',e=>{
     const brief = Array.from(form.querySelectorAll<HTMLInputElement>('[data-brief]'))
       .filter(input=>input.value.trim()).map(input=>input.dataset.brief+': '+input.value.trim());
-    e.formData.set('message',[form.dataset.program,...brief,e.formData.get('message')].filter(Boolean).join('\n'));
+    const requests = Array.from(document.querySelectorAll<HTMLInputElement>('#quote-checklist [data-request]:checked'))
+      .map(input=>'Please confirm: '+input.value);
+    e.formData.set('message',[form.dataset.program,...brief,...requests,e.formData.get('message')].filter(Boolean).join('\n'));
   });
 </script>
 <style>
@@ -69,5 +96,14 @@ p{max-width:76ch;margin:1rem 0;color:#ccc}a{display:inline-block;color:#ecc87a;t
 .cta{background:#dfba70;color:#111;text-decoration:none;padding:.8rem 1.3rem;font-weight:bold}
 .example{margin:3rem 0;padding:clamp(1.3rem,4vw,3rem);background:#17191c;border-left:3px solid #e1bd75}
 .answer,nav{border-top:1px solid #383838;padding:1.6rem 0;scroll-margin-top:7rem}
+#decisions,#quote-checklist{scroll-margin-top:8rem;margin:2.5rem 0}
+#decisions h3,legend{font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.3;font-weight:bold;color:#f2cf85}
+#decisions .answer p{margin:0}
+#quote-checklist{min-width:0;border:1px solid #574d33;background:#111215;padding:0 clamp(1rem,3vw,2rem) 1.5rem}
+legend{padding:0 .5rem;max-width:100%}
+label{display:flex;gap:1rem;padding:1rem 0;border-top:1px solid #383838;cursor:pointer}
+input{width:1.25rem;height:1.25rem;flex:none;margin-top:.3rem;accent-color:#e1bd75}
+input:checked+span{color:#f2cf85}
+@media(max-width:849px){#decisions h3{margin-bottom:1rem}}
 @media(min-width:850px){.answer{display:grid;grid-template-columns:2fr 3fr;gap:3rem}}
 </style>

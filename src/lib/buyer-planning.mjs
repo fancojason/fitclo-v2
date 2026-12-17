@@ -1,8 +1,8 @@
 export const tools = {
   'switch-activewear-manufacturer': {
     name: 'Factory switch break-even calculator',
-    note: 'Compare the same approved spec and delivery basis. Subtract the new unit cost from the current one and divide transition costs by that difference. Round up to a whole unit.',
-    fields: [['Current cost per unit ($)', 12, 'money'], ['Proposed cost per unit ($)', 11.4, 'money'], ['One-time changeover ($)', 900, 'money'], ['Planned units', 3000, 'units']]
+    note: 'Compare the same spec and delivery terms. Estimate extra rework per ordered unit by multiplying the increase in failure rate by the cost per failure. For example, 2% × $15 adds $0.30 per unit. Enter zero if already included. Break-even units equal changeover cost divided by savings per unit after rework, rounded up.',
+    fields: [['Current cost per unit ($)', 12, 'money'], ['Proposed cost per unit ($)', 11.4, 'money'], ['One-time changeover ($)', 900, 'money'], ['Planned units', 3000, 'units'], ['Extra rework per ordered unit ($)', 0, 'money']]
   },
   'bulk-activewear-importers': {
     name: 'Landed cost per sellable set',
@@ -24,11 +24,11 @@ export function plan(key, values) {
     return !(kind==='money'? /^\d+(\.\d{1,2})?$/:/^\d+$/).test(String(v)) ||
       +v>10000000 || (kind==='units' && +v===0);
   })) return ['Check your inputs', 'Use nonnegative numbers up to 10 million, whole units, positive quantities for demand or order size and up to two decimals for costs.'];
-  const [a,b,c,d]=values.map((v,i)=>fields[i][2]==='money'?Math.round(+v*100):+v);
+  const [a,b,c,d,rework]=values.map((v,i)=>fields[i][2]==='money'?Math.round(+v*100):+v);
   if(key==='switch-activewear-manufacturer'){
-    const delta=a-b, net=delta*d-c;
+    const delta=a-b-rework, net=delta*d-c;
     return [delta>0 ? count(Math.ceil(c/delta))+' units to break even' : 'No unit cost advantage',
-      'At '+count(d)+' units, estimated '+(net<0?'extra cost':'net savings')+' after changeover: '+usd(Math.abs(net))+'. Excludes changes in defects, returns and delays.'];
+      'At '+count(d)+' units, estimated '+(net<0?'extra cost':'net savings')+' after changeover and rework: '+usd(Math.abs(net))+'. Excludes other returns and delays.'];
   }
   if(key==='bulk-activewear-importers') return [usd((a+b+c)/d)+' per sellable set',usd(a+b+c)+' total for '+count(d)+' sellable sets.'];
   const gap=a+b-c-d;

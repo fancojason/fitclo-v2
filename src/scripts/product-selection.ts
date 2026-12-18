@@ -159,7 +159,7 @@ searchForm.addEventListener('submit', async (event) => {
     workspace.classList.add('hidden');
     workspace.classList.remove('grid');
     searchStatus.textContent = error instanceof Error ? error.message : 'Style not found.';
-    track('product_selection_search', { product_code: styleNo, result: 'not_found' });
+    track('product_selection_search', { result: 'not_found' });
   }
 });
 

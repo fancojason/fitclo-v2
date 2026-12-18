@@ -1,0 +1,31 @@
+---
+import { productCatalog } from '../data/productCatalog';
+
+interface Props {
+  examples: { code: string; label: string; alt: string; href?: string }[];
+}
+const { examples } = Astro.props;
+---
+<figure class="fit-examples">
+  <div>
+    {examples.map(({ code, label, alt, href }) => {
+      const product = productCatalog.find(item => item.styleCode === code);
+      if (!product) throw new Error(`Unknown fit guide style ${code}`);
+      return (
+        <a href={href ?? `/products/${product.category}/?q=${encodeURIComponent(code)}`}>
+          <img src={product.image} alt={alt} width="440" height="440" />
+          {code} · {label}
+        </a>
+      );
+    })}
+  </div>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  .fit-examples { margin: 1.75rem 0 2rem; }
+  .fit-examples > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .fit-examples a { font-size: .85rem; line-height: 1.45; }
+  .fit-examples img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; margin-bottom: .7rem; }
+  .fit-examples figcaption { margin-top: .65rem; font-size: .9rem; color: #bcbcc3; line-height: 1.6; }
+</style>

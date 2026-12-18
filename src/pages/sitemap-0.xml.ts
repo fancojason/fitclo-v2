@@ -1,4 +1,5 @@
 import { intelligenceCategories } from '../data/intelligence';
+import { fitGuides } from '../data/fitGuides';
 import { productCategories } from '../data/productCategories';
 import { marketLandingPaths } from '../data/marketLandingPages';
 import { spanishMarketLandingPaths } from '../data/spanishMarketLandingPages';
@@ -127,8 +128,9 @@ const lastModifiedByPath = new Map<string, string>([
   ['/blogs/fabrics/', '2026-12-15'],
   ['/blogs/sports-bra-padding-options-manufacturing-guide/', '2026-12-15'],
   ['/about/', '2026-07-10'],
-  ['/activewear-intelligence/', '2026-07-10'],
-  ['/blogs/', '2026-10-07'],
+  ['/activewear-intelligence/', '2026-12-18'],
+  ['/blogs/', '2026-12-18'],
+  ...fitGuides.map((guide): [string, string] => [guide.link, guide.publishedIso]),
   ['/blogs/private-label-pilates-clothing-manufacturer-guide/', '2026-10-07'],
   ['/blogs/flare-yoga-pants-wholesale-buyer-guide/', '2026-10-07'],
   ['/blogs/activewear-colorfastness-testing-guide/', '2026-12-15'],

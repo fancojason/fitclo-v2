@@ -1,0 +1,77 @@
+---
+import EditorialArticleLayout from '../../layouts/EditorialArticleLayout.astro';
+import FitGuideExamples from '../../components/FitGuideExamples.astro';
+import { jackets as guide, assortment, rise } from '../../data/fitGuides';
+import { productCatalog } from '../../data/productCatalog';
+
+const faqs = [
+  {
+    question: 'How long should a cropped workout jacket be?',
+    answer: 'Choose a hem position relative to the pants your customer wears. For a waist-skimming fit, try the jacket zipped over the intended waistband. If coverage during reach matters, specify the smallest overlap you want to keep and check it on the wearer.',
+  },
+  {
+    question: 'Is it better to size up for a longer gym jacket?',
+    answer: 'Check the actual length difference between sizes first. A larger size may add chest and hem width with very little extra length. If the shoulders and chest fit, compare the longer cut in the same size.',
+  },
+  {
+    question: 'Can the same jacket work with mid-rise and high-rise leggings?',
+    answer: 'Yes, but the gap can change. Photograph both pairings and record the front, side and back hem positions. If only one pairing meets the coverage goal, name that combination in the product description.',
+  },
+];
+---
+<EditorialArticleLayout
+  {...guide}
+  seoTitle="Cropped vs Full-Length Workout Jackets: Hem Fit | Fitclo"
+  description={guide.desc}
+  articleKind="workout-jacket-length"
+  articleImage={productCatalog.find(p => p.styleCode === 'TZ5112-18')!.image}
+  quickAnswerTitle="Choose a cropped workout jacket if the hem meets your preferred waistband and stays where you want it during movement. Choose a longer cut if you want more coverage over mid-rise pants. For matching sets, measure the overlap with the jacket zipped, then check it again with both arms raised."
+  faqs={faqs}
+  relatedReading={[
+    rise,
+    { title: 'Ordering sets in different top and bottom sizes', link: '/blogs/activewear-matching-sets-mixed-sizes-wholesale/', desc: 'Check which size combinations a supplier can pack.' },
+    assortment,
+  ]}
+  ctaTitle="Compare a cropped and a longer jacket over the same pants"
+  ctaText="Send Fitclo the bottom style, desired hem position, size mix and order quantity. Include a reference for sleeve length and tell us whether you need separate jackets or complete sets."
+  ctaHref="/inquiry/"
+  ctaLabel="Request a matching set sample"
+>
+  <p>Try on a zip jacket with high-rise leggings, then change into mid-rise pants. The jacket is exactly the same length. What looked like a neat waist-length layer can suddenly leave a strip of skin showing.</p>
+  <p>Readers were split on a <a href="https://www.reddit.com/r/lululemon/comments/1ychsua/cropped_v_full_20/">December 4 Reddit comparison of cropped and full-length jackets</a>. In a separate <a href="https://www.reddit.com/r/lululemon/comments/1ynicyy/sizing_for_the_tumbled_fleece_full_zip/">December 18 sizing discussion</a>, a shopper with a short torso and long arms wanted the jacket length in the listing. A buyer can help by answering two questions. Where should the jacket end, and how far should the sleeve reach?</p>
+
+  <FitGuideExamples examples={[
+    { code: 'TZ5112-18', label: 'Cropped jacket set', alt: 'Cropped zip jacket with sports bra and flared pants' },
+    { code: 'TZ4510-14', label: 'Fitted jacket set', alt: 'Fitted zip jacket and high-waist leggings in a three-piece workout set', href: '/products/tz4510-14/' },
+  ]}>
+    Two Fitclo styling references. The bottoms differ, so these photos cannot tell you the length difference between the jackets. Use the same pants for a fitting comparison.
+  </FitGuideExamples>
+
+  <h2>How do you measure jacket length for an online listing?</h2>
+  <p>Zip the jacket and lay it flat without stretching the fabric. Measure from the high point of the shoulder, where the shoulder meets the neckline, down the front parallel to the zipper to the finished hem. Leave out the stand collar. This is the high point shoulder or HPS measurement used in <a href="https://www.bellacanvas.com/collection/Wholesale-Zip-Up-Hoodies/">BELLA+CANVAS’s full-zip measuring guidance</a>.</p>
+  <p>If the back curves lower, add the center-back length from the neckline seam to the hem. State where the sleeve measurement starts and whether it includes the cuff. For a thumbhole cuff, measure to the opening as well. A long cuff can hide a thumbhole that sits too high to use comfortably.</p>
+
+  <h2>Run a four-way fitting with two jackets and two bottoms</h2>
+  <p>Use one wearer, the same base layer and a consistent camera angle. At the side seam, record the vertical distance between the top of the pants and the bottom of the zipped jacket. Write a positive number for overlap, zero when the edges touch and a negative number for a gap. Repeat at center front and center back.</p>
+  <p>Here is an illustrative side measurement in centimeters. Suppose the brief asks for coverage throughout an overhead reach. These are invented sample readings for the exercise, independent of the pictured products.</p>
+  <div class="fitclo-editorial-table-scroll">
+    <table>
+      <thead><tr><th scope="col">Pairing</th><th scope="col">Arms down</th><th scope="col">Arms overhead</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Crop + high rise</th><td>+3 cm</td><td>−1 cm gap</td></tr>
+        <tr><th scope="row">Crop + mid rise</th><td>0 cm</td><td>−4 cm gap</td></tr>
+        <tr><th scope="row">Full + high rise</th><td>+8 cm</td><td>+4 cm</td></tr>
+        <tr><th scope="row">Full + mid rise</th><td>+5 cm</td><td>+1 cm</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The cropped jacket looks covered with the high rise in a standing photo. It misses the movement brief by 1 cm at the side. A buyer selling the crop as a fashion layer could still keep it and show the raised-arm view. For a covered warm-up set, the longer version is the better candidate. Check the other two measurement points and the remaining sizes before approval.</p>
+
+  <h2>What if the jacket rides up and stays there?</h2>
+  <p>Lower the arms without pulling the hem down. If the hem catches above the hip, compare the relaxed hem width with the width needed at that point. Adding length could put the edge on an even wider part of the body. Ask for one sample with more room at the hem before changing the entire body length.</p>
+  <p>If the jacket lifts only when thumbs are through the cuffs, repeat the reach with thumbs free. Watch whether the shoulder pulls and where the wrist seam lands. Record the sleeve change separately. If both jacket versions lift the same way, check the armhole and sleeve shape with the pattern maker.</p>
+
+  <h2>What should a buyer publish beside the size selector?</h2>
+  <p>Give front length by size, center-back length where it differs, sleeve length with its starting point and a photo identifying the bottom rise. For example, a listing could read “Size M measures 48 cm from high shoulder to front hem. Shown zipped with high-rise leggings. The hem meets the waistband when standing and lifts above it on an overhead reach.” Replace the example with measurements from your approved sample.</p>
+  <p>For a <a href="/products/jackets/">standalone jacket</a>, show both bottom rises. For a <a href="/products/matching-sets/">three-piece set</a>, repeat the check with the actual bra and the exact bottom size offered in the bundle. Save those style codes with the fitting notes so the next order uses the same combination.</p>
+</EditorialArticleLayout>

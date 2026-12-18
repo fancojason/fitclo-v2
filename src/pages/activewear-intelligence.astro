@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { fitGuides } from '../data/fitGuides';
 import {
   intelligenceCategories,
   intelligenceFaqs,
@@ -357,6 +358,14 @@ const breadcrumbSchema = {
         </div>
       </div>
     </div>
+  </section>
+  <section class="mx-auto max-w-7xl px-6 pt-12" aria-labelledby="fit-guides">
+    <h2 id="fit-guides" class="text-2xl font-semibold">Fit and assortment planning</h2>
+    <ul class="my-5 space-y-3">
+      {fitGuides.map(guide => (
+        <li><a class="underline underline-offset-4" href={guide.link}>{guide.title}</a></li>
+      ))}
+    </ul>
   </section>
   <section class="mx-auto max-w-7xl px-6 py-12" aria-labelledby="bulk-approval-guides">
     <h2 id="bulk-approval-guides" class="text-2xl font-semibold">Fabric and Bulk Production Approval Guides</h2>

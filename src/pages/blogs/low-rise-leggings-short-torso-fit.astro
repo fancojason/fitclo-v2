@@ -1,0 +1,94 @@
+---
+import EditorialArticleLayout from '../../layouts/EditorialArticleLayout.astro';
+import { rise as guide, assortment, jackets } from '../../data/fitGuides';
+import { productCatalog } from '../../data/productCatalog';
+
+const faqs = [
+  {
+    question: 'Is a low rise always better for a short torso?',
+    answer: 'No. Torso length says little about how much coverage a wearer needs over the seat. Try a lower front edge and check the back while sitting. A shaped mid-rise band may also give the desired front clearance.',
+  },
+  {
+    question: 'Does a 7/8 leg solve a waistband that sits too high?',
+    answer: 'A 7/8 label describes leg length. The rise may be identical to the full-length version. Compare the front rise, back rise and waistband height on both size charts or samples.',
+  },
+  {
+    question: 'Can I use this measurement method on no-front-seam leggings?',
+    answer: 'Yes, if the pattern maker marks a center-front path and the same crotch reference on each sample. For a gusset, specify the exact point on the diagram. Changing from the center of the gusset to its front edge changes the reading.',
+  },
+];
+---
+<EditorialArticleLayout
+  {...guide}
+  seoTitle={guide.title + ' | Fitclo'}
+  description={guide.desc}
+  articleKind="leggings-rise"
+  articleImage={productCatalog.find(p => p.styleCode === 'D19108-1')!.image}
+  quickAnswerTitle="If a waistband reaches the ribs but the leggings fit well through the seat, try a shallower front band first. Keep the lower panel and back coverage as references. Two leggings can have the same total front rise and put the seam under the waistband in different places."
+  faqs={faqs}
+  relatedReading={[
+    { title: 'No-front-seam leggings', link: '/blogs/no-front-seam-leggings-camel-toe-free-activewear/', desc: 'Plan gusset shape and front coverage alongside the rise.' },
+    jackets, assortment,
+  ]}
+  ctaTitle="Ask Fitclo for a rise comparison"
+  ctaText="Send an annotated photo or a reference garment, the size that fits best, where the upper edge should sit and the quantity per color. Ask for a quote for two pattern options."
+  ctaHref="/inquiry/"
+  ctaLabel="Discuss a leggings sample"
+>
+  <p>“Two centimeters lower” sounds precise until the pattern maker asks where to take those centimeters out. If a customer likes the fit below the waistband, moving that entire section can change the part she wanted to keep.</p>
+  <p>That distinction surfaced in a <a href="https://www.reddit.com/r/lululemon/comments/1y9ss3l/align_no_line_low_rise_leggings_are_a_no_for_me/">December 1 low-rise try-on discussion</a>. A shopper with a short torso preferred one low-rise pair and wondered whether a narrower band would improve another. The photos cannot establish how either pattern was cut. They do suggest a useful comparison for a new sample.</p>
+
+  <h2>Two ways to get a 22 cm front rise</h2>
+  <p>Take a hypothetical size M with a 24 cm front rise, including an 8 cm waistband. On the same center-front line, the distance from the crotch reference to the bottom of the band is 16 cm. Your buyer wants the top edge lower. Here are two ways to draw the revision.</p>
+  <figure class="rise-comparison">
+    {[
+      ['Original', 16, 8],
+      ['A · Shallower band', 16, 6],
+      ['B · Shorter panel', 14, 8],
+    ].map(([name, panel, band]) => (
+      <div class="rise-row">
+        <div class="rise-label">{name} <strong>{Number(panel) + Number(band)} cm</strong></div>
+        <div class="rise-scale">
+          <span style={{ width: Number(panel) / 24 * 100 + '%' }}>{panel} cm</span>
+          <span style={{ width: Number(band) / 24 * 100 + '%' }}>{band} cm</span>
+        </div>
+      </div>
+    ))}
+    <figcaption>Read left to right from crotch to top edge. Gray shows the front panel and gold shows the waistband. These hypothetical dimensions illustrate a pattern decision. For production, use the measurements of the approved sample.</figcaption>
+  </figure>
+
+  <p><strong>Sample A</strong> keeps the lower join at 16 cm. The band covers less of the front. This is a useful first trial if the top folds over when the wearer sits but the join already lies flat. Check that the narrower band still feels secure.</p>
+  <p><strong>Sample B</strong> keeps the 8 cm band. Its lower seam starts 2 cm closer to the crotch. Try this version if the customer likes a deep band but wants the entire band lower. Check for pressure across the lower abdomen and pulling through the front panel.</p>
+  <p>These are flat dimensions. A 2 cm pattern change may move the worn edge by a different amount. The new position may also need a different circumference. Have the pattern maker blend the front into the sides and record any width change before comparing the results.</p>
+
+  <h2>How do you measure the same points twice?</h2>
+  <p>Lay each garment flat and relaxed. Mark the crotch reference, the lower edge of the waistband and the top edge at center front. Measure along one continuous path and repeat at center back. Photograph the tape in place. The <a href="https://www.dxl.com/media/content/vendors/Apparel%20and%20Accessories%20How%20to%20Measure%20Guide.pdf#page=11">DXL garment measurement guide</a> lists waistband height and rise including the waistband separately.</p>
+  <p>A V-shaped front needs a side measurement too. A lower center can coexist with high sides. For instance, Fitclo lists <a href="/products/leggings/?q=D19108-1">D19108-1</a> as a high-waist legging with a V-shaped detail. Use it to discuss the seam line. Specify the intended rise separately when developing a <a href="/private-label-leggings/">private label legging</a>.</p>
+
+  <h2>What should the fit reviewer write down?</h2>
+  <div class="fitclo-editorial-table-scroll">
+    <table>
+      <thead><tr><th scope="col">Position</th><th scope="col">Observe before adjusting the garment</th><th scope="col">Next comparison</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Seated</th><td>Does the top edge press or fold while the lower join stays smooth?</td><td>Start with A and check the side height.</td></tr>
+        <tr><th scope="row">Forward bend</th><td>Does the back edge drop below the agreed coverage line?</td><td>Keep the front trial and revise the back rise separately.</td></tr>
+        <tr><th scope="row">Return to standing</th><td>Does the whole garment slide down, or does only the band fold?</td><td>For sliding, check waist width, hip fit and fabric recovery before shortening again.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Use the same fabric, wearer and base size for the first comparison. Then repeat with a second wearer who has a similar waist and different seat proportions. Keep separate notes for front comfort and back coverage. If the two wearers disagree, you know which measurement to revisit before grading the size range.</p>
+
+  <h2>A sample request you can send to a pattern maker</h2>
+  <p>“Please make two front-rise options from the marked reference. Keep the back rise, inseam and fabric unchanged for this round. Show the band height and lower panel length at center front, plus the side band height and relaxed top width. Flag any change needed at the side seam. Send flat measurements with the sample so we can compare both versions seated and standing.”</p>
+</EditorialArticleLayout>
+
+<style>
+  .rise-comparison { background: #14141b; border: 1px solid #34343d; border-radius: 10px; padding: clamp(14px, 4vw, 28px); margin: 24px 0; }
+  .rise-row { margin-bottom: 1.1rem; }
+  .rise-label, .rise-scale { display: flex; }
+  .rise-label { justify-content: space-between; gap: .5rem; margin-bottom: .45rem; font-size: .9rem; }
+  .rise-scale { background: #26262d; border-radius: 5px; overflow: hidden; }
+  .rise-scale span { background: #626276; color: #fff; text-align: center; font-weight: bold; padding: .6rem 0; font-size: .88rem; }
+  .rise-scale span + span { background: #e1bc65; color: #14141b; }
+  figcaption { color: #bcbcc3; font-size: .9rem; line-height: 1.55; }
+</style>

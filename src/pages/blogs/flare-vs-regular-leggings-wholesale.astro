@@ -1,0 +1,67 @@
+---
+import EditorialArticleLayout from '../../layouts/EditorialArticleLayout.astro';
+import FitGuideExamples from '../../components/FitGuideExamples.astro';
+import LeggingsSellThrough from '../../components/LeggingsSellThrough.astro';
+import { assortment as guide, rise, jackets } from '../../data/fitGuides';
+import { productCatalog } from '../../data/productCatalog';
+
+const faqs = [
+  {
+    question: 'Are regular leggings going out of style?',
+    answer: 'A popular outfit discussion cannot establish a sales trend. A fitted ankle still serves people who tuck leggings into boots or want fabric clear of their feet. Compare retained sales by activity and inseam in your own store.',
+  },
+  {
+    question: 'Should a boutique order a short flare or add another color first?',
+    answer: 'If shoppers keep the color but ask for hemming or return the pants for length, sample a shorter inseam first. Ask how the shorter leg changes the knee position, opening and minimum order. Add a color when shoppers are already keeping the fit.',
+  },
+  {
+    question: 'Can I split a factory minimum across regular and flare leggings?',
+    answer: 'Ask the supplier to confirm both style codes in writing. A shared fabric or waistband does not guarantee a combined minimum. Request a separate price, size mix and available quantity for each style.',
+  },
+];
+---
+<EditorialArticleLayout
+  {...guide}
+  seoTitle={guide.title + ' | Fitclo'}
+  description={guide.desc}
+  articleKind="leggings-assortment"
+  articleImage={productCatalog.find(p => p.styleCode === 'CK6259')!.image}
+  quickAnswerTitle="Keep ankle-fitted leggings in a training range and test flares where customers want a studio-to-street look. Before you reorder, compare how many pairs people keep after returns. A flare that sells faster can still leave you with more unsold stock per 100 pairs."
+  faqs={faqs}
+  relatedReading={[
+    { title: 'How to specify flare yoga pants', link: '/blogs/flare-yoga-pants-wholesale-buyer-guide/', desc: 'Agree on knee width, leg opening and inseam before sampling.' },
+    rise, jackets,
+  ]}
+  ctaTitle="Compare two leggings options with Fitclo"
+  ctaText="Send CK6258 and CK6259 or your own references, plus quantities by size, inseam, color and destination. Ask for separate stock and custom quotes."
+  ctaHref="/inquiry/"
+  ctaLabel="Request a leggings comparison"
+>
+  <p>A shopper likes your flares, buys them in black and returns them three days later. The hem sits perfectly with sneakers. In a barefoot Pilates class, she stands on it. Should the next order have fewer flares, or a shorter leg?</p>
+  <p>Two Reddit discussions capture that distinction. In a <a href="https://www.reddit.com/r/DressForYourBody/comments/1y0ldye/so_are_nonflair_leggings_out_from_a_fashion/">November 19 discussion about fitted leggings</a>, people brought up training and winter boots. On December 15, a <a href="https://www.reddit.com/r/PetiteFashionAdvice/comments/1ylganh/workout_pants_in_short_lengths/">petite shopper looking for workout pants</a> wanted a flare near 26 inches for barefoot classes. That length was one shopper’s request. The useful buying question is how often your customers change shoes.</p>
+
+  <FitGuideExamples examples={[
+    { code: 'CK6258', label: 'Fitted ankle', alt: 'V-waist workout leggings fitted down to the ankle' },
+    { code: 'CK6259', label: 'Flared hem', alt: 'V-waist yoga pants with a wider opening below the knee' },
+  ]}>
+    Both Fitclo styles have a V-shaped waist. Check the actual fabric, rise and size chart before treating them as a matched pair for a sales test.
+  </FitGuideExamples>
+
+  <h2>How would you split a 120-pair first order?</h2>
+  <p>Imagine a studio shop with steady demand for black training leggings and frequent requests for flares. Give the established cut 72 pairs and the new one 48. With four sizes, that could mean 12, 24, 24 and 12 regular pairs in S through XL, alongside 8, 16, 16 and 8 flares. Both have the same size proportions. Use your own sales history for the actual split.</p>
+  <p>This is a planning example. Confirm quantities before ordering. If a quote requires 50 pairs of each style, a 72/48 split misses the flare minimum by two. Ask for 70/50 to keep the same total, then recheck the size allocation. A custom short length may have a separate minimum.</p>
+
+  <h2>Which style actually sold better?</h2>
+  <p>The flares appear to win at checkout. They sold 36 of 48 pairs, or 75%, against 48 of 72 regular pairs, or 66.7%. Now allow the same return window for both. Nine flares come back, along with three regular pairs. The ranking reverses.</p>
+  <p><strong>Net sell-through in this example = (pairs sold − pairs returned) ÷ pairs received × 100.</strong> Regular leggings finish at 45 of 72, or 62.5%. Flares finish at 27 of 48, or 56.3% rounded. That is a reason to look at return notes before buying a second color.</p>
+
+  <h3>Try your own numbers</h3>
+  <p>Use one delivery per style, with no opening stock, transfers, replenishment or resale of returned units. Count each pair once. The calculator runs in your browser.</p>
+  <LeggingsSellThrough />
+  <p>Check the definition in your sales report. For example, <a href="https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/inventory-reports">Shopify’s inventory report definitions</a> explain which adjustments its quantity sold field excludes. If your export already deducts returns, use that net figure under Sold and enter zero under Returned.</p>
+
+  <h2>What would change the reorder?</h2>
+  <p>Suppose six of those nine flare returns mention a dragging hem. Ask staff to record the shoes worn, the labeled inseam and whether a shorter pair would have saved the sale. A shopper who wants an exchange in the same color is giving you a different signal from someone who dislikes a loose hem during training.</p>
+  <p>Try the <a href="/wholesale-flare-yoga-pants/">flare sample</a> barefoot and in the shoes used for product photography. Pin a shorter length and check the resulting opening. If the new hem takes away the shape the customer liked, ask for a shorter pattern with a revised knee position before agreeing to a simple hem alteration.</p>
+  <p>Finally, compare days in stock by size and margin per pair kept. A week without medium regular leggings hides demand. A lower net sell-through can still earn more if the flare carries a higher margin. Keep those two checks alongside the percentages when placing the next order.</p>
+</EditorialArticleLayout>

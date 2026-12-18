@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { intelligenceArticles } from '../../data/intelligence';
+import { fitGuides } from '../../data/fitGuides';
 
 const guides = [
+  ...fitGuides,
   {"type": "BUYER PROCUREMENT GUIDE", "title": "2-in-1 Running Shorts: How to Approve the Liner Before Bulk", "date": "November 27, 2026", "readTime": "3 min read", "desc": "How should a brand sample and approve the inner liner of 2-in-1 running shorts?", "link": "/blogs/2-in-1-running-shorts-liner-approval/", "linkText": "Read Article"},
   {"type": "BUYER PROCUREMENT GUIDE", "title": "Why White Heat-Transfer Logos Turn Pink on Activewear", "date": "November 27, 2026", "readTime": "3 min read", "desc": "How do brands prevent garment dye from bleeding into a white heat-transfer logo?", "link": "/blogs/activewear-heat-transfer-dye-migration/", "linkText": "Read Article"},
   {"type": "BUYER PROCUREMENT GUIDE", "title": "Printed Leggings: Artwork Placement, Repeat Scale and Seam Matching", "date": "November 27, 2026", "readTime": "3 min read", "desc": "What should a buyer specify before approving all-over printed leggings?", "link": "/blogs/printed-leggings-artwork-seam-matching/", "linkText": "Read Article"},
@@ -1013,7 +1015,7 @@ const articleTitleByLink = Object.fromEntries(
     .filter(([link]) => link !== '/blogs/index' && !link.includes('.')),
 );
 const intelligenceTitleByLink = Object.fromEntries(
-  intelligenceArticles.map((article) => [article.link.replace(/\/$/, ''), article.title]),
+  [...intelligenceArticles, ...fitGuides].map((article) => [article.link.replace(/\/$/, ''), article.title]),
 );
 
 const dedupedGuides = [...guides, ...generatedGuides].filter((guide, index, list) => {

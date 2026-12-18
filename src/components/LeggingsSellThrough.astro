@@ -1,0 +1,59 @@
+---
+const styles = [
+  { label: 'Regular', counts: [72, 48, 3], result: '45 kept · 62.5%' },
+  { label: 'Flare', counts: [48, 36, 9], result: '27 kept · 56.3%' },
+];
+---
+<div class="sell-through" data-sell-through>
+  {styles.map(({ label, counts, result }) => (
+    <fieldset>
+      <legend>{label}</legend>
+      {['Received', 'Sold', 'Returned'].map((name, index) => (
+        <label>{name}
+          <input type="number" min={index === 0 ? 1 : 0} max="9999999" step="1" required value={counts[index]} />
+        </label>
+      ))}
+      <output aria-live="polite">{result}</output>
+    </fieldset>
+  ))}
+  <button type="button">Restore example</button>
+</div>
+
+<script>
+  const calculator = document.querySelector('[data-sell-through]');
+  calculator?.querySelectorAll('fieldset').forEach(row => {
+    const inputs = Array.from(row.querySelectorAll('input'));
+    const result = row.querySelector('output')!;
+    const update = () => {
+      const [received, sold, returned] = inputs.map(field => field.valueAsNumber);
+      if (inputs.some(field => !field.validity.valid)) {
+        result.value = 'Use whole numbers and at least one pair received.';
+      } else if (sold > received || returned > sold) {
+        result.value = 'Check counts. Received ≥ sold ≥ returned.';
+      } else {
+        const kept = sold - returned;
+        result.value = `${kept} kept · ${(100 * kept / received).toFixed(1)}%`;
+      }
+    };
+    row.addEventListener('input', update);
+    calculator.querySelector('button')?.addEventListener('click', () => {
+      inputs.forEach(field => field.value = field.defaultValue);
+      update();
+    });
+    update();
+  });
+</script>
+
+<style>
+  .sell-through { padding: 1.25rem; margin: 1.5rem 0; background: #14141b; border: 1px solid #33333e; border-radius: 10px; }
+  fieldset { min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+  legend { font-size: 1.1rem; font-weight: 750; margin-bottom: .6rem; }
+  label { font-size: .85rem; color: #ccc; }
+  input { display: block; color: white; font-size: 1rem; margin-top: .35rem; padding: .5rem; border-radius: 5px; border: 1px solid #585860; background: #08080c; width: 100%; }
+  output { grid-column: 1 / -1; font-weight: 700; color: #e7c777; }
+  button { color: white; font-size: .9rem; text-decoration: underline; text-underline-offset: .25em; }
+  @media(max-width: 480px) {
+    fieldset { grid-template-columns: 1fr; }
+    label { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  }
+</style>

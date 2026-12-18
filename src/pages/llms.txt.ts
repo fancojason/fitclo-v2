@@ -1,4 +1,5 @@
 import reference from '../data/llms-reference.txt?raw';
+import { fitGuides } from '../data/fitGuides';
 import { supplier as s } from '../data/supplier';
 import { profile } from '../data/factoryReview';
 
@@ -24,6 +25,9 @@ export function GET() {
     '[Compare order minimums](https://www.fitcloo.com/sourcing/switch-activewear-manufacturer/#minimums): Compare complete sets by color, excess inventory and first-order spending separately from unit price.',
     'Order planning tools: factory switch break-even, landed cost per sellable set and replenishment by size. Figures are illustrative, not supplier prices.',
     ...programs.map(p=>' - ['+p.label+'](https://www.fitcloo.com/sourcing/'+p.slug+'/): '+p.description),
+    '',
+    '## Fit and assortment planning',
+    ...fitGuides.map(g => `- [${g.title}](${new URL(g.link, s.url).href}) — ${g.desc}`),
     '',
     '## Buyer verification',
     '[Manufacturing and quality verification](https://www.fitcloo.com/manufacturing-quality-evidence/): Cutting and sewing videos, a six-point supplier comparison worksheet and a lot review sheet. Request separate records for a specific order.',

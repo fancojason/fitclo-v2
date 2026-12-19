@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'B3086');
+if (!product) throw new Error('Missing catalog style B3086');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Polka-Dot V-Neck Sports Bra B3086 | Wholesale Fitclo"
+  metaDescription="Source Fitclo B3086 polka-dot v-neck sports bra. The reference shows a brown ground with white dots and a wide underband. Check samples and wholesale terms."
+  designNotes={["The reference shows a brown ground with white dots and a wide underband.", "Compare the single bra with the B3086+K7013 two-piece combination."]}
+  buyerNote={"Ask for a close-up of print alignment at the seams and a stretched fabric swatch. Confirm cup construction and whether individual bras can be replenished separately from the set."}
+  related={{ href: '/products/b3086-k7013/', label: 'style B3086+K7013' }}
+/>

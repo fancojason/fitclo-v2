@@ -44,7 +44,12 @@ const breadcrumbSchema = {
     <div class="mx-auto max-w-[1240px] px-6 pb-20 pt-[112px] lg:px-10">
       <nav aria-label="Breadcrumb" class="mb-8 text-xs text-white/60"><a href="/">Home</a> / <a href={categoryUrl}>{categoryLabel}</a> / {product.styleCode}</nav>
       <div class="grid gap-10 border-t border-white/15 pt-9 lg:grid-cols-2 lg:gap-16">
-        <figure><img src={product.image} alt={imageAlt} width="1254" height="1254" fetchpriority="high" class="w-full border border-white/15 bg-[#111218]" /><figcaption class="mt-3 text-xs text-white/55">Style {product.styleCode}. Image is a product reference; confirm current colors before ordering.</figcaption></figure>
+        <figure><img src={product.image} alt={imageAlt} width="1254" height="1254" fetchpriority="high" class="w-full border border-white/15 bg-[#111218]" /><figcaption class="mt-3 text-xs text-white/55">Style {product.styleCode}. Image is a product reference; confirm current colors before ordering.</figcaption>
+          {product.styleCode === '5296' && <details class="mt-3">
+            <summary class="cursor-pointer text-sm text-[#edcb86]">View the back in muted red</summary>
+            <img src="/images/products/5296/low-waist-seamless-workout-shorts-5296.webp" alt="Rear view of 5296 gym shorts in muted red" class="mt-3 w-full" loading="lazy" />
+          </details>}
+        </figure>
         <div>
           <p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">WHOLESALE ACTIVEWEAR · STYLE {product.styleCode}</p>
           <h1 class="mt-5 text-4xl font-bold leading-tight sm:text-5xl">{product.name}</h1>
@@ -55,6 +60,7 @@ const breadcrumbSchema = {
             <div><dt class="text-xs text-[#d8b456]">Product category</dt><dd class="mt-2 font-semibold">{categoryLabel}</dd></div>
             <div><dt class="text-xs text-[#d8b456]">Current variants</dt><dd class="mt-2 font-semibold">Confirm colors, sizes and live stock</dd></div>
           </dl>
+          <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mr-3 mt-8 inline-flex min-h-12 items-center border border-[#d8b456] px-6 font-bold text-[#efcc83]">Request a written quote</a>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex min-h-12 items-center bg-[#d8b456] px-6 font-bold text-[#101010]">Ask about style {product.styleCode}</a>
           <p class="mt-4 text-sm leading-6 text-white/55">Share your destination, quantity and preferred color/size mix for a current quotation.</p>
         </div>

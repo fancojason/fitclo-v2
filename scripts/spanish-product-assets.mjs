@@ -90,8 +90,8 @@ function formFields(html) {
   return forms;
 }
 
-// Only repair mirrors with inquiry forms and missing assets; never guess an equivalent handler.
-export function localizedFormAssetTargets(directory) {
+// Static snapshots outlive the hashes of the build they were exported from.
+export function localizedFormAssetTargets(directory, includeAll = false) {
   const targets = [];
   for (const locale of ['es', 'de']) {
     const root = join(directory, locale);
@@ -102,14 +102,14 @@ export function localizedFormAssetTargets(directory) {
         if (entry.isDirectory()) { visit(file); continue; }
         if (entry.name !== 'index.html') continue;
         const html = readFileSync(file, 'utf8');
-        if (!/<form\b[^>]*(?:id=["']inquiry-form["']|data-product-inquiry-form)/i.test(html)) continue;
+        if (!includeAll && !/<form\b[^>]*(?:id=["']inquiry-form["']|data-product-inquiry-form)/i.test(html)) continue;
         if (!assets(html).some(url => !existsSync(join(directory, url.slice(1))))) continue;
         const parts = relative(root, dirname(file)).split(sep).filter(Boolean);
         const slug = parts.pop() || '';
         const section = parts.join('/');
         const sourceFile = join(directory, section, slug, 'index.html');
         assert(existsSync(sourceFile), `Missing equivalent source for ${file}`);
-        assert.deepEqual(formFields(html), formFields(readFileSync(sourceFile, 'utf8')), `Inquiry form structure differs: ${file}`);
+        if (/<form\b[^>]*(?:inquiry-form|data-product-inquiry-form)/i.test(html)) assert.deepEqual(formFields(html), formFields(readFileSync(sourceFile, 'utf8')), `Inquiry form structure differs: ${file}`);
         targets.push({ locale, section, slug });
       }
     }
@@ -163,10 +163,9 @@ export default function spanishProductAssets() {
         for (const result of bindSpanishProductAssets(fileURLToPath(dir), targets)) {
           logger.info(`Bound ${result.route} to ${result.assets.length} generated CSS/JS entries`);
         }
-        const formTargets = localizedFormAssetTargets(fileURLToPath(dir));
-        for (const result of bindSpanishProductAssets(fileURLToPath(dir), formTargets)) {
-          logger.info(`Repaired inquiry form assets: ${result.route}`);
-        }
+        const stale = localizedFormAssetTargets(fileURLToPath(dir), true);
+        const repaired = bindSpanishProductAssets(fileURLToPath(dir), stale);
+        logger.info('Rebound '+repaired.length+' localized pages to their current entry points');
       },
     },
   };

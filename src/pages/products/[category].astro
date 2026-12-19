@@ -47,7 +47,7 @@ const faqSchema = {
 
 <BaseLayout
   title={isSportsBras ? 'Sports Bra Manufacturer | Ready-Stock, Private Label & OEM | FITCLO' : `${category.title} Manufacturer | FITCLO`}
-  description={category.shortDescription}
+  description={isSportsBras ? 'Compare wholesale sports bras by neckline, strap design and cup construction. Request ready-stock pricing or plan a private label sample in Guangzhou.' : category.shortDescription}
   image={`https://www.fitcloo.com${category.heroImage}`}
   structuredData={[productSchema, faqSchema]}
   autoArticleSchema={false}
@@ -114,6 +114,24 @@ const faqSchema = {
     </div>
   </section>}
 
+  {isSportsBras && <aside data-en-buyer-example="true" class="bg-[#171717] px-6 py-10 text-white">
+    <div class="mx-auto max-w-[1240px]">
+      <h2 class="text-2xl font-bold">Which sports bra should you sample first?</h2>
+      <p class="mt-3 max-w-3xl text-sm leading-7 text-white/80">Start with neckline, strap coverage and your size range. Confirm support on a fitted sample. For a custom order, the usual minimum is 150–250 pieces per style per color, subject to construction and fabric.</p>
+      <div class="mt-6 grid gap-3 md:grid-cols-3">
+        {[
+          ['wxyy489','Butterfly back','Check strap tension and logo clearance.'],
+          ['fwx2551','Wide straps','Check shoulder coverage and underband recovery.'],
+          ['b3086','Print or matching set','Compare bra-only and complete-set pricing.'],
+        ].map(([slug,title,detail])=><a href={'/products/'+slug+'/'} class="rounded-lg border border-white/20 p-5 hover:border-[#d8b456]"><strong class="text-[#edcb86]">{title} ↗</strong><p class="mt-2 text-sm">{detail}</p></a>)}
+      </div>
+      <div class="mt-6 flex flex-wrap gap-5 text-sm underline">
+        <a href="/inquiry/#bulk=WXYY489,FWX2551,B3086">Compare three styles in one quote</a>
+        <a href="/blogs/sports-bra-padding-options-manufacturing-guide/">Select a cup construction</a>
+        <a href="/private-label-sports-bras/">Plan a private label sample</a>
+      </div>
+    </div>
+  </aside>}
   <CatalogBrowser categorySlug={category.slug} />
 
   {isSportsBras && <section class="bg-[#111111] py-16 text-white md:py-20">

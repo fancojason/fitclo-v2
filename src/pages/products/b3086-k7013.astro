@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'B3086+K7013');
+if (!product) throw new Error('Missing catalog style B3086+K7013');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Polka-Dot Sports Bra and Capri Leggings Set B3086+K7013 | Wholesale Fitclo"
+  metaDescription="Source Fitclo B3086+K7013 polka-dot sports bra and capri leggings set. This two-piece reference pairs a cross-back bra with high-waist capri leggings. Check samples and wholesale terms."
+  designNotes={["This two-piece reference pairs a cross-back bra with high-waist capri leggings.", "Check the print scale and ground color together under the same lighting."]}
+  buyerNote={"Request a complete sample in your preferred size. Confirm if tops and bottoms can be mixed across sizes and price the complete set separately from a bra-only reorder."}
+  related={{ href: '/products/b3086/', label: 'style B3086' }}
+/>

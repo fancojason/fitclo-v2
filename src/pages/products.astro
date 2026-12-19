@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CatalogBrowser from '../components/CatalogBrowser.astro';
+import { productDetailLinks } from '../data/productDetailLinks';
 import { productCatalog } from '../data/productCatalog';
 
 const productSchema = {
@@ -20,6 +21,7 @@ const productSchema = {
         name: product.name,
         image: product.image,
         identifier: product.styleCode,
+        url: productDetailLinks[product.id] ? new URL(productDetailLinks[product.id], 'https://www.fitcloo.com').href : undefined,
         description: product.description,
       },
     })),
@@ -28,28 +30,26 @@ const productSchema = {
 ---
 
 <BaseLayout
-  title="Activewear Style Library | FITCLO"
-  description="Browse Fitclo activewear styles by category, product type and style code. Explore leggings, sports bras, gym shorts, matching sets and more."
-  image="https://www.fitcloo.com/images/product-categories/product-catalog-showroom-hero-v2.webp"
+  title="Wholesale Activewear Catalog | Leggings, Bras & Sets | Fitclo"
+  description="Compare wholesale sports bras, leggings and matching sets. Search by style code, check order minimums and request a multi-style quote from Fitclo."
+  image="https://www.fitcloo.com/images/product-categories/showroom-wide.webp"
   structuredData={productSchema}
   autoArticleSchema={false}
 >
-  <section class="relative min-h-[520px] overflow-hidden bg-[#090909] pt-[80px]">
+  <section class="relative lg:min-h-[520px] overflow-hidden bg-[#090909] pt-[80px]">
     <picture>
-      <source media="(max-width: 480px)" srcset="/images/product-categories/product-catalog-showroom-hero-v2-mobile.webp" />
-      <img src="/images/product-categories/product-catalog-showroom-hero-v2.webp" alt="Fitclo activewear showroom with sports bras, leggings, training tops and sets" width="1672" height="941" loading="eager" class="absolute inset-0 h-full w-full object-cover object-center" fetchpriority="high" />
+      <source media="(max-width: 480px)" srcset="/images/product-categories/showroom-mobile.webp" />
+      <img src="/images/product-categories/showroom-wide.webp" alt="Fitclo activewear showroom with sports bras, leggings, training tops and sets" width="1440" height="810" loading="eager" class="absolute inset-0 h-full w-full object-cover object-center" fetchpriority="high" />
     </picture>
     <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,5,5,0.95)_0%,rgba(5,5,5,0.82)_36%,rgba(5,5,5,0.32)_68%,rgba(5,5,5,0.18)_100%)]"></div>
-    <div class="relative mx-auto flex min-h-[520px] max-w-[1320px] items-end px-6 pb-16 pt-24 lg:px-10 lg:pb-20">
+    <div class="relative mx-auto flex lg:min-h-[520px] max-w-[1320px] items-end px-6 pb-8 pt-12 lg:pb-16 lg:pt-24 lg:px-10 lg:pb-20">
       <div class="min-w-0 w-full max-w-[700px]">
         <p class="text-[11px] font-bold tracking-[0.22em] text-[#d8b456] font-['Century_Gothic',sans-serif]">FITCLO PRODUCT CATALOG</p>
-        <h1 class="mt-5 text-[42px] font-bold leading-[1.04] text-white sm:text-[56px] lg:text-[64px] font-['Century_Gothic',sans-serif]">Browse activewear styles for your next collection.</h1>
-        <p class="mt-6 max-w-[590px] text-[16px] leading-[1.75] text-white/85 md:text-[18px] font-['Century_Gothic',sans-serif]">Search by style name or code, or use the category navigation to compare silhouettes before requesting availability, branding and factory pricing.</p>
-        <p class="mt-8 text-[12px] font-bold tracking-[0.1em] text-[#d8b456] font-['Century_Gothic',sans-serif]">TRIAL QUANTITY BY STYLE <span class="px-1.5">&bull;</span> WEEKLY NEW STYLES <span class="px-1.5">&bull;</span> PRIVATE LABEL SUPPORT</p>
-        <div class="mt-5 flex flex-wrap gap-3 font-['Century_Gothic',sans-serif]">
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#151515]/90 px-4 py-2.5 text-[12px] font-bold text-white"><span class="grid h-5 w-5 place-items-center rounded-full bg-[#d8b456] text-[9px] text-black">01</span>1000+ Styles</span>
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#151515]/90 px-4 py-2.5 text-[12px] font-bold text-white"><span class="grid h-5 w-5 place-items-center rounded-full bg-[#d8b456] text-[9px] text-black">02</span>Updated Weekly</span>
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#151515]/90 px-4 py-2.5 text-[12px] font-bold text-white"><span class="grid h-5 w-5 place-items-center rounded-full bg-[#d8b456] text-[9px] text-black">03</span>Private Label Ready</span>
+        <h1 class="mt-5 text-[34px] font-bold leading-[1.04] text-white sm:text-[56px] lg:text-[64px] font-['Century_Gothic',sans-serif]">Wholesale activewear catalog</h1>
+        <p class="mt-6 max-w-[590px] text-[16px] leading-[1.75] text-white/85 md:text-[18px] font-['Century_Gothic',sans-serif]">Find a style by name or code. Compare order minimums and request a quote for your size and color mix.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#catalog" class="rounded-full bg-[#d8b456] px-5 py-3 text-sm font-bold text-black">Find a style ↓</a>
+          <a href="/inquiry/#bulk" class="rounded-full border border-white/50 px-5 py-3 text-sm font-bold text-white">Build a quote</a>
         </div>
       </div>
     </div>

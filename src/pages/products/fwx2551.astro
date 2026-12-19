@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'FWX2551');
+if (!product) throw new Error('Missing catalog style FWX2551');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Wide-Strap Scoop-Neck Sports Bra FWX2551 | Wholesale Fitclo"
+  metaDescription="Source Fitclo FWX2551 wide-strap scoop-neck sports bra. A scoop neckline and broad shoulder straps define this cropped style. Check samples and wholesale terms."
+  designNotes={["A scoop neckline and broad shoulder straps define this cropped style.", "Compare strap coverage with the slim straps on XTNY7025."]}
+  buyerNote={"Request the shoulder width and finished underband measurements for two sizes. Fit-test for movement and ask about removable pads before selecting a support category."}
+  related={{ href: '/products/xtny7025/', label: 'style XTNY7025' }}
+/>

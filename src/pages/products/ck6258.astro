@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'CK6258');
+if (!product) throw new Error('Missing catalog style CK6258');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="V-Waist Workout Leggings CK6258 | Wholesale Fitclo"
+  metaDescription="Source Fitclo CK6258 v-waist workout leggings. This style has a V-shaped waistline and a close fit through the leg. Check samples and wholesale terms."
+  designNotes={["This style has a V-shaped waistline and a close fit through the leg.", "Its fitted hem offers an alternative to the flared CK6259."]}
+  buyerNote={"Ask for center-front rise measured to the low point of the V. Confirm that the sample keeps its shape at the waist after stretching and laundering."}
+  related={{ href: '/products/ck6259/', label: 'style CK6259' }}
+/>

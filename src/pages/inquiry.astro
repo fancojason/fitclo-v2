@@ -3,7 +3,7 @@ import { getWhatsAppUrl } from '../lib/whatsapp';
 import QuoteLines from '../components/QuoteLines.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const inputClass = 'mt-2 w-full rounded-[4px] border border-white/12 bg-[#141516] px-4 py-3 text-[13px] text-white outline-none placeholder:text-white/30 transition focus:border-[#cfad4b]/70';
+const inputClass = 'mt-2 w-full rounded-[4px] border border-white/12 bg-[#141516] px-4 py-3 text-[16px] text-white outline-none placeholder:text-white/30 transition focus:border-[#cfad4b]/70';
 const labelClass = 'block text-[11px] font-bold text-white/78';
 const contactPageSchema = {
   '@context': 'https://schema.org', '@type': 'ContactPage', '@id': 'https://www.fitcloo.com/inquiry/#webpage',
@@ -16,19 +16,20 @@ const contactPageSchema = {
 <BaseLayout title="Get in Touch | Activewear Wholesale Inquiry | Fitclo" description="Contact Fitclo about ready-stock activewear, private label branding, or OEM and ODM product development." canonicalURL="https://www.fitcloo.com/inquiry/" structuredData={[contactPageSchema]}>
   <div class="inquiry-page min-h-screen bg-[#080909] text-white">
     <section class="relative overflow-hidden border-b border-white/10 pt-[76px]">
-      <img src="/images/intelligence/cover-fabric-guide.webp" alt="Dark activewear fabric rolls for private label development" class="absolute inset-0 h-full w-full object-cover grayscale" loading="eager" fetchpriority="high" />
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,.42),rgba(0,0,0,.92)_78%)]"></div>
-      <div class="absolute inset-0 bg-black/55"></div>
-
-      <div class="relative mx-auto max-w-[940px] px-6 py-11 text-center sm:py-12 lg:py-[50px]">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,#443722,#121313_55%,#080909)]"></div>
+      <div class="relative mx-auto max-w-[940px] px-6 py-7 text-center sm:py-12 lg:py-[50px]">
         <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-[#d4b24f]">Contact Fitclo</p>
-        <h1 class="mx-auto mt-5 max-w-[760px] text-[39px] font-bold leading-[0.96] tracking-[-0.035em] sm:text-[52px] lg:text-[58px]">
+        <h1 class="mx-auto mt-5 max-w-[760px] text-[32px] font-bold leading-[0.96] tracking-[-0.035em] sm:text-[52px] lg:text-[58px]">
           Let’s plan your next<br />activewear collection<span class="text-[#6bdd38]">.</span>
         </h1>
         <p class="mx-auto mt-5 max-w-[520px] text-[13px] leading-[1.7] text-white/62 sm:text-[14px]">
           Tell us whether you need ready-stock styles or a private-label collection.<br class="hidden sm:block" /> Share the product direction, quantity and timing,<br class="hidden sm:block" /> and our team will route your request to the right sourcing path.
         </p>
 
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <a href="#quote-form" class="rounded-full bg-[#d8b456] px-5 py-3 text-sm font-bold text-black">Request pricing</a>
+          <a href={getWhatsAppUrl({ path: Astro.url.pathname })} class="rounded-full border border-white/40 px-5 py-3 text-sm font-bold">Chat on WhatsApp</a>
+        </div>
         <div class="mx-auto mt-7 flex max-w-[590px] flex-wrap items-center justify-center gap-x-7 gap-y-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white/90 sm:flex-nowrap">
           <span class="flex items-center gap-3"><svg class="h-5 w-5 text-[#70df36]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 8 4.5v10L12 21l-8-4.5v-10L12 2Z"></path><path d="m4 6.5 8 4.5 8-4.5M12 11v10"></path></svg>Ready stock</span>
           <span class="hidden h-6 w-px bg-white/28 sm:block"></span>
@@ -66,17 +67,19 @@ const contactPageSchema = {
           </div>
         </div>
 
-        <div class="rounded-[14px] border border-white/10 bg-[linear-gradient(145deg,#141515,#101111)] p-6 shadow-[0_24px_80px_rgba(0,0,0,.35)] sm:p-8">
+        <div id="quote-form" class="order-first min-w-0 scroll-mt-24 rounded-[14px] border border-white/10 lg:order-last bg-[linear-gradient(145deg,#141515,#101111)] p-6 shadow-[0_24px_80px_rgba(0,0,0,.35)] sm:p-8">
           <h2 class="text-[27px] font-bold leading-none tracking-[-0.025em]">Send a message</h2>
           <p class="mt-3 text-[12px] leading-[1.5] text-white/58">We’ll get back to you within 24 hours.</p>
           <form id="inquiry-form" class="mt-7">
             <input type="text" name="website" tabindex="-1" autocomplete="off" class="absolute left-[-9999px]" aria-hidden="true" /><input type="hidden" name="page_url" value="https://www.fitcloo.com/inquiry/" />
-            <div class="grid gap-4 sm:grid-cols-2"><div><label for="name" class={labelClass}>Your Name *</label><input id="name" name="name" type="text" required autocomplete="name" placeholder="John Doe" class={inputClass} /></div><div><label for="company" class={labelClass}>Brand / Company *</label><input id="company" name="company" type="text" required autocomplete="organization" placeholder="Acme Studios" class={inputClass} /></div></div>
+            <div class="grid gap-4 sm:grid-cols-2"><div><label for="name" class={labelClass}>Your Name *</label><input id="name" name="name" type="text" required autocomplete="name" placeholder="John Doe" class={inputClass} /></div><div><label for="company" class={labelClass}>Brand / Company (optional)</label><input id="company" name="company" type="text" autocomplete="organization" placeholder="Acme Studios" class={inputClass} /></div></div>
             <div class="mt-4"><label for="email" class={labelClass}>Email Address *</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="john@example.com" class={inputClass} /></div>
             <fieldset class="mt-4"><legend class={labelClass}>I’m looking for *</legend><div class="mt-2 grid gap-2 sm:grid-cols-2"><label class="cursor-pointer"><input type="radio" name="inquiry_type" value="Ready-stock wholesale" class="choice-input sr-only" required checked /><span class="choice-control"><span>Ready to ship (RTS)</span><span class="choice-check">✓</span></span></label><label class="cursor-pointer"><input type="radio" name="inquiry_type" value="Custom / private label / OEM" class="choice-input sr-only" required /><span class="choice-control"><span>Custom activewear</span><span class="choice-check">✓</span></span></label></div></fieldset>
+            <label for="destination" class="mt-4 block text-sm text-white/80">Destination country or region (optional)</label>
+            <input id="destination" class={inputClass} name="country" autocomplete="country-name" placeholder="Where should we ship?" maxlength="100" />
             <QuoteLines />
             <div class="mt-4"><label for="message" class={labelClass}>Tell us what you need *</label><textarea id="message" name="message" rows="4" required placeholder="E.g. 200 ready-stock yoga sets with private labels, or a custom sports bra and leggings range. Tell us your target quantity, sizes, colours, logo needs and timeline…" class={inputClass + ' min-h-[120px] resize-y leading-[1.65]'}></textarea></div>
-            <div class="hidden"><input name="country" value="Not specified" /><input name="product_type" value="See message" /><input name="quantity" value="Not specified" /></div>
+            <div class="hidden"><input name="product_type" value="See message" /><input name="quantity" value="Not specified" /></div>
             <button type="submit" class="mt-5 flex min-h-[54px] w-full items-center justify-center gap-4 rounded-[4px] bg-[linear-gradient(110deg,#ddb958,#edc979,#d9ad45)] px-8 text-[12px] font-black uppercase tracking-[0.18em] text-[#111] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-70"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"></path><path d="M22 2 11 13"></path></svg><span data-submit-label>Send message</span></button>
             <p id="form-status" class="mt-4 flex min-h-5 items-center justify-center gap-2 text-center text-[10px] leading-5 text-white/38" aria-live="polite"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>Your information is safe with us. We never share your details.</p>
           </form>

@@ -11,8 +11,8 @@ import { homeImage } from "../lib/home-image";
         <p class="text-[#C9A84C] font-bold tracking-[0.1em] text-[11px] md:text-[12px] mb-3 uppercase font-['Century_Gothic',sans-serif]">
           Inside Our Factory
         </p>
-        <h2 class="text-[26px] md:text-[32px] lg:text-[36px] font-bold text-white mb-6 leading-tight font-['Century_Gothic',sans-serif] tracking-tight whitespace-nowrap">
-          See <span class="text-white">Your</span> Clothing Being Made — <span class="text-[#C9A84C] italic">Live.</span>
+        <h2 class="text-[26px] md:text-[32px] lg:text-[36px] font-bold text-white mb-6 leading-tight font-['Century_Gothic',sans-serif] tracking-tight">
+          {Astro.url.pathname.startsWith('/es/') ? 'Sigue tu pedido en producción' : 'Follow your order through production'}
         </h2>
         <p class="text-white/60 text-[14px] md:text-[15px] mb-10 max-w-xl leading-relaxed font-['Century_Gothic',sans-serif]">
           16,000 sqm. 500+ staff members. 20+ Production lines. We send photo and video updates throughout your production — you'll never wonder what's happening to your order.

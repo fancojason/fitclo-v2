@@ -1,7 +1,7 @@
 ---
-import { getWhatsAppUrl } from '../lib/whatsapp';
+const es = Astro.url.pathname.startsWith('/es/');
 ---
-<section data-home-hero class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-[#06060a]">
+<section data-home-hero class="relative min-h-[88svh] md:min-h-screen flex items-center pt-20 overflow-hidden bg-[#06060a]">
   <!-- Background Image with Overlay -->
   <div class="absolute inset-0 z-0">
     <img
@@ -17,18 +17,18 @@ import { getWhatsAppUrl } from '../lib/whatsapp';
     <div class="absolute inset-0 bg-gradient-to-r from-[#06060a] via-[#06060a]/40 to-transparent"></div>
   </div>
 
-  <div class="relative z-10 max-w-[1600px] mx-auto px-6 lg:px-10 w-full antialiased text-white">
+  <div class="relative z-30 py-10 max-w-[1600px] mx-auto px-6 lg:px-10 w-full antialiased text-white">
     <div class="max-w-[800px]">
       <!-- Top Small Tag -->
       <div class="badge inline-flex items-center px-[16px] py-[7px] border border-[rgba(201,168,76,0.4)] rounded-full bg-[rgba(201,168,76,0.1)] mb-[28px] animate-fade-in">
         <div class="pulse-dot"></div>
         <span class="text-[13px] font-[700] tracking-[1px] text-[#C9A84C] font-['Century_Gothic',sans-serif] uppercase">
-          CHINA'S #1 ACTIVEWEAR MANUFACTURER · EST. 2010
+          {es ? 'Guangzhou, China · Desde 2010' : 'Guangzhou, China · Est. 2010'}
         </span>
       </div>
 
       <!-- Main Heading -->
-      <h1 class="text-[36px] md:text-[64px] font-[700] leading-[1.05] mb-[32px] uppercase tracking-[-0.04em] font-['Century_Gothic',sans-serif]">
+      <h1 class="text-[clamp(28px,8vw,38px)] md:text-[64px] font-[700] leading-[1.05] mb-[32px] uppercase tracking-[-0.04em] font-['Century_Gothic',sans-serif]">
         PRIVATE LABEL<br />
         <span class="text-[#C9A84C] italic">ACTIVEWEAR</span><br />
         MANUFACTURER<br />
@@ -50,7 +50,7 @@ Ready-Stock Trials Subject to Availability • OEM/ODM Quoted by Project
       </div>
 
       <!-- Trust Badges Row -->
-      <div class="flex flex-wrap gap-3 mb-[36px] animate-fade-in" style="animation-delay: 0.4s">
+      <div class="hidden sm:flex flex-wrap gap-3 mb-[36px] animate-fade-in" style="animation-delay: 0.4s">
         {[
           { label: "Factory:", value: "Guangzhou", icon: "📦" },
           { label: "OEM Samples", value: "Usually 7–10 Days", icon: "⚡" },
@@ -68,15 +68,15 @@ Ready-Stock Trials Subject to Availability • OEM/ODM Quoted by Project
 
       <!-- Main CTA -->
       <div class="flex flex-col sm:flex-row items-center gap-8 animate-fade-in" style="animation-delay: 0.5s">
-        <a href={getWhatsAppUrl({ path: '/' })} target="_blank" class="group relative inline-flex items-center space-x-4 bg-[#C9A84C] text-[#0A0A0F] px-[40px] py-[14px] rounded-lg text-[16px] font-[900] transition-all hover:scale-[1.02] hover:bg-[#d4b55a] active:scale-95 shadow-[0_15px_30px_rgba(201,168,76,0.2)] font-['Century_Gothic',sans-serif]">
-          <span class="relative z-10">Get Factory Pricing (Save 30-50%)</span>
+        <a href={es ? '/es/products/' : '/products/'} class="group relative inline-flex items-center space-x-4 bg-[#C9A84C] text-[#0A0A0F] px-6 py-4 rounded-lg text-[16px] font-[900] transition-all hover:scale-[1.02] hover:bg-[#d4b55a] active:scale-95 shadow-[0_15px_30px_rgba(201,168,76,0.2)] font-['Century_Gothic',sans-serif]">
+          <span class="relative z-10">{es ? 'Explorar modelos' : 'Browse wholesale styles'}</span>
           <svg class="w-5 h-5 relative z-10 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>
         </a>
 
-        <a href="#factory-tour" class="text-white/60 hover:text-[#C9A84C] text-[15px] font-bold tracking-widest font-['Century_Gothic',sans-serif] uppercase flex items-center group/link">
-          Explore Factory
+        <a href={es ? '/es/inquiry/' : '/inquiry/'} class="text-white/60 hover:text-[#C9A84C] text-[15px] font-bold tracking-widest font-['Century_Gothic',sans-serif] uppercase flex items-center group/link">
+          {es ? 'Solicitar presupuesto' : 'Request a quote'}
           <span class="ml-3 h-[1px] w-8 bg-white/20 group-hover/link:w-12 group-hover/link:bg-[#C9A84C] transition-all"></span>
         </a>
       </div>
@@ -84,7 +84,7 @@ Ready-Stock Trials Subject to Availability • OEM/ODM Quoted by Project
   </div>
 
   <!-- Luxopack Style Bottom Edge Decoration -->
-  <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#06060a] to-transparent z-20"></div>
+  <div class="absolute bottom-0 left-0 w-full pointer-events-none h-24 bg-gradient-to-t from-[#06060a] to-transparent z-20"></div>
 </section>
 
 <style>

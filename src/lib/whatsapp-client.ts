@@ -9,7 +9,7 @@ const isWhatsAppLink = (href: string) => {
 };
 
 function productOnPage(): Pick<WhatsAppContext, 'productCode' | 'productName'> {
-  if (!/^\/(?:es\/)?products\/[^/]+\/?$/.test(window.location.pathname)) return {};
+  if (!/^\/(?:(?:es|de|nl|pt-br|ru)\/)?products\/[^/]+\/?$/.test(window.location.pathname)) return {};
   for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')) {
     try {
       const schemas = JSON.parse(script.textContent || 'null');

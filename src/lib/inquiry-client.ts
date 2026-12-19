@@ -29,6 +29,15 @@ export function initInquiryTracking() {
   if (aiReferral(url.searchParams.get('utm_source') || '', document.referrer)) {
     trackInquiryEvent('ai_referral_landing');
   }
+  document.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!link || link.origin !== location.origin || !link.pathname.endsWith('/inquiry/')) return;
+    const card = link.closest<HTMLElement>('[data-wa-product-code]');
+    trackInquiryEvent('quote_link_click', {
+      product_code: card?.dataset.waProductCode || '',
+      cta_location: link.closest('header') ? 'header' : card ? 'catalog' : link.matches('.quote-float') ? 'floating' : 'content',
+    });
+  });
   const startedForms = new WeakSet<HTMLFormElement>();
   const invalidForms = new WeakSet<HTMLFormElement>();
   const findForm = (target: EventTarget | null) =>
@@ -117,8 +126,12 @@ export async function submitInquiry(fields: Record<string, FormDataEntryValue>) 
   // A confirmed provider acceptance is a lead event, not proof of inbox delivery.
   const result = await response.clone().json().catch(() => null);
   if (response.ok && result?.success && result.id) {
-    trackInquiryEvent('generate_lead', { ...volumeBands(fields.quantity), form_type: fields.product_code ? 'product_inquiry' : 'inquiry', product_code: String(fields.product_code || ''), inquiry_id: result.id });
-    trackInquiryEvent('quote_form_submit', { form_type: fields.product_code ? 'product_inquiry' : 'inquiry', style_code: String(fields.product_code || ''), source_component: 'InquiryForm' });
+    const bulk = fields.product_type === 'Catalog quote';
+    const form_type = bulk ? 'catalog_quote' : fields.product_code ? 'product_inquiry' : 'inquiry';
+    const product_code = String(fields.product_code || '').split(', ')[0];
+    trackInquiryEvent('generate_lead', { ...volumeBands(fields.quantity), form_type, product_code, inquiry_id: result.id });
+    // Compatibility event only. Count generate_lead once per accepted id in reporting.
+    trackInquiryEvent('quote_form_submit', { form_type, style_code: product_code, source_component: 'InquiryForm' });
   } else {
     trackInquiryEvent('form_submit_error', {
       error_type: response.ok ? 'provider_response' : `http_${response.status}`,

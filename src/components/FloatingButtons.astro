@@ -39,7 +39,7 @@ const whatsappUrl = getWhatsAppUrl({ path: Astro.props.path, language: Astro.pro
 </script>
 
   <!-- Quote Right -->
-  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="quote-float" data-wa-quote data-language={language}>
+  <a href={language === 'en' ? '/inquiry/' : '/'+language+'/inquiry/'} class="quote-float" data-language={language}>
     <span>{buttonText}</span>
   </a>
 </div>

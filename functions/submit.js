@@ -34,12 +34,12 @@ function validateAttachment(file) {
   return { filename: file.filename, content: file.content };
 }
 
-const syncCrmLead = async (data, env) => {
+const syncCrmLead = async (data, env, inquiryId) => {
   const webhookUrl = String(env.CRM_WEBHOOK_URL || "").trim();
   const apiSecret = String(env.CRM_API_SECRET || "").trim();
 
   if (!webhookUrl || !apiSecret) {
-    console.warn("CRM sync skipped: missing CRM_WEBHOOK_URL or CRM_API_SECRET.");
+    console.warn(JSON.stringify({ event: 'crm_sync_skipped', inquiryId, reason: 'configuration' }));
     return;
   }
 
@@ -52,6 +52,7 @@ const syncCrmLead = async (data, env) => {
         Authorization: `Bearer ${apiSecret}`,
       },
       body: JSON.stringify({
+        inquiryId,
         name: data.name,
         email: data.email,
         company: data.company,
@@ -80,16 +81,15 @@ const syncCrmLead = async (data, env) => {
       signal: AbortSignal.timeout(5000),
     });
 
-    if (!response.ok) {
-      const responseText = await response.text().catch(() => "");
-      console.error(
-        "CRM sync failed and was ignored:",
-        response.status,
-        responseText.slice(0, 500),
-      );
+    // Correlate provider acceptance with CRM acknowledgement without logging buyer details.
+    const outcome = { inquiryId, status: response.status };
+    if (response.ok) {
+      console.log(JSON.stringify({ event: 'crm_sync_accepted', ...outcome }));
+    } else {
+      console.error(JSON.stringify({ event: 'crm_sync_failed', ...outcome }));
     }
   } catch (error) {
-    console.error("CRM sync failed and was ignored:", error);
+    console.error(JSON.stringify({ event: 'crm_sync_failed', inquiryId, reason: error?.name || 'network' }));
   }
 };
 
@@ -197,7 +197,7 @@ export async function onRequestPost(context) {
     const result = await res.json();
     if (!result.id) return invalid('The email provider did not confirm acceptance. Please try again.', 502);
     console.log(JSON.stringify({ event: 'inquiry_accepted', id: result.id, language: data.language || 'en', page_path: typeof data.page_path === 'string' ? data.page_path.split('?')[0].slice(0,300) : '', has_attachment: Boolean(attachment) }));
-    const crmTask = syncCrmLead(data, env);
+    const crmTask = syncCrmLead(data, env, result.id);
 
     try {
       context.waitUntil?.(crmTask);

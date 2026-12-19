@@ -62,6 +62,7 @@ test("CRM failure never changes a successful inquiry response", async () => {
     assert.equal(calls[1].options.headers.Authorization, "Bearer crm-test-secret");
 
     const crmPayload = JSON.parse(calls[1].options.body);
+    assert.equal(crmPayload.inquiryId, "email-test-id");
     assert.equal(crmPayload.attribution.ai_source, "claude");
     assert.match(JSON.parse(calls[0].options.body).html, /ai_source:.*claude/);
     assert.equal(crmPayload.name, "Test Buyer");

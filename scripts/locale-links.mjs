@@ -1,3 +1,4 @@
+import { buyerNavigation } from './buyer-navigation.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +69,12 @@ export function linkLocales(root) {
       writeFileSync(join(root, path,'index.html'), html);
       changed++;
     }
+  }
+  for (const path of paths) {
+    const file = join(root, path, 'index.html');
+    const page = readFileSync(file, 'utf8');
+    const updated = buyerNavigation(page, path, paths, groups);
+    if (updated !== page) writeFileSync(file, updated);
   }
   return changed;
 }

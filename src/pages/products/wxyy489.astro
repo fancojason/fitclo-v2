@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'WXYY489');
+if (!product) throw new Error('Missing catalog style WXYY489');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Butterfly-Back V-Neck Sports Bra WXYY489 | Wholesale Fitclo"
+  metaDescription="Source Fitclo WXYY489 butterfly-back v-neck sports bra. Double shoulder straps frame two cutouts at the back. Check samples and wholesale terms."
+  designNotes={["Double shoulder straps frame two cutouts at the back.", "Compare the shape of the front V and the spacing between the back straps."]}
+  buyerNote={"Request back and front measurements for your two busiest sizes. Ask for a sample to check strap tension during arm lifts, then mark the logo area away from the cutouts."}
+  related={{ href: '/products/xtny7025/', label: 'style XTNY7025' }}
+/>

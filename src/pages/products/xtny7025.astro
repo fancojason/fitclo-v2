@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'XTNY7025');
+if (!product) throw new Error('Missing catalog style XTNY7025');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Square-Neck Slim-Strap Sports Bra XTNY7025 | Wholesale Fitclo"
+  metaDescription="Source Fitclo XTNY7025 square-neck slim-strap sports bra. A square neckline meets slim straps on a cropped silhouette. Check samples and wholesale terms."
+  designNotes={["A square neckline meets slim straps on a cropped silhouette.", "The straight back offers a different profile from the WXYY489 butterfly design."]}
+  buyerNote={"Confirm neckline width, strap length and underband recovery. Ask for a size-set photo of the neckline during forward bends before choosing a size split."}
+  related={{ href: '/products/wxyy489/', label: 'style WXYY489' }}
+/>

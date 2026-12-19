@@ -4,6 +4,21 @@ import { productDetailLinks } from './productDetailLinks';
 import { businessFacts as terms } from './businessFacts';
 
 export const questions = [
+  ['bra-strap-fit','Fit','Do wider straps guarantee a higher support level?',
+   'No. Compare the wide straps on FWX2551 and the butterfly back on WXYY489 in the same size. Ask for underband measurements and cup construction. Check band movement and strap pressure in the activity your customers perform before making a support claim.',
+   'Please quote fit samples for both bras and confirm band measurements, strap widths and pad options for sizes S and L.', ['FWX2551','WXYY489']],
+  ['bra-or-set','Stock','Can I order a sports bra alone and as a matching set?',
+   'B3086 is the separate bra reference. B3086+K7013 pairs a bra with capri leggings. Request a price per bra and a separate price per complete set. Confirm the print lot, component sizes and whether the same colors will be available for replenishment.',
+   'Please separate the bra-only and complete-set prices, minimums and size availability. Can I reorder bras separately?', ['B3086','B3086+K7013']],
+  ['v-waist','Fit','How do I compare a straight and a V-shaped leggings waistband?',
+   'Compare 5496 and CK6258 using the same base size. Ask where the factory measures front rise on each waistband. Mark the lowest point of the V, then compare the side waist height and check coverage when seated.',
+   'Please send front and side rise measurements with a diagram and quote one fit sample per style.', ['5496','CK6258']],
+  ['studio-bottoms','Development','How should a studio compare shorts with full-length flare pants?',
+   'Use 5296 for the low-rise shorts option and CK6259 for the V-waist flare option. Request the waist opening and rise in both sizes you plan to test. For shorts check hem movement during lunges. For flares compare floor clearance in the footwear used for class.',
+   'Please quote the two styles separately, with inseam and leg opening measurements for two sample sizes.', ['5296','CK6259']],
+  ['separates','Budget','How should I compare separate tops and two-piece outfits?',
+   'XTNY7025 is a square-neck bra sold as a separate reference. TZDKYY488 is an open-back tank and shorts combination. Compare landed cost per sellable unit using a piece for the bra and a complete set for the outfit. Check how unpaired sizes affect sellable stock.',
+   'Please confirm the price per bra and per tank-and-shorts set. Include pack sizes and available size combinations.', ['XTNY7025','TZDKYY488']],
   ['mix-sizes','Stock','Can I mix bra and legging sizes in a 50-set wholesale order?',
    'Fitclo lists 50 complete sets per style for 3366 and 3378. A set count alone does not confirm mixed sizing. For 3366, send the bra and legging sizes as pairs. For 3378, specify tank and legging sizes. Confirm the available pairings and colors before paying.',
    'Please check 10 S/S, 25 M/M and 15 M/L sets in one color. Which combinations can you supply, and can you hold them during sample approval?', ['3366','3378']],

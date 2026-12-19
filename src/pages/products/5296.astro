@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === '5296');
+if (!product) throw new Error('Missing catalog style 5296');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Low-Rise Seamless Gym Shorts 5296 | Wholesale Fitclo"
+  metaDescription="Source Fitclo 5296 low-rise seamless gym shorts. The front reference shows bright blue shorts with a wide ribbed waistband. Check samples and wholesale terms."
+  designNotes={["The front reference shows bright blue shorts with a wide ribbed waistband.", "The muted red reference shows the rear view of style 5296."]}
+  buyerNote={"Request the finished front rise and inseam for each size. Confirm which colors are available and check the waistband fit on a seated sample before approving the size mix."}
+  related={{ href: '/products/5496/', label: 'style 5496' }}
+/>

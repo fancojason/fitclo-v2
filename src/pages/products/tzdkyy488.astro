@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'TZDKYY488');
+if (!product) throw new Error('Missing catalog style TZDKYY488');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="Open-Back Tank and Shorts Set TZDKYY488 | Wholesale Fitclo"
+  metaDescription="Source Fitclo TZDKYY488 open-back tank and shorts set. A high-neck fitted tank has an open back with narrow straps. Check samples and wholesale terms."
+  designNotes={["A high-neck fitted tank has an open back with narrow straps.", "The reference pairs the tank with slim shorts in pink."]}
+  buyerNote={"Ask for a rear sample photo showing strap junctions, the finished inseam and the tank length. Check opacity on the intended color and confirm the top and shorts ship as one unit."}
+  related={{ href: '/products/b3086-k7013/', label: 'style B3086+K7013' }}
+/>

@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
+    "verify": "npm run build && node scripts/verify-site.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "media:product": "node scripts/prepare-product-image.mjs",

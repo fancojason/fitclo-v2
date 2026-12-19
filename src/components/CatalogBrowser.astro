@@ -148,7 +148,7 @@ const catalogProducts = activeCategory
     const fixedCategoryLabel = root.dataset.catalogCategoryLabel || '';
     let category = fixedCategory === 'all' ? params.get('category') || 'all' : fixedCategory;
     let subcategory = params.get('style') || '';
-    const normalizeSearch = (value: string) => value.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+    const normalizeSearch = (value: string) => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     let search = normalizeSearch(params.get('q') || '');
     const readPage = (value: string | null) => value && /^\d+$/.test(value) ? Math.max(1, Number(value)) : 1;
     let currentPage = readPage(params.get('page'));
@@ -327,16 +327,20 @@ const catalogProducts = activeCategory
       }
     };
 
+    const searchIndex = new Map(cards.map(card => [card, normalizeSearch((card.dataset.catalogSearch || '')+' '+(card.textContent || ''))]));
     const refresh = () => {
+      const searchTerms = search.split(' ').filter(Boolean);
       const filtered = cards.filter((card) => {
         const categoryMatches = category === 'all' || card.dataset.catalogCategory === category;
         const subcategoryMatches = !subcategory || card.dataset.catalogSubcategory === subcategory;
-        const haystack = normalizeSearch(`${card.dataset.catalogSearch || ''} ${card.textContent || ''}`);
-        const searchTerms = search.split(' ').filter(Boolean);
+        const haystack = searchIndex.get(card) || '';
         const searchMatches = searchTerms.length === 0 || searchTerms.every((term) => haystack.includes(term));
         return categoryMatches && subcategoryMatches && searchMatches;
       });
 
+      // Keep related styles in the results, with the requested code first.
+      const exact = !search ? -1 : filtered.findIndex(card => normalizeSearch(card.dataset.waProductCode || '') === search);
+      if (search && exact > 0) filtered.unshift(...filtered.splice(exact, 1));
       const pageSize = productsPerPage;
       const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
       currentPage = filtered.length === 0 ? 1 : Math.min(currentPage, totalPages);
@@ -346,6 +350,7 @@ const catalogProducts = activeCategory
       cards.forEach((card) => {
         const shouldShow = paged.has(card);
         card.hidden = !shouldShow;
+        card.style.order = search && exact >= 0 && filtered[0] === card ? '-1' : '';
         card.classList.toggle('catalog-product-hidden', !shouldShow);
         card.style.display = shouldShow ? '' : 'none';
       });

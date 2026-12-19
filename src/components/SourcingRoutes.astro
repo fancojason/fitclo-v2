@@ -1,0 +1,26 @@
+---
+const es = Astro.url.pathname.startsWith('/es/');
+const routes = es ? [
+  ['Stock disponible', 'Consulta existencias por modelo y talla.', '/es/ready-stock-activewear/'],
+  ['Marca privada', 'Confirma las etiquetas, el logotipo y el embalaje.', '/es/private-label-activewear/'],
+  ['Fabricación a medida', 'Solicita una muestra antes de producir.', '/es/oem-activewear-manufacturer/'],
+] : [
+  ['Ready stock', 'Check colors, size runs and trial quantities.', '/ready-to-ship/'],
+  ['Private label', 'Confirm artwork, labels and packaging.', '/private-label/'],
+  ['Custom production', 'Review sampling and quality checks.', '/manufacturing-quality-evidence/'],
+];
+---
+<section aria-label={es ? 'Opciones de compra' : 'Sourcing options'} class="border-y border-white/15 bg-[#101113]">
+  <div class="mx-auto grid max-w-[1440px] divide-y divide-white/15 px-6 py-3 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-7">
+    {routes.map(([title,copy,url], index) => (
+      <a href={url} class="group flex items-center gap-4 py-5 md:px-7">
+        <span aria-hidden="true" class="text-sm font-bold text-[#dbb866]">0{index+1}</span>
+        <div class="flex-1">
+          <h2 class="text-lg font-semibold text-white group-hover:text-[#dbb866]">{title}</h2>
+          <p class="mt-1 text-sm text-white/75">{copy}</p>
+        </div>
+        <span aria-hidden="true" class="text-xl text-[#dbb866]">↗</span>
+      </a>
+    ))}
+  </div>
+</section>

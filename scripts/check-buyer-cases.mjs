@@ -11,7 +11,7 @@ const attr=(el,k)=>el.attrs.find(a=>a.name===k)?.value;
 const text=n=>n.value??(n.childNodes??[]).map(text).join('');
 const schema=all(doc,'script').filter(s=>attr(s,'type')==='application/ld+json').flatMap(s=>JSON.parse(text(s))).find(s=>s['@type']==='FAQPage');
 const styles=new Set(), sitemap=read('sitemap-0.xml');
-assert.equal(schema.mainEntity.length,18);
+assert.equal(schema.mainEntity.length,23);
 for (const q of schema.mainEntity) {
   const hash=new URL(q['@id']).hash;
   const section=all(doc,'section').find(s=>attr(s,'id')===hash.slice(1));
@@ -35,5 +35,5 @@ for (const q of schema.mainEntity) {
   }
   for (const img of all(section,'img')) assert.ok(existsSync('dist'+attr(img,'src')));
 }
-assert.equal(styles.size,36);
-console.log('18 answers, 36 products, inquiry links and catalog images verified.');
+assert.equal(styles.size,46);
+console.log('23 answers, 46 products, inquiry links and catalog images verified.');

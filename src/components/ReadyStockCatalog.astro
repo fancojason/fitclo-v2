@@ -132,6 +132,7 @@ const copy = isSpanish ? {
               {isSpanish && spanishDetailByCode.get(product.styleCode) && <a href={spanishDetailByCode.get(product.styleCode)} class="mt-4 text-center text-sm font-bold text-[#d8b456] underline">Ver ficha, tejido y tallas</a>}
               {!isSpanish && productDetailLinks[product.id] && <a data-ready-detail href={productDetailLinks[product.id]} class="mt-4 text-center text-sm font-bold text-[#d8b456] underline">View product details</a>}
               <div data-ready-detail class="mt-auto pt-5 text-center">
+                {!isSpanish && <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mb-2 flex min-h-11 items-center justify-center rounded-full bg-[#dbb760] px-3 text-sm font-bold text-black">Request a quote</a>}
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#d8b456] px-4 text-center text-[12px] font-bold text-[#d8b456] transition-colors hover:bg-[#d8b456] hover:text-black font-['Century_Gothic',sans-serif]">{copy.check}</a>
               </div>
             </div>
@@ -192,7 +193,18 @@ const copy = isSpanish ? {
     const count = root.querySelector<HTMLElement>('[data-ready-count]');
     const empty = root.querySelector<HTMLElement>('[data-ready-empty]');
 
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'mx-auto mt-8 block rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white';
+    const grid = root.querySelector('[data-ready-grid]');
+    grid?.after(more);
+    let shown = 24;
+    more.addEventListener('click', () => {
+      shown += 24;
+      update();
+    });
     const update = (userAction = false) => {
+      if (userAction) shown = 24;
       // Capture position before hiding cards, so browser scroll anchoring cannot lose the intent.
       const returnToResults = userAction && enhanced && toolbar && toolbar.getBoundingClientRect().top <= headerHeight + 1;
       const query = normalize(search?.value ?? '');
@@ -204,9 +216,12 @@ const copy = isSpanish ? {
         const matches = (selectedCategory === 'all' || card.dataset.category === selectedCategory)
           && (selectedMoq === 'all' || card.dataset.moq === selectedMoq)
           && (!query || normalize(card.dataset.search ?? '').includes(query));
-        card.hidden = !matches;
+        card.hidden = !matches || (!!grid && visible >= shown);
         if (matches) visible += 1;
       });
+      more.hidden = visible <= shown;
+      more.style.display = more.hidden ? 'none' : 'block';
+      more.textContent = (document.documentElement.lang === 'es' ? 'Ver más modelos' : 'Show more styles') + ' (' + Math.max(0,visible-shown) + ')';
       if (count) count.textContent = String(visible);
       empty?.classList.toggle('hidden', visible !== 0);
       if (returnToResults) {

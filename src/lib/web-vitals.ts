@@ -16,6 +16,8 @@ const categoryPaths = new Set([
   '/products/matching-sets/',
   '/products/jumpsuits/',
   '/products/jackets/',
+  '/products/skirts/',
+  '/products/dresses/',
   '/es/fabricante-de-leggings/',
   '/es/fabricante-de-sujetadores-deportivos/',
   '/es/fabricante-de-conjuntos-de-yoga/',
@@ -29,6 +31,8 @@ const commercialPaths = new Set([
   '/private-label/',
   '/oem-activewear-manufacturer/',
   '/ready-to-ship/',
+  '/ready-stock-activewear/',
+  '/private-label-activewear/',
   '/custom-activewear-labels-packaging/',
   '/capabilities/',
   '/private-label-leggings/',
@@ -43,7 +47,8 @@ const commercialPaths = new Set([
   '/es/ready-stock-activewear/',
 ]);
 
-export function classifyAnalyticsPageType(pathname: string) {
+export function classifyAnalyticsPageType(route: string) {
+  const pathname = route.replace(/^\/(de|nl|ru|pt-br)(?=\/)/, '') || '/';
   if (pathname === '/' || pathname === '/es/') return 'homepage';
   if (categoryPaths.has(pathname)) return 'category';
   if (/^\/(?:es\/)?products\/[^/]+\/$/.test(pathname)) return 'product';
@@ -57,7 +62,7 @@ export function classifyAnalyticsPageType(pathname: string) {
     commercialPaths.has(pathname) ||
     pathname.startsWith('/wholesale-to/')
   ) return 'commercial';
-  if (pathname === '/contact/' || pathname === '/es/contact/' || pathname === '/inquiry/') return 'contact';
+  if (pathname === '/contact/' || pathname === '/es/contact/' || pathname === '/inquiry/' || pathname === '/es/inquiry/') return 'contact';
   return 'other';
 }
 

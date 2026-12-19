@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === '5496');
+if (!product) throw new Error('Missing catalog style 5496');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="High-Waist Workout Leggings 5496 | Wholesale Fitclo"
+  metaDescription="Source Fitclo 5496 high-waist workout leggings. A wide waistband sits high on a fitted full-length silhouette. Check samples and wholesale terms."
+  designNotes={["A wide waistband sits high on a fitted full-length silhouette.", "Compare the waist edge with the V-shaped construction of CK6258."]}
+  buyerNote={"Request a graded inseam chart and relaxed waist width. Test the waistband after repeated squats and compare opacity on the lightest color you intend to buy."}
+  related={{ href: '/products/ck6258/', label: 'style CK6258' }}
+/>

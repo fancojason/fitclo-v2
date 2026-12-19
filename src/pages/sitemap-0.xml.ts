@@ -184,6 +184,15 @@ const lastModifiedByPath = new Map<string, string>([
   ['/blogs/why-workout-clothes-smell-polyester-nylon-fabric-guide/', '2026-07-18'],
 ]);
 
+// Pages with substantive changes to the buying journey and sourcing guidance.
+for (const path of [
+  '/', '/es/', '/activewear-sourcing-questions/', '/inquiry/', '/products/', '/ready-to-ship/', '/products/sports-bras/',
+  '/blogs/fabrics/', '/blogs/sports-bra-padding-options-manufacturing-guide/',
+  '/products/wxyy489/', '/products/xtny7025/', '/products/b3086/', '/products/fwx2551/',
+  '/products/b3086-k7013/', '/products/tzdkyy488/', '/products/5496/', '/products/ck6258/',
+  '/products/ck6259/', '/products/5296/',
+]) lastModifiedByPath.set(path, '2026-12-19');
+
 const getLastModified = (path: string) => {
   if (path.startsWith('/sourcing/')) return '2026-12-17';
   return lastModifiedByPath.get(path);

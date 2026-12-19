@@ -1,0 +1,15 @@
+---
+import VerifiedProductDetail from '../../components/VerifiedProductDetail.astro';
+import { productCatalog } from '../../data/productCatalog';
+
+const product = productCatalog.find(item => item.styleCode === 'CK6259');
+if (!product) throw new Error('Missing catalog style CK6259');
+---
+<VerifiedProductDetail
+  product={product}
+  seoTitle="V-Waist Flare Yoga Pants CK6259 | Wholesale Fitclo"
+  metaDescription="Source Fitclo CK6259 v-waist flare yoga pants. The V-shaped waistband leads into full-length legs with a flared hem. Check samples and wholesale terms."
+  designNotes={["The V-shaped waistband leads into full-length legs with a flared hem.", "Compare the leg opening and inseam with the fitted CK6258."]}
+  buyerNote={"Specify your target customer height and footwear. Ask for knee position, hem width and graded inseam before approving a sample for your market."}
+  related={{ href: '/products/ck6258/', label: 'style CK6258' }}
+/>

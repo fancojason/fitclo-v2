@@ -22,7 +22,14 @@ for (const [slug, en] of routes) {
   assert.ok(html.includes('rel="canonical" href="' + site + es + '"'));
   const alternates = [...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m => [m[1], m[2]]);
   const expected = en ? [['en', site + en], ['es', site + es], ['x-default', site + en]] : [];
-  assert.deepEqual(alternates, expected, es + ': alternate links');
+  const actual = new Map(alternates);
+  assert.equal(actual.size, alternates.length, es + ': duplicate locale');
+  for (const [lang, url] of expected) assert.equal(actual.get(lang), url, es + ': ' + lang);
+  for (const [lang,url] of actual) {
+    assert.ok(url.startsWith(site+'/') && sitemap.includes('<loc>'+url+'</loc>'), es + ': missing ' + lang);
+    const counterpart = await fs.readFile('dist'+new URL(url).pathname+'index.html','utf8');
+    assert.ok(counterpart.includes('hreflang="es" href="'+site+es+'"'), es + ': no return link from ' + lang);
+  }
   if (en) {
     const english = await fs.readFile('dist' + en + 'index.html', 'utf8');
     for (const [lang, href] of expected) assert.ok(english.includes('hreflang="' + lang + '" href="' + href + '"'));

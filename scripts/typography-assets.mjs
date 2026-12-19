@@ -44,8 +44,16 @@ export default function typographyAssets() {
                 if (/^google-site-verification:\s/.test(html.trim())) continue;
                 throw new Error(`Missing HTML head: ${path}`);
               }
-              const styles = path === join(root, 'index.html') ? homepageStyles : undefined;
-              await writeFile(path, injectTypography(html, stylesheet, styles));
+              // Keep the initial type metrics stable on forms and catalogs even on a slow connection.
+              const buyerPage = /[\\/](?:products|inquiry)[\\/]index\.html$/.test(path);
+              const styles = buyerPage ? {
+                ...homepageStyles, typography: homepageStyles.typography.replaceAll('font-display:swap', 'font-display:optional')
+              } : path === join(root, 'index.html') ? homepageStyles : undefined;
+              const preload = [400, 600, 700].map(weight =>
+                '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/poppins-'+weight+'-latin.woff2">'
+              ).join('');
+              const output = injectTypography(html, stylesheet, styles);
+              await writeFile(path, buyerPage ? output.replace(/<head\b[^>]*>/, head => head+preload) : output);
               count++;
             }
           }

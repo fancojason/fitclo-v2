@@ -9,6 +9,15 @@ on:
       - 'scripts/submit-indexnow.mjs'
       - '.github/workflows/notify-indexnow.yml'
   workflow_dispatch:
+    inputs:
+      reviewed_paths:
+        description: 'Up to 50 individually reviewed, changed paths from the live sitemap, separated by spaces'
+        required: false
+        type: string
+      verify_site:
+        description: 'Check all production sitemap entries against the current build'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -16,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   notify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,14 +40,21 @@ jobs:
       - name: Build current version
         run: npm run build && mv dist /tmp/fitclo-current-dist
       - name: Build previous version
+        if: github.event_name == 'push' || (!inputs.reviewed_paths && !inputs.verify_site)
         run: |
           git worktree add --detach /tmp/fitclo-previous HEAD^
           cd /tmp/fitclo-previous
           npm ci
           npm run build
       - name: Wait for the production deployment
+        if: github.event_name == 'push'
         run: sleep 120
       - name: Verify live pages and notify
+        if: github.event_name == 'push' || inputs.reviewed_paths || !inputs.verify_site
         env:
+          REVIEWED_INDEXNOW_PATHS: ${{ inputs.reviewed_paths }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: node scripts/submit-indexnow.mjs /tmp/fitclo-previous/dist /tmp/fitclo-current-dist
+      - name: Verify the production sitemap and canonical pages
+        if: always() && !cancelled() && inputs.verify_site
+        run: node scripts/verify-live-sitemap.mjs /tmp/fitclo-current-dist

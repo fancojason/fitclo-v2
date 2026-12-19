@@ -26,20 +26,30 @@ const meaningful = (html) => {
 const hasNoindex = (html) => [...html.matchAll(/<meta\b[^>]*>/gi)].some(([tag]) =>
   /\bname="robots"/i.test(tag) && /\bcontent="[^"]*noindex/i.test(tag));
 const current = await urls(newDir);
-const previous = await urls(oldDir);
+const selection = process.env.REVIEWED_INDEXNOW_PATHS?.trim();
+if (selection && (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || process.env.GITHUB_REF !== 'refs/heads/main')) {
+  throw new Error('Reviewed lists are accepted only on manual main-branch runs.');
+}
+const previous = selection ? new Set() : await urls(oldDir);
 const changes = [];
 const canonicalOf = (html) => {
   const tag = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/i)?.[0];
   return tag?.match(/\bhref="([^"]+)"/i)?.[1];
 };
-for (const url of new Set([...current, ...previous])) {
+const candidates = selection ? new Set(selection.split(/\s+/).map(path => {
+  const url = origin + path;
+  if (!/^\/[a-z0-9/_-]*$/.test(path) || !current.has(url)) throw new Error('Expected a canonical sitemap path');
+  return url;
+})) : new Set([...current, ...previous]);
+if (selection && candidates.size > 50) throw new Error('Manual review is limited to 50 paths');
+for (const url of candidates) {
   if (!url.startsWith(`${origin}/`) && url !== `${origin}/`) throw new Error('Non-canonical sitemap host');
   if (!current.has(url)) { changes.push({ url, kind: 'removed' }); continue; }
   const html = await readFile(htmlPath(newDir, url), 'utf8');
   if (canonicalOf(html) !== url || hasNoindex(html)) {
     throw new Error(`Non-indexable sitemap entry: ${url}`);
   }
-  if (!previous.has(url)) { changes.push({ url, kind: 'added' }); continue; }
+  if (!previous.has(url)) { changes.push({ url, kind: selection ? 'reviewed' : 'added' }); continue; }
   const oldHtml = await readFile(htmlPath(oldDir, url), 'utf8');
   const reason = [];
   if (meaningful(html) !== meaningful(oldHtml)) reason.push('main');
@@ -49,7 +59,7 @@ for (const url of new Set([...current, ...previous])) {
   });
   if (reason.length) changes.push({ url, kind: 'updated', reason });
 }
-console.log(`IndexNow candidates: ${changes.length} (${changes.filter(x => x.kind === 'added').length} added, ${changes.filter(x => x.kind === 'updated').length} updated, ${changes.filter(x => x.kind === 'removed').length} removed).`);
+console.log(`IndexNow candidates: ${changes.length} (${changes.filter(x => x.kind === 'added').length} added, ${changes.filter(x => x.kind === 'updated').length} updated, ${changes.filter(x => x.kind === 'removed').length} removed, ${changes.filter(x => x.kind === 'reviewed').length} reviewed).`);
 if (changes.length > maxChanges || process.argv.includes('--dry-run')) {
   for (const {url, kind, reason} of changes) console.log(kind, reason?.join('+') ?? '-', url);
 }
@@ -100,4 +110,3 @@ for (let index = 0; index < notifiedChanges.length; index += 50) {
   if (![200, 202].includes(response.status)) throw new Error('IndexNow notification was not accepted.');
 }
 if (noindexRemovals.size) console.log(`Skipped ${noindexRemovals.size} noindex pages removed from the sitemap.`);
-

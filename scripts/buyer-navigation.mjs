@@ -90,5 +90,5 @@ export function buyerNavigation(html, path, paths, groups) {
   if (path===quote) {
     html=html.replace(/<img\b[^>]*src="\/images\/intelligence\/cover-fabric-guide.webp"[^>]*>/g,'');
   }
-  return html.replace('</head>', '<link rel="stylesheet" href="/css/buyer-navigation.css"><script defer src="/js/buyer-navigation.js"></script></head>');
+  return html.replace('</head>', '<link rel="stylesheet" href="/css/buyer-navigation.css?v=2"><script defer src="/js/buyer-navigation.js"></script></head>');
 }

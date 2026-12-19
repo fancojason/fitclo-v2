@@ -43,3 +43,8 @@
 @media(max-width:768px){
   section:has(.jump-catalog),section:has(.jump-catalog)>div { min-height:0; }
 }
+
+/* Reserve the filter's collapsed state before the catalog module initializes. */
+@media (max-width:1023px) and (scripting:enabled) {
+  [data-catalog-mobile-toggle][aria-expanded="false"] + .catalog-category-filters { display:none; }
+}

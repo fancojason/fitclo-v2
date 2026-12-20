@@ -22,20 +22,56 @@ export function trackInquiryEvent(eventName: string, parameters: Record<string, 
   } catch { /* Analytics must never interrupt an inquiry. */ }
 }
 
+// Use the actual clicked control and built markup, never a URL parameter or form value.
+export function inquiryPlacement(node: HTMLElement) {
+  const article = node.closest<HTMLElement>('article[data-wa-product-code]');
+  const position = () => {
+    if (node.id === 'wa-trigger' || node.closest('.whatsapp-float, .quote-float')) return ['floating', 'FloatingButtons'];
+    if (node.closest('header')) return ['header', 'Header'];
+    if (node.closest('footer')) return ['footer', 'Footer'];
+    if (node.closest('.catalog-product')) return ['product_card', 'CatalogProductCard'];
+    if (node.closest('[data-ready-card]')) return ['product_card', 'ReadyStockCatalog'];
+    if (article) return ['product_card', 'ProductCard'];
+    if (node.closest('[data-home-hero]')) return ['hero', 'HomeHero'];
+    if (document.querySelector('[data-inquiry-view-code], .product-detail-page')) return ['product_detail', 'ProductDetail'];
+    const section = node.closest('section');
+    if (section?.id === 'hero' || section?.querySelector('h1')) return ['hero', 'PageHero'];
+    return ['page', 'PageCTA'];
+  };
+  const [where, component] = position();
+  return {
+    cta_location: node.dataset.waCtaLocation || where,
+    source_component: node.dataset.waSourceComponent || component,
+  };
+}
+
 export function initInquiryTracking() {
   if (document.documentElement.dataset.inquiryTracking === 'ready') return;
   document.documentElement.dataset.inquiryTracking = 'ready';
+  // Explicit opt-in only. Seven legacy product templates already emit their own views.
+  const detailCode = document.querySelector<HTMLElement>('[data-inquiry-view-code]')?.dataset.inquiryViewCode;
+  if (detailCode) trackInquiryEvent('view_product', { product_code: detailCode, source_component: 'ProductDetail' });
   const url = new URL(window.location.href);
   if (aiReferral(url.searchParams.get('utm_source') || '', document.referrer)) {
     trackInquiryEvent('ai_referral_landing');
   }
   document.addEventListener('click', event => {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-    if (!link || link.origin !== location.origin || !link.pathname.endsWith('/inquiry/')) return;
-    const card = link.closest<HTMLElement>('[data-wa-product-code]');
+    if (!link || link.origin !== location.origin) return;
+    const inline = link.pathname === location.pathname &&
+      ['#inquiry', '#inquiry-form', '#product-inquiry', '#quote-form'].includes(link.hash) &&
+      document.getElementById(link.hash.slice(1));
+    const route = link.pathname.endsWith('/inquiry/') &&
+      (link.pathname !== location.pathname || link.hash === '#bulk' || link.hash.startsWith('#bulk='));
+    if (!inline && !route) return;
+    const card = link.closest<HTMLElement>('article[data-wa-product-code]');
+    const placement = inquiryPlacement(link);
     trackInquiryEvent('quote_link_click', {
-      product_code: card?.dataset.waProductCode || '',
-      cta_location: link.closest('header') ? 'header' : card ? 'catalog' : link.matches('.quote-float') ? 'floating' : 'content',
+      product_code: card?.dataset.waProductCode || detailCode || '',
+      ...placement,
+      // Preserve the established quote breakdown for card clicks.
+      cta_location: placement.cta_location === 'product_card' ? 'catalog'
+        : placement.cta_location === 'page' ? 'content' : placement.cta_location,
     });
   });
   const startedForms = new WeakSet<HTMLFormElement>();

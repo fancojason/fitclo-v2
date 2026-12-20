@@ -1,5 +1,5 @@
 import { getWhatsAppMessage, getWhatsAppUrl, type WhatsAppContext } from './whatsapp';
-import { trackInquiryEvent } from './inquiry-client';
+import { inquiryPlacement, trackInquiryEvent } from './inquiry-client';
 
 const isWhatsAppLink = (href: string) => {
   try {
@@ -57,12 +57,10 @@ export function initWhatsAppLinks() {
     if (!element || (element instanceof HTMLAnchorElement && !isWhatsAppLink(element.href))) return;
     const context = contextFor(element);
     const details = getWhatsAppMessage(context);
-    const sourceComponent = element.dataset.waSourceComponent || (element.closest('.catalog-product') ? 'CatalogProductCard' : element.closest('[data-ready-card]') ? 'ReadyStockCatalog' : element.closest('[data-wa-product-code]') ? 'ProductCard' : element.id === 'wa-trigger' || element.closest('.whatsapp-float') ? 'FloatingButtons' : element.closest('footer') ? 'Footer' : element.closest('header') ? 'Header' : 'PageCTA');
-    const ctaLocation = element.dataset.waCtaLocation || (element.closest('.catalog-product, [data-ready-card]') ? 'product_card' : element.closest('.product-detail-page') ? 'product_detail' : element.closest('footer') ? 'footer' : element.closest('header') ? 'header' : element.closest('section[id="hero"]') ? 'hero' : element.id === 'wa-trigger' || element.closest('.whatsapp-float') ? 'floating' : 'page');
     trackInquiryEvent('whatsapp_click', {
       page_type: details.messageType === 'custom' ? 'article' : details.messageType,
       product_name: context.productName || '', style_code: context.productCode || '',
-      cta_location: ctaLocation, source_component: sourceComponent,
+      ...inquiryPlacement(element),
       category: details.category, message_type: details.messageType,
     });
   }, true);

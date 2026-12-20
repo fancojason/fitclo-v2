@@ -131,7 +131,7 @@ const copy = isSpanish ? {
               <p data-ready-detail class="mt-4 text-[11px] leading-[1.55] text-white/45 font-['Century_Gothic',sans-serif]">{isSpanish ? copy.availabilityNote : product.availabilityNote}.</p>
               {isSpanish && spanishDetailByCode.get(product.styleCode) && <a href={spanishDetailByCode.get(product.styleCode)} class="mt-4 text-center text-sm font-bold text-[#d8b456] underline">Ver ficha, tejido y tallas</a>}
               {!isSpanish && productDetailLinks[product.id] && <a data-ready-detail href={productDetailLinks[product.id]} class="mt-4 text-center text-sm font-bold text-[#d8b456] underline">View product details</a>}
-              <div data-ready-detail class="mt-auto pt-5 text-center">
+              <div data-ready-actions class="mt-auto pt-5 text-center">
                 {!isSpanish && <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mb-2 flex min-h-11 items-center justify-center rounded-full bg-[#dbb760] px-3 text-sm font-bold text-black">Request a quote</a>}
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#d8b456] px-4 text-center text-[12px] font-bold text-[#d8b456] transition-colors hover:bg-[#d8b456] hover:text-black font-['Century_Gothic',sans-serif]">{copy.check}</a>
               </div>
@@ -267,7 +267,8 @@ const copy = isSpanish ? {
   [data-ready-enhanced] .ready-toolbar :is(button,input,select):focus-visible,
   [data-ready-enhanced] [data-ready-clear]:focus-visible { outline: 2px solid #d8b456; outline-offset: 3px; }
   [data-ready-enhanced] .ready-compact-toggle[aria-pressed="true"] { background:#d8b456; border-color:#d8b456; color:#090909; }
-  [data-ready-enhanced].is-compact [data-ready-detail] { display:none; }
+  [data-ready-enhanced].is-compact [data-ready-detail],
+  :global(html:not([lang="en"])) [data-ready-enhanced].is-compact [data-ready-actions] { display:none; }
   @media(min-width:480px) { [data-ready-enhanced] .ready-toolbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
   @media(min-width:1024px) { [data-ready-enhanced] .ready-toolbar { grid-template-columns: minmax(0,1fr) minmax(175px,.5fr) auto auto; } }
 </style>

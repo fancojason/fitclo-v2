@@ -40,7 +40,7 @@ const breadcrumbSchema = {
 };
 ---
 <BaseLayout title={seoTitle} description={metaDescription} canonicalURL={url} image={`https://www.fitcloo.com${product.image}`} structuredData={[productSchema, breadcrumbSchema]} includeBreadcrumbSchema={false} whatsappProductCode={product.styleCode} whatsappProductName={product.name}>
-  <main class="bg-[#090a0c] text-white">
+  <main data-inquiry-view-code={product.styleCode} class="bg-[#090a0c] text-white">
     <div class="mx-auto max-w-[1240px] px-6 pb-20 pt-[112px] lg:px-10">
       <nav aria-label="Breadcrumb" class="mb-8 text-xs text-white/60"><a href="/">Home</a> / <a href={categoryUrl}>{categoryLabel}</a> / {product.styleCode}</nav>
       <div class="grid gap-10 border-t border-white/15 pt-9 lg:grid-cols-2 lg:gap-16">
@@ -62,7 +62,7 @@ const breadcrumbSchema = {
           </dl>
           <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mr-3 mt-8 inline-flex min-h-12 items-center border border-[#d8b456] px-6 font-bold text-[#efcc83]">Request a written quote</a>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex min-h-12 items-center bg-[#d8b456] px-6 font-bold text-[#101010]">Ask about style {product.styleCode}</a>
-          <p class="mt-4 text-sm leading-6 text-white/55">Share your destination, quantity and preferred color/size mix for a current quotation.</p>
+          <p class="mt-4 text-sm leading-6 text-white/55"><span data-english-quote class="font-semibold text-[#efcc83]">Your style code carries over. </span>Share your destination, quantity and preferred color/size mix for a current quotation.</p>
         </div>
       </div>
       <section class="mt-20 grid gap-10 border-t border-white/15 pt-12 lg:grid-cols-2">

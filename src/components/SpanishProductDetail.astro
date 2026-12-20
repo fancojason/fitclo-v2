@@ -72,7 +72,7 @@ const related = product.sku === '3708'
         </figure>
         <div class="min-w-0 pt-1">
           <p class="text-[11px] font-bold tracking-[.2em] text-[#d8b456]">PROGRAMA DE STOCK · MARCA PRIVADA · OEM</p>
-          <h1 class="mt-5 text-[38px] font-bold leading-[1.06] sm:text-[50px]">{product.name}</h1>
+          <h1 data-inquiry-view-code={product.sku} class="mt-5 text-[38px] font-bold leading-[1.06] sm:text-[50px]">{product.name}</h1>
           <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75">{product.intro}</p>
           <dl class="mt-8 grid gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2 lg:grid-cols-3">{facts.map(([label, value]) => <div><dt class="text-[10px] font-bold tracking-[.15em] text-[#d8b456]">{label}</dt><dd class="mt-2 text-[13px] leading-[1.55] text-white/85">{value}</dd></div>)}</dl>
           <div class="mt-8 flex flex-wrap gap-3"><a href="#inquiry" class="inline-flex min-h-12 items-center bg-[#d8b456] px-5 py-3 text-[13px] font-bold text-[#101010]">Solicitar cotización</a><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center border border-[#d8b456] px-5 py-3 text-[13px] font-bold text-[#d8b456]">Consultar {product.sku} por WhatsApp</a></div>

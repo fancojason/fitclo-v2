@@ -1,0 +1,142 @@
+---
+import StyleBuyingGuide from './StyleBuyingGuide.astro';
+import ProductBuyingGuide from './ProductBuyingGuide.astro';
+import { getCatalogProductByStyleCode } from '../data/productCatalog';
+import { getWhatsAppUrl } from '../lib/whatsapp';
+import { collectionGuides } from '../data/collectionGuides';
+import { productDetailLinks } from '../data/productDetailLinks';
+
+type Props={sku:keyof typeof collectionGuides};
+const {sku}=Astro.props;
+const guide=collectionGuides[sku];
+const p=getCatalogProductByStyleCode(sku)!;
+const quote='/inquiry/#bulk='+encodeURIComponent(sku);
+const whatsapp=getWhatsAppUrl({productCode:sku,productName:p.name,category:p.category});
+const {colorOptions,cover,pictures}=guide;
+const sample=pictures[5];
+const comparisons=guide.alternatives.map(([code,title,reason])=>{
+ const other=getCatalogProductByStyleCode(code);
+ if(!other)throw Error('Missing comparison '+code);
+ return {code,title,reason,src:other.image,alt:other.name,href:productDetailLinks[other.id]||'/products/?q='+encodeURIComponent(code)+'#catalog'};
+});
+const questions=[
+ ...guide.qa,
+ ['Can I split the order across sizes and colors?', 'Fitclo lists '+p.moq+' per style as an order reference. '+guide.example+' Ask for confirmation of stock and any per-color minimum before committing.'],
+ ['What do you need to quote delivery?', 'Include the quantity, branding and packing requirements, delivery country, postal code and target arrival date. Ask for sample charges, shipping costs and the earliest dispatch date separately.']
+];
+---
+<StyleBuyingGuide sku={sku} modelPhotos={guide.modelPhotos}>
+ <Fragment slot="materials">{guide.fabric}{guide.materialNote&&<small class="blend-note">{guide.materialNote}</small>}</Fragment>
+ <Fragment slot="terms">Confirm the minimum, stock by size and earliest dispatch date for your color mix.</Fragment>
+ <Fragment slot="hint">Need a logo or a different fit? <a href="#ordering" class="guide-link">Compare ordering options</a></Fragment>
+ <nav slot="navigation" class="bx-jump wrap collection-guide" aria-label="Buying guide">
+  <a href="#details">Product details <span aria-hidden="true">↓</span></a>
+  <a href="#sample">Sample checks <span aria-hidden="true">↓</span></a>
+  <a href="#ordering">Ways to order <span aria-hidden="true">↓</span></a>
+  <a href="#brief">Buying brief <span aria-hidden="true">↓</span></a>
+ </nav>
+ <Fragment slot="color-help">Select a shade to preview it and add the color name to your <a href="#brief" class="guide-link">buying brief</a>. Approve the shade on a physical sample.</Fragment>
+ <Fragment slot="buying">
+  <section class="bx bx-review" id="sample" aria-labelledby="check-title">
+   <div class="bx-wrap review-grid">
+    <figure class="bx-inner">
+     <a href={sample.src} data-expand data-label={sample.caption} aria-label={'Enlarge '+sample.alt}>
+      <img loading="lazy" src={sample.src} width={sample.width} height={sample.height} alt={sample.alt}/><span aria-hidden="true">+</span>
+     </a>
+     <figcaption><b>{sample.title}</b> · {sample.caption}</figcaption>
+    </figure>
+    <div>
+     <p class="bx-eyebrow">Sample review &nbsp; / &nbsp; {sku}</p>
+     <h2 id="check-title">{guide.review}</h2>
+     <p>{guide.focus}</p>
+     <ol class="bx-checks">{guide.checks.map(([title,body])=><li><h3>{title}</h3><p>{body}</p></li>)}</ol>
+     <a class="bx-link" href="/activewear-quality-control-inspection/">See Fitclo’s inspection process ↗</a>
+    </div>
+   </div>
+  </section>
+  <ProductBuyingGuide sku={sku} quote={quote} whatsapp={whatsapp} colors={colorOptions.map(c=>c.name)}
+   defaultColor={colorOptions[cover[0]].name} quantityUnit="pieces" overview={guide.overview}
+   stock={guide.stock} branding={guide.branding} development={guide.development}
+   sampleBrief={guide.sampleBrief} customBrief={guide.customBrief}>
+   <section class="bx bx-wrap bx-qa" id="questions" aria-labelledby="questions-title">
+    <div>
+     <p class="bx-eyebrow">Buyer questions</p><h2 id="questions-title">Before you order {sku}</h2>
+     <p>{guide.qaIntro}</p>
+     <a class="bx-link" href="/activewear-sampling-product-development/">Plan a sample review ↗</a>
+    </div>
+    <div class="bx-answers">{questions.map(([q,answer],i)=><details open={i===0}><summary>{q}</summary><p>{answer}</p></details>)}</div>
+   </section>
+  </ProductBuyingGuide>
+  <section class="bx bx-wrap bx-compare" aria-labelledby="bx-other">
+   <p class="bx-eyebrow">Compare styles</p>
+   <h2 id="bx-other">Which style fits your range?</h2>
+   <div class="bx-options">
+    <div class="bx-current"><img width="132" height="132" alt={pictures[0].alt} loading="lazy" src={pictures[0].src}/><div><small>This style · {sku}</small><h3>{guide.thisTitle}</h3><p>{guide.thisDesc}</p></div></div>
+    {comparisons.map(other=><a href={other.href}><img width="132" height="132" alt={other.alt} loading="lazy" src={other.src}/><div><small>{other.code} ↗</small><h3>{other.title}</h3><p>{other.reason}</p></div></a>)}
+   </div>
+   <a href={'/products/'+p.category+'/'} class="bx-link">Browse all {guide.category.toLowerCase()} ↗</a>
+  </section>
+ </Fragment>
+</StyleBuyingGuide>
+<style>
+.guide-link{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.blend-note{display:block;color:#465569;font-size:14px;font-weight:400}
+:global(.studio:has(.collection-guide)) {--plum:var(--accent-set);--mist:var(--tint);--style-accent:var(--accent-set);--style-tint:var(--tint);--navy:#13243b;--grey:#414f61;--rule:#d7dce3}
+:global(.studio:has(.collection-guide)) :global([id]){scroll-margin-top:102px}
+
+:global(.studio:has(.collection-guide)) :global(.facts .hint){font-size:13px;min-height:0!important}
+.bx-wrap{width:min(1240px,91%);margin-inline:auto}
+.bx{color:var(--navy);font-size:15px;line-height:1.68}
+.bx p{color:var(--grey);text-wrap:pretty;margin:0}
+.bx h2{font-size:clamp(28px,2.7vw,39px);line-height:1.14;letter-spacing:-.042em;text-wrap:balance;margin:12px 0 18px;font-weight:600}
+.bx h3{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.025em;margin:0 0 8px}
+.bx .bx-eyebrow,.bx .bx-num,.bx small{color:var(--plum);text-transform:uppercase;font-size:12px;line-height:1.5;font-weight:600;letter-spacing:.135em}
+.bx .bx-eyebrow:before{content:'';display:inline-block;width:24px;height:2px;background:#ad8643;margin:0 11px 4px 0}
+.bx .bx-link,:global(.studio:has(.collection-guide)) .bx-jump a{color:var(--plum);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.bx a:focus-visible,:global(.studio:has(.collection-guide)) .bx-jump a:focus-visible,.bx :is(textarea,select,summary,button):focus-visible{outline:3px solid #986520;outline-offset:4px}
+:global(.studio:has(.collection-guide)) .bx-jump{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-block:1px solid #e2dce7;margin-top:0}
+:global(.studio:has(.collection-guide)) .bx-jump a{font-size:13px;text-decoration:none}
+:global(.studio:has(.collection-guide)) .bx-jump a:hover{text-decoration:underline}
+:global(.studio:has(.collection-guide)) .bx-jump span{color:#a78650;font-size:17px}
+:global(.studio:has(.collection-guide)) :global(.lead){padding-bottom:38px}
+:global(.studio:has(.collection-guide)) .wrap.bx-jump{margin-bottom:45px}
+.bx-review{background:var(--mist);padding-block:70px}
+.review-grid{display:grid;grid-template-columns: .87fr 1.13fr;gap:8%;align-items:center}
+.bx-inner{margin:0}.bx-inner a{border-radius:8px;background:#fff;display:block}.bx-inner img{width:100%;max-height:610px;object-fit:contain}
+.bx-inner figcaption{font-size:13px;color:#425269;margin-top:13px}
+.bx-checks{margin:24px 0 8px;counter-reset:checks}
+.bx-checks li{display:grid;grid-template-columns:33px 1fr;column-gap:12px;counter-increment:checks;border-top:1px solid #dbd5e0;padding:19px 0 16px}
+.bx-checks li:before{content:counter(checks,decimal-leading-zero);color:var(--plum);font-weight:600;font-size:14px}
+.bx-checks li :is(p,h3){grid-column:2}
+.bx-checks li h3{font-size:17px}
+.bx-checks li p{font-size:14px}
+.bx-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.bx-qa{display:grid;grid-template-columns: minmax(0, .72fr) minmax(0,1.28fr);gap:8%}
+.bx-qa{border-top:1px solid var(--rule);padding:66px 0 78px}
+.bx-qa .bx-link{margin-top:14px}.bx-qa details{margin:0;border-bottom:1px solid var(--rule)}
+.bx-qa summary{cursor:pointer;display:flex;gap:14px;align-items:center;justify-content:space-between;font-size:16px;font-weight:500;line-height:1.5;padding:18px 0}
+.bx-qa summary::-webkit-details-marker{display:none}.bx-qa summary:after{content:'+';color:var(--plum);font-size:23px;line-height:1.25}.bx-qa details[open] summary:after{content:'−'}
+.bx-qa details p{max-width:65ch;margin:0 25px 20px 0}
+.bx-compare{padding-block:70px}
+.bx-options{margin:32px 0 14px;gap:18px}
+.bx-options>*{display:flex;align-items:center;gap:16px;border-top:1px solid var(--rule);padding:18px 0}
+.bx-options img{display:block;width:32%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:4px}
+.bx-options h3{margin:4px 0;font-size:17px}.bx-options a:hover h3{text-decoration:underline}.bx-options p{font-size:13px;line-height:1.6}
+.bx-options small{font-size:11px;letter-spacing:.08em}
+.bx-inner a{position:relative}
+.bx-inner a span{position:absolute;right:12px;bottom:12px;background:white;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:20px;box-shadow:0 1px 5px #10203624}
+.bx-inner img{margin-inline:auto}.wrap.bx-jump{width:min(1240px,91%);margin-inline:auto}
+@media(max-width:1080px){.bx-wrap{width:91%}.bx-options>*{display:block}.bx-options img{width:156px;margin-bottom:12px}.review-grid,.bx-qa{gap:4%}}
+@media(max-width:840px){
+ .bx-wrap,.wrap.bx-jump{width:min(620px,100% - 40px)}
+ :global(.studio) .wrap.bx-jump{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:22px}
+ :global(.studio) .bx-jump a{font-size:13px;justify-content:space-between}
+ .bx-review,.bx-qa,.bx-compare{padding-block:42px}
+ .review-grid,.bx-qa,.bx-options{display:grid;grid-template-columns:100%;gap:22px}
+ .bx-inner{max-width:370px;justify-self:center}.bx-answers details:first-child{border-top:1px solid var(--rule)}
+ .bx-qa summary{font-size:15px}.bx-options{gap:0}.bx-options>*{display:flex}.bx-options img{width:30%;margin-bottom:0}
+ .bx h2{font-size:27px}.bx-checks li{grid-template-columns:24px 1fr;gap:4px 10px}.bx-checks li h3{margin-bottom:4px}
+ .bx .bx-eyebrow{font-size:11px;letter-spacing:.075em}.bx-checks{margin:15px 0 0}
+}
+@media(max-width:370px){.bx-wrap,.wrap.bx-jump{width:calc(100% - 30px)}.bx-options img{width:27%}}
+</style>

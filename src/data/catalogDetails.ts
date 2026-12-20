@@ -1,4 +1,6 @@
+import { collectionGuides } from './collectionGuides';
 export const buyingGuides = {
+  ...collectionGuides,
   "2605001": {
     "title": "Wholesale Keyhole-Back Tennis Dress & Shorts 2605001 | Fitclo",
     "meta": "Compare pink, white and sky blue in tennis dress 2605001. See the striped waist, keyhole back and separate shorts, then ask Fitclo for a wholesale quote.",

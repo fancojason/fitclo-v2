@@ -116,7 +116,7 @@ const gallery=[
      ))}
      <figure class="chart">
       <a class="board" href="#colors" aria-label={'View all '+colors.length+' colors of '+sku}>
-       <div><b>{colors.length} colors</b><div class="dots">{colors.map(c=><i title={c.name} style={'background:'+c.hex}></i>)}</div><em>View on model ↓</em></div>
+       <div><b>{colors.length} colors</b><div class="dots">{colors.map(c=><i title={c.name} style={'background:'+c.hex}></i>)}</div><em>{sku==='TNT-9+10'?'See each color ↓':'View on model ↓'}</em></div>
       </a>
       <figcaption><strong>Color palette</strong> Compare all {colors.length} shades</figcaption>
      </figure>
@@ -143,7 +143,7 @@ const gallery=[
    </div>
    <div class="choices">
     <div class="matrix" role="group" aria-label={'All '+colors.length+' color photos'}>
-     {colors.map(c=><a href={c.src} class="shade" data-bottom={c.bottom||undefined} data-alt={sku+' '+(both?'sweatshirt':style.group)+' in '+c.name} data-label={c.name+' · '+sku} aria-current={c===featured[0]?'true':'false'}><i style={'background:'+c.hex}></i>{c.name}</a>)}
+     {colors.map(c=><a href={c.src} class="shade" data-shade={'modelPhotos' in style?c.name:undefined} data-bottom={c.bottom||undefined} data-alt={sku+' '+(both?'sweatshirt':style.group)+' in '+c.name} data-label={c.name+' · '+sku} aria-current={c===featured[0]?'true':'false'}><i style={'background:'+c.hex}></i>{c.name}</a>)}
     </div>
     <p class="terms">{style.consider}</p>
    </div>

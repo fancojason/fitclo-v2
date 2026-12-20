@@ -1,4 +1,9 @@
 export const productDetailLinks: Record<string, string> = {
+  'bubble-hem-tennis-skort-with-built-in-shorts-tnt-9-10': '/products/tnt-9-10/',
+  'open-back-long-sleeve-workout-romper-ltk6107': '/products/ltk6107/',
+  'mesh-panel-short-sleeve-workout-jumpsuit-br05': '/products/br05/',
+  'contrast-collar-zip-tennis-jacket-sy104': '/products/sy104/',
+  'mens-boxy-sleeveless-gym-t-shirt-fbx81010n': '/products/fbx81010n/',
   'gingham-trim-full-zip-track-jacket-fwt9656': '/products/fwt9656/',
   'keyhole-back-tennis-dress-with-separate-shorts-2605001': '/products/2605001/',
   'quarter-zip-tennis-dress-with-leopard-print-collar-bs212': '/products/bs212/',

@@ -34,12 +34,12 @@ function validateAttachment(file) {
   return { filename: file.filename, content: file.content };
 }
 
-const syncCrmLead = async (data, env, inquiryId) => {
+const syncCrmLead = async (data, env, inquiryId, reference) => {
   const webhookUrl = String(env.CRM_WEBHOOK_URL || "").trim();
   const apiSecret = String(env.CRM_API_SECRET || "").trim();
 
   if (!webhookUrl || !apiSecret) {
-    console.warn(JSON.stringify({ event: 'crm_sync_skipped', inquiryId, reason: 'configuration' }));
+    console.warn(JSON.stringify({ event: 'crm_sync_skipped', inquiryId, reference, reason: 'configuration' }));
     return;
   }
 
@@ -53,6 +53,7 @@ const syncCrmLead = async (data, env, inquiryId) => {
       },
       body: JSON.stringify({
         inquiryId,
+        reference,
         name: data.name,
         email: data.email,
         company: data.company,
@@ -82,14 +83,17 @@ const syncCrmLead = async (data, env, inquiryId) => {
     });
 
     // Correlate provider acceptance with CRM acknowledgement without logging buyer details.
-    const outcome = { inquiryId, status: response.status };
-    if (response.ok) {
-      console.log(JSON.stringify({ event: 'crm_sync_accepted', ...outcome }));
+    const receipt = await response.json().catch(() => null);
+    const outcome = { inquiryId, reference, status: response.status };
+    if (response.ok && receipt?.ok !== false && receipt?.success !== false && !receipt?.error) {
+      // A bare HTTP 2xx is weaker than a positive acknowledgement with an inbox id.
+      const acknowledged = receipt?.ok === true && typeof receipt.id === 'string' && Boolean(receipt.id);
+      console.log(JSON.stringify({ event: 'crm_sync_accepted', ...outcome, acknowledged }));
     } else {
       console.error(JSON.stringify({ event: 'crm_sync_failed', ...outcome }));
     }
   } catch (error) {
-    console.error(JSON.stringify({ event: 'crm_sync_failed', inquiryId, reason: error?.name || 'network' }));
+    console.error(JSON.stringify({ event: 'crm_sync_failed', inquiryId, reference, reason: error?.name || 'network' }));
   }
 };
 
@@ -136,6 +140,7 @@ export async function onRequestPost(context) {
       try { attachment = validateAttachment(data.attachment); } catch (error) { return invalid(error.message); }
     }
 
+    const reference = 'FC-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -145,13 +150,14 @@ export async function onRequestPost(context) {
       body: JSON.stringify({
         from: "Fitclo Website <inquiry@fitcloo.com>",
         to: ["sales@fitcloo.com"],
-        subject: `New ${escapeHtml(data.inquiry_type || "Website")} Inquiry from ${escapeHtml(data.name)}`,
+        subject: `[${reference}] New ${escapeHtml(data.inquiry_type || "Website")} Inquiry from ${escapeHtml(data.name)}`,
         reply_to: data.email || undefined,
         ...(attachment ? { attachments: [attachment] } : {}),
         html: `
           <div style="font-family: sans-serif; padding: 20px; color: #333; max-width: 600px; border: 1px solid #eee; border-radius: 10px;">
             <h2 style="color: #C9A84C;">New Website Inquiry</h2>
             <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+            ${detailRow("Reference", reference)}
             ${detailRow("Name", data.name)}
             ${detailRow("Email", data.email)}
             ${detailRow("Company", data.company)}
@@ -184,8 +190,7 @@ export async function onRequestPost(context) {
     });
 
     if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      console.error("Resend API Error:", res.status, errorData);
+      console.error(JSON.stringify({ event: 'inquiry_rejected', reference, status: res.status }));
       return new Response(JSON.stringify({
         error: "We couldn't send your request right now. Please try again or contact us on WhatsApp.",
       }), {
@@ -196,8 +201,8 @@ export async function onRequestPost(context) {
 
     const result = await res.json();
     if (!result.id) return invalid('The email provider did not confirm acceptance. Please try again.', 502);
-    console.log(JSON.stringify({ event: 'inquiry_accepted', id: result.id, language: data.language || 'en', page_path: typeof data.page_path === 'string' ? data.page_path.split('?')[0].slice(0,300) : '', has_attachment: Boolean(attachment) }));
-    const crmTask = syncCrmLead(data, env, result.id);
+    console.log(JSON.stringify({ event: 'inquiry_accepted', reference, id: result.id, language: data.language || 'en', page_path: typeof data.page_path === 'string' ? data.page_path.split('?')[0].slice(0,300) : '', has_attachment: Boolean(attachment) }));
+    const crmTask = syncCrmLead(data, env, result.id, reference);
 
     try {
       context.waitUntil?.(crmTask);
@@ -208,13 +213,14 @@ export async function onRequestPost(context) {
     return new Response(JSON.stringify({
       success: true,
       message: "Email sent successfully",
-      id: result.id
+      id: result.id,
+      reference
     }), {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
-    console.error('Submit Function Error:', err);
-    return new Response(JSON.stringify({ error: err.message || "Internal Server Error" }), {
+    console.error(JSON.stringify({ event: 'inquiry_error', reason: err?.name || 'unknown' }));
+    return new Response(JSON.stringify({ error: "Unable to confirm your request. Please try again or contact us directly." }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

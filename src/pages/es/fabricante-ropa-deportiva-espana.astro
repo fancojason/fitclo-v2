@@ -5,12 +5,13 @@ import InquiryForm from '../../components/InquiryForm.astro';
 import { spanishProducts, spanishProductReferences } from '../../content/es/products';
 
 const pageUrl = 'https://www.fitcloo.com/es/fabricante-ropa-deportiva-espana/';
-const title = 'Fabricante de ropa deportiva para marcas en España | Fitclo';
-const description = 'Ropa deportiva desde China para marcas y tiendas en España. Compara stock, marca privada y OEM/ODM; consulta modelos, MOQ, muestras, etiquetado y envío.';
+const title = 'Ropa deportiva al por mayor para España | Marca propia | Fitclo';
+const description = 'Compra conjuntos de yoga y pilates para tu marca en España. Compara tallas, muestras y mínimos por modelo desde Guangzhou. Pide presupuesto con tu código postal.';
 const whatsappMessage = 'Hola Fitclo, quiero preparar un pedido de ropa deportiva para España. Me gustaría consultar modelos, cantidades, tallas, personalización y envío.';
 const whatsappUrl = getWhatsAppUrl({ customMessage: whatsappMessage });
 const products = ['0636', '3708', 'TZ2557-6', 'TZ4510-14'].map(sku => spanishProducts.find(product => product.sku === sku)!);
 const faqs = [
+  ['¿Cómo pido un presupuesto para 50 conjuntos de tres piezas?', 'Indica el modelo TZ4510-14 y las cantidades por color y talla. Para 50 conjuntos completos, pide el precio de cada conjunto con chaqueta, sujetador y leggings. Si necesitas chaquetas sueltas, consulta su disponibilidad y mínimo por separado. Añade la localidad y el código postal de entrega en España.'],
   ['¿Fitclo fabrica en España o en China?', 'Fitclo es un fabricante en Guangzhou, China, que atiende a compradores de España. Esta página permite preparar un pedido para ese destino; no presenta una fábrica ni un almacén local en España.'],
   ['¿Cuál es el pedido mínimo para comprar ropa deportiva al por mayor?', 'El programa de stock publica un MOQ desde 50 conjuntos o 50 prendas individuales, según el modelo. No significa que se puedan combinar libremente referencias, colores y tallas. Confirma el reparto del pedido; la personalización y el desarrollo OEM/ODM se valoran por separado.'],
   ['¿Puedo lanzar una colección con mi logo?', 'Sí. Puedes consultar logo, etiquetas de marca y cuidado, etiquetas colgantes y embalaje para modelos adecuados. Envía el archivo del logo, las posiciones y el acabado deseado. La técnica, el coste y el MOQ se confirman con el producto y el proyecto.'],
@@ -34,8 +35,8 @@ const schemas = [
         <div class="hero-grid">
           <div>
             <p class="eyebrow">DE GUANGZHOU A TU MARCA · MERCADO ESPAÑOL</p>
-            <h1>Fabricante de ropa deportiva para marcas en España</h1>
-            <p class="lead">Tu colección empieza con decisiones claras: producto, ajuste, marca y entrega.</p>
+            <h1>Ropa deportiva al por mayor para marcas en España</h1>
+            <p class="lead">Compara conjuntos para tu estudio de yoga o pilates y solicita una muestra con tu logo.</p>
             <p>Fitclo fabrica en China y atiende a marcas, tiendas y estudios de España con modelos del programa de stock, personalización de marca privada y desarrollo OEM/ODM. Define la ruta que encaja con tu proyecto y solicita una propuesta para tu destino.</p>
             <div class="actions"><a class="button" href="#inquiry">Solicitar propuesta para España</a><a class="button secondary" href="#modelos">Ver modelos y especificaciones</a></div>
             <p class="note">Fabricación en China · MOQ según modelo y personalización · Envío sujeto a oferta</p>
@@ -97,7 +98,7 @@ const schemas = [
 
     <section class="section"><div class="wrap narrow"><p class="eyebrow">PREPARA UNA CONSULTA QUE PODAMOS VALORAR</p><h2>Cuéntanos qué quieres vender y dónde debe llegar</h2><p>Incluye estos datos en el mensaje del formulario. Si aún no tienes todos, envía los que ya conoces para empezar a definir el pedido.</p><div class="panel brief-template"><p><strong>Destino:</strong> España, ciudad y código postal.</p><p><strong>Modelos:</strong> SKU o referencias de diseño.</p><p><strong>Cantidad:</strong> prendas o conjuntos por modelo.</p><p><strong>Colores y tallas:</strong> reparto previsto o dudas de ajuste.</p><p><strong>Marca:</strong> logo, etiquetas y embalaje que necesitas.</p><p><strong>Fecha objetivo:</strong> cuándo necesitas recibir el pedido.</p></div><p>Con esta información se pueden revisar la ruta de compra, los datos pendientes, las opciones de muestra y el alcance de la oferta.</p><div class="actions"><a class="button" href="#inquiry">Completar mi solicitud</a><a class="button secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div></div></section>
   </div>
-  <InquiryForm guide={true} />
+  <InquiryForm guide={true} marketCountry="Spain" />
 </BaseLayout>
 
 <style>

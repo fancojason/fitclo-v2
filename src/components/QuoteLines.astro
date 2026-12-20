@@ -62,7 +62,12 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     add.disabled=lines.length>=limit;
     box.querySelector('output')!.textContent=lines.length ? (summary.complete?'Total: ':'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
     box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length;
-    message.setCustomValidity(summary.brief.length+message.value.length+2>5000?'Shorten the message or remove lines to stay within 5,000 characters.':'');
+    const detailsProvided = summary.complete && Boolean(summary.brief);
+    message.required = !detailsProvided;
+    const rule = form.querySelector('label[for="message"]');
+    if (rule) rule.textContent = detailsProvided ? 'Tell us what you need (optional with complete style lines)' : 'Tell us what you need *';
+    const length = message.value.length + (summary.brief ? summary.brief.length + 2 : 0);
+    message.setCustomValidity(length>5000?'Shorten the message or remove lines to stay within 5,000 characters.':!detailsProvided && message.value && !message.value.trim() ? 'Enter your request or complete a style line.' : '');
     return summary;
   }
   function insert(code=''){
@@ -91,7 +96,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       e.formData.set('product_type','Catalog quote');
       e.formData.set('product_code',Array.from(new Set(codes)).join(', '));
       e.formData.set('quantity',s.quantity);
-      e.formData.set('message',s.brief+'\n\n'+message.value);
+      e.formData.set('message',[s.brief,message.value.trim()].filter(Boolean).join('\n\n'));
     }
   });
   form.addEventListener('reset',()=>{rows.replaceChildren();queueMicrotask(update)});

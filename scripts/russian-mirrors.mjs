@@ -81,7 +81,11 @@ export default function russianMirrors({prefix='ru', language='ru', ogLocale='ru
           for (const a of node.attrs) {
             if (translatedAttrs.has(a.name)) a.value = translate(a.value);
             if (node.tagName==='html' && a.name==='lang') a.value=language;
-            if (node.tagName==='a' && a.name==='href') a.value=whatsapp(targetFor(a.value),attrs['data-wa-product-code']);
+            if (node.tagName==='a' && a.name==='href') {
+              // English catalog controls and guided prompts have no localized equivalent yet.
+              const href = a.value.startsWith('/inquiry/#brief-') ? '/inquiry/#quote-form' : a.value;
+              a.value=whatsapp(targetFor(href),attrs['data-wa-product-code']);
+            }
             if (a.name==='data-wa-url') a.value=whatsapp(a.value,attrs['data-wa-product-code']);
             if (a.name==='data-language' && node.tagName!=='option') a.value=language;
             if (node.tagName==='link' && attrs.rel==='canonical' && a.name==='href') a.value=canonical;

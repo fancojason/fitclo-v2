@@ -193,6 +193,21 @@ for (const path of [
   '/products/ck6259/', '/products/5296/',
 ]) lastModifiedByPath.set(path, '2026-12-19');
 
+for (const path of [
+  '/wholesale-to/united-states/',
+  '/wholesale-to/germany/',
+  '/wholesale-to/mexico/',
+  '/wholesale-to/spain/',
+  '/es/fabricante-ropa-deportiva-espana/',
+  '/private-label/',
+  '/blogs/activewear-colorfastness-testing-guide/',
+  '/inquiry/',
+  '/es/wholesale-to/mexico/',
+  '/de/wholesale-to/germany/',
+  ...['nl','pt-br','ru'].flatMap(lang =>
+    ['germany','united-states','mexico'].map(market=>'/'+lang+'/wholesale-to/'+market+'/')),
+]) lastModifiedByPath.set(path, '2026-12-20');
+
 const getLastModified = (path: string) => {
   if (path.startsWith('/sourcing/')) return '2026-12-17';
   return lastModifiedByPath.get(path);

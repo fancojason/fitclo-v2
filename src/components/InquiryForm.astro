@@ -304,6 +304,7 @@ if (guide && isSpanish) Object.assign(copy, {
     if (!status) return;
 
     const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    if (submitBtn.disabled) return;
     const originalBtnContent = submitBtn.innerHTML;
 
     const sendingMessage = form.dataset.sending || 'SENDING...';
@@ -328,7 +329,10 @@ if (guide && isSpanish) Object.assign(copy, {
       const result = await res.json();
 
       if (res.ok && result.success) {
-        status.classList.add('hidden');
+        status.textContent = result.reference ? (form.dataset.language === 'es' ? 'Referencia ' : 'Reference ') + result.reference : '';
+        status.classList.toggle('hidden', !result.reference);
+        status.classList.remove('text-white/40');
+        status.classList.add('text-white');
         submitBtn.innerHTML = `<span>✅</span> <span>${successMessage}</span>`;
         submitBtn.classList.remove('bg-[#C9A84C]', 'hover:bg-[#d4b55a]');
         submitBtn.classList.add('bg-green-700');
@@ -338,7 +342,7 @@ if (guide && isSpanish) Object.assign(copy, {
         throw new Error(result.error || result.message || `Error ${res.status}`);
       }
     } catch (err: any) {
-      console.error('Submission Error:', err);
+      // The form retains the buyer's details for a manual retry.
       status.textContent = err instanceof Error && /10 MB|file could|archivo|Datei konnte/.test(err.message) ? err.message : errorMessage;
       status.classList.replace('text-white/40', 'text-red-500');
       status.classList.remove('hidden');

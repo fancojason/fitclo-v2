@@ -1,4 +1,7 @@
 export const productDetailLinks: Record<string, string> = {
+  'cross-back-sports-bra-high-waist-leggings-set-8639': '/products/8639/',
+  'strappy-cross-back-tank-leggings-set-8656': '/products/8656/',
+  'full-zip-training-jacket-leggings-set-8650': '/products/8650/',
   'sleeveless-polo-tennis-dress-with-pleated-skirt-a855': '/products/a855/',
   'butterfly-back-v-neck-sports-bra-wxyy489': '/products/wxyy489/',
   'square-neck-slim-strap-sports-bra-xtny7025': '/products/xtny7025/',

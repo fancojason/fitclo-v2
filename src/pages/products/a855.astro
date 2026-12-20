@@ -1,0 +1,335 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCatalogProductByStyleCode } from '../../data/productCatalog';
+import { fixedProductGalleryImages } from '../../data/productGalleryDefaults';
+import { productThumbnail } from '../../lib/product-thumbnail';
+import { getWhatsAppUrl } from '../../lib/whatsapp';
+import { productDetailLinks } from '../../data/productDetailLinks';
+
+const p = getCatalogProductByStyleCode('A855');
+if (!p || productDetailLinks[p.id] !== '/products/a855/') throw Error('Verify the A855 catalog entry and detail link');
+const {styleCode: sku, moq, name} = p;
+const origin = 'https://www.fitcloo.com';
+const url = origin + productDetailLinks[p.id];
+const quote = '/inquiry/#bulk=' + encodeURIComponent(sku);
+const whatsapp = getWhatsAppUrl({productCode:sku, productName:name, category:p.category});
+const fabric = '75% Nylon / 25% Spandex (75% Polyamide / 25% Elastane)';
+const reference = moq + ' per style';
+const sizes = 'S, M, L · Confirm XL before ordering';
+const description = 'A855 has an open V-neck, a striped waist and a pleated skirt. It comes with removable bra pads and inner shorts.';
+const photo=(slug:string, alt:string, label:string, width:number, height:number) => ({src:'/images/products/A855/'+slug+'.webp',alt,label,width,height});
+const navy = photo('navy-court-front','Front of A855 in navy with green and white stripes at the waist on a clay tennis court','Navy · Green and white trim',1179,1724);
+const white = photo('white-court-front','White A855 tennis dress with a burgundy-striped waist and a pleated skirt in a ready stance','White · Burgundy and navy trim',1179,1714);
+const back = photo('white-full-back','White dress from behind showing the full back panel and striped armholes','Back · Closed back with striped armholes',1200,1600);
+const colors = photo('colorways','White and navy A855 dresses side by side, both shown from the front','Color comparison · White and navy',751,396);
+const neck = photo('polo-neckline','White polo collar with navy and burgundy edging, open V-neck and striped armholes','Polo collar · Open V-neck with contrast trim',1141,1126);
+const weave = photo('fabric-detail','Close-up of the white nylon and spandex fabric gathered into folds','Fabric · White shown in folds',1140,888);
+const shorts = photo('inner-shorts','White inner shorts shown from the back with a wide waistband','Inner shorts · White',1141,1128);
+const detailPhotos = [navy,white,back,colors,neck,weave];
+const gallery = [
+ {src:p.image, alt:'Composite preview of the A855 dress, navy front and white back',label:'AI-assisted cover · Navy front and white back'},
+ neck, colors,
+ {...fixedProductGalleryImages[0],label:'Fitclo branding examples · Ask which options suit A855'},
+ {...fixedProductGalleryImages[1],label:'Fitclo warehouse · Check current A855 stock by size and color'}
+];
+const related=['4160','6365'].map(code=>getCatalogProductByStyleCode(code)!);
+const crumbs=[['Home','/'],['Products','/products/'],['Sports Dresses','/products/dresses/'],[sku,productDetailLinks[p.id]]];
+const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))};
+// Fitclo publishes this catalog. Product brand and manufacturer have not been verified.
+const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',
+ publisher:{'@id':origin+'/#organization'}, mainEntity:{
+  '@type':'Product','@id':url+'#product',url,sku,name,description,
+  category:'Sports Dresses',material:fabric,color:['Navy','White'],size:['S','M','L'],
+  image:[...detailPhotos,shorts].map(img=>origin+img.src),
+  additionalProperty:[
+    {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Catalog order reference',value:reference},
+    {'@type':'PropertyValue',name:'Sizing note',value:sizes}
+  ]
+}};
+const title='Wholesale Sleeveless Polo Tennis Dress A855 | Fitclo';
+const meta='Compare navy and white A855 pleated tennis dresses, see the collar and inner shorts, and request a wholesale quote by color and size. Confirm XL with Fitclo.';
+---
+<BaseLayout title={title} description={meta} canonicalURL={url} image={origin+navy.src}
+ preloadImage={p.image} structuredData={[item,breadcrumb]} includeBreadcrumbSchema={false}
+ whatsappProductCode={sku} whatsappProductName={name}>
+ <article class="court" data-inquiry-view-code={sku}>
+  <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>
+  <div class="wrap">
+   <nav class="crumb" aria-label="Breadcrumb">
+    {crumbs.map(([label,path],i)=>i<3?<><a href={path}>{label}</a><span aria-hidden="true">/</span></>:<strong aria-current="page">{label}</strong>)}
+   </nav>
+   <section class="lead" aria-labelledby="title-a855">
+    <div class="heading">
+     <p class="kicker">Wholesale tennis apparel <span>Style {sku}</span></p>
+     <h1 id="title-a855">{name}</h1>
+    </div>
+    <div class="gallery">
+     <div class="stage">
+      <a href={p.image} data-expand aria-label="Enlarge selected product view">
+       <img id="hero-photo" src={p.image} alt={gallery[0].alt} width="1254" height="1254" fetchpriority="high"/>
+       <span class="expand" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg></span>
+      </a>
+     </div>
+     <div class="rail" role="group" aria-label="Product views and services">
+      {gallery.map((img,i)=>(
+       <a href={img.src} data-photo data-label={img.label} aria-label={img.label} aria-current={i===0?'true':'false'}>
+        <img src={img.src} alt={img.alt} width="80" height="80" {...(i===1||i===2?
+         {srcset:'/images/products/thumbnails/a855-'+(i===1?'polo-neckline':'colorways')+'.webp 180w, '+img.src+' '+(i===1?'1141':'751')+'w',sizes:'74px'}:productThumbnail(img.src))}/>
+       </a>
+      ))}
+     </div>
+     <p class="caption" aria-live="polite" id="caption">{gallery[0].label}</p>
+    </div>
+    <div class="facts">
+     <p class="intro">{description}</p>
+     <div class="swatches" role="group" aria-label="View colors on court">
+      {[navy,white].map((img,i)=><a href={img.src} data-photo data-label={img.label} data-alt={img.alt} aria-current="false" class="chip"><span aria-hidden="true"></span>{i?'White':'Navy'}</a>)}
+      <a href="#details" class="under">Compare colors</a>
+     </div>
+     <dl>
+      <div><dt>Fabric</dt><dd>75% Nylon / 25% Spandex <small>(75% Polyamide / 25% Elastane)</small></dd></div>
+      <div><dt>Sizes</dt><dd>{sizes}</dd></div>
+      <div><dt>Catalog order reference</dt><dd><b>{reference}</b></dd></div>
+     </dl>
+     <p class="terms">Final minimums and color or size combinations depend on current stock and branding requirements.</p>
+     <div class="actions">
+      <a class="primary" data-english-quote href={quote}>Request a quote <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href={whatsapp} rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1q-2-1-3-3l1-1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
+     </div>
+     <p class="hint">Style {sku} is included. Add your quantities, size mix and destination.</p>
+    </div>
+   </section>
+  </div>
+  <div class="story" id="details">
+   <div class="wrap">
+    <div class="chapter">
+     <div><p class="kicker">A855 &nbsp; / &nbsp; Product details</p><h2>Two takes on the polo dress</h2></div>
+     <p>For a tennis club or retail collection, compare the trim as well as the base color. Green stripes stand out against navy. The white dress pairs burgundy with navy.</p>
+    </div>
+    <div class="photos">
+     {detailPhotos.map((img,i)=>(
+      <figure>
+       <a href={img.src} data-expand data-label={img.label} aria-label={'Enlarge '+img.alt}>
+        <img src={img.src} alt={img.alt} width={img.width} height={img.height} loading="lazy" decoding="async"
+         {...(i<2?{srcset:img.src.replace('.webp','-560.webp')+' 560w, '+img.src+' '+img.width+'w',sizes:'(max-width:840px) 46vw, (max-width:1360px) 30vw, 400px'}:{})}/>
+        <span aria-hidden="true">+</span>
+       </a>
+       <figcaption><strong>{img.label.split(' · ')[0]}</strong> {img.label.split(' · ')[1]}</figcaption>
+      </figure>
+     ))}
+    </div>
+   </div>
+  </div>
+  <section class="buying wrap" aria-labelledby="sample-title">
+   <div class="sample">
+    <a href={shorts.src} data-expand data-label={shorts.label} aria-label="Enlarge the inner shorts photo"><img src={shorts.src} alt={shorts.alt} width={shorts.width} height={shorts.height} loading="lazy"/><span aria-hidden="true">+</span></a>
+    <p>Inner shorts shown in white</p>
+   </div>
+   <div>
+    <p class="kicker">Samples &amp; bulk orders</p>
+    <h2 id="sample-title">Before you order A855</h2>
+    <details open><summary>Are the inner shorts attached?</summary><p>Inner shorts are included. Please ask us to confirm whether they are separate or sewn in, and whether they have a ball pocket. We recommend checking both details on a sample before ordering in bulk.</p></details>
+    <details><summary>Can I mix colors and sizes in a 50-piece order?</summary><p>Fitclo lists {reference} as a starting point. Send the number you need in each color and size so we can check the minimum and stock for your mix. Request XL measurements before including it in your order.</p></details>
+    <details><summary>How do I check fit and coverage?</summary><p>Tell us your preferred sample color, size and destination. Ask for sample pricing, freight and timing. On a white sample, check opacity in daylight and skirt coverage during a lunge or serve.</p><a class="under" href="/activewear-sampling-product-development/">Sampling and development</a></details>
+    <details><summary>Can I add my club or brand logo?</summary><p>Send your artwork, preferred placement and quantity. Ask which logo and label options work with the striped trim, and request a separate quote for setup, minimums and timing. Fabric or pattern changes need a custom review.</p><a class="under" href="/private-label/">Private label options</a></details>
+   </div>
+  </section>
+  <aside class="next">
+   <div class="wrap">
+    <div><p class="kicker">Style {sku}</p><h2>Plan your first order</h2><p>Share your size and color breakdown, delivery country and target date. Include any sample or branding requests.</p></div>
+    <a class="primary" data-english-quote href={quote}>Get an A855 quote <span aria-hidden="true">↗</span></a>
+   </div>
+  </aside>
+  <section class="wrap alternatives" aria-label="Compare tennis dress styles">
+   <div><h2>Compare necklines</h2><a href="/products/dresses/" class="under">Browse sports dresses</a></div>
+   {related.map(r=><a class="compare" href={productDetailLinks[r.id]||'/products/?q='+r.styleCode+'#catalog'}><img src={r.image} loading="lazy" alt="" width="86" height="86"/><span><b>{r.styleCode}</b>{r.name}</span><span aria-hidden="true">↗</span></a>)}
+  </section>
+  <div class="dock"><a class="primary" href={quote} data-english-quote>Quote {sku} <span aria-hidden="true">↗</span></a><a class="secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+  <dialog aria-label="Enlarged product photo" id="enlarged">
+   <form method="dialog"><button aria-label="Close photo" autofocus>×</button></form>
+   <img alt=""/><p></p>
+  </dialog>
+ </article>
+<script is:inline data-court-gallery>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('.court');
+ if(!root)return;
+ const hero=root.querySelector('#hero-photo'), cap=root.querySelector('#caption');
+ const views=[...root.querySelectorAll('[data-photo]')],stage=root.querySelector('.stage a');
+ const sticky=root.querySelector('.dock a');
+ document.querySelectorAll('a[href="/inquiry/"],a[href="/inquiry/#inquiry-form"]').forEach(a=>a.href=sticky.href);
+ function show(link){
+   hero.src=stage.href=link.href;
+   hero.alt=link.dataset.alt||link.querySelector('img').alt;
+   cap.textContent=link.dataset.label;
+   views.forEach(a=>a.setAttribute('aria-current',a===link?'true':'false'));
+ }
+ const normal=e=>e.button===0&&!(e.shiftKey||e.ctrlKey||e.metaKey||e.altKey);
+ views.forEach(link=>link.addEventListener('click',e=>{
+   if(!normal(e))return;
+   e.preventDefault();show(link);
+   if(link.classList.contains('chip')&&hero.getBoundingClientRect().top<76)hero.scrollIntoView({block:'center'});
+ }));
+ const modal=root.querySelector('dialog');
+ if(!modal.showModal)return;
+ root.querySelectorAll('[data-expand]').forEach(a=>a.addEventListener('click',e=>{
+  if(!normal(e))return;
+  e.preventDefault();
+  const img=modal.querySelector('img');
+  img.src=a.href;
+  img.alt=a.querySelector('img').alt;
+  modal.querySelector('p').textContent=a.dataset.label||cap.textContent;
+  modal.showModal();
+ }));
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+});
+</script>
+</BaseLayout>
+<style>
+ .court{--ink:#102036;--text:#435064;--line:#d9dfe3;--green:#125742;--gold:#91691c;background:white;color:var(--ink);padding-top:76px;font-size:15px;line-height:1.65}
+ .wrap{width:min(1240px,91%);margin-inline:auto}
+ .crumb,.kicker,.swatches,.actions,.chapter,.next .wrap,.compare,.primary,.secondary,.chip,.caption,.rail{display:flex;align-items:center}
+ .crumb{gap:13px;font-size:13px;color:#566273;height:70px}
+ .crumb strong{color:var(--ink);font-weight:600}.crumb span{color:#85909e}
+ .crumb a:hover,.compare:hover span{text-decoration:underline}
+ .lead{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);column-gap:6%;grid-template-rows:auto 1fr;align-items:start;padding-bottom:66px}
+ .heading,.facts{grid-column:2}
+ .heading{padding-top:8px}
+ .kicker{font-size:12px;line-height:1.5;letter-spacing:.135em;font-weight:600;text-transform:uppercase;color:var(--green);gap:13px}
+ .kicker:before{content:'';width:26px;background:#b48c41;height:2px;display:inline-block}
+ .kicker span{border-left:1px solid #adb6be;padding-left:13px;color:#576577;letter-spacing:.1em}
+ h1,h2{letter-spacing:-.042em;line-height:1.13;text-wrap:balance}
+ h1{font-size:clamp(34px,3.05vw,45px);margin-top:17px}
+ h2{font-size:clamp(29px,2.7vw,40px);margin:13px 0}
+ .gallery{grid-row:1/3;grid-column:1;min-width:0;display:grid;grid-template-columns:12.3% 1fr;gap:13px 2.6%}
+ .stage{grid-column:2;grid-row:1;aspect-ratio:1;min-width:0;background:#f2f2f0;border-radius:6px;overflow:hidden}
+ [data-expand]{display:block;position:relative;cursor:zoom-in}
+ .stage a,.stage img,.photos a img,.rail img,.sample a img{width:100%;height:100%;object-fit:contain}
+ .stage a{position:relative}
+ [data-expand] span{position:absolute;display:grid;place-items:center;width:40px;height:40px;bottom:16px;right:16px;border-radius:50%;background:#fffffff2;color:var(--ink);font-size:22px;box-shadow:0 1px 6px #14213b14}
+ [data-expand]:hover span{color:white;background:var(--ink)}
+ .rail{grid-column:1;grid-row:1;flex-direction:column;gap:12px}
+ .rail a{display:block;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:#f6f6f5;border:1px solid var(--line);border-radius:5px}
+ .rail a img{position:absolute;inset:0}
+ .rail a[aria-current=true],.rail a:hover{outline:2px solid var(--ink);outline-offset:2px}
+ .caption{grid-column:2;font-size:12px;gap:9px;color:#546072}
+ .intro{margin-top:17px;color:var(--text);font-size:16px;line-height:1.75}
+ .swatches{gap:11px;margin:23px 0;flex-wrap:wrap}
+ .chip{min-height:45px;gap:9px;padding:8px 17px;border:1px solid #c6cdd4;border-radius:5px;font-weight:500}
+ .chip span{width:20px;height:20px;background:#162741;border:1px solid #14233e26;border-radius:50%}
+ .chip:nth-child(2) span{background:#fff;border-color:#afb4bb}
+ .chip:hover,.chip[aria-current=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#f1f7f4}
+ .under{font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+ .swatches .under{margin-left:8px}
+ dl{border-top:1px solid var(--line)}
+ dl>div{display:grid;grid-template-columns:40% 1fr;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;line-height:1.5}
+ dt{font-size:14px;color:var(--text);padding-right:15px}
+ dd{font-weight:500;font-size:15px}
+ dd small{display:block;color:var(--text);font-size:14px;font-weight:400}
+ dd b{font-weight:600}
+ .terms,.hint,.sample p{color:#535f6e;font-size:13px;line-height:1.65}
+ .terms{margin-top:14px}.hint{margin-top:12px}
+ .actions,.dock{gap:12px;margin-top:24px}
+ .primary,.secondary{border-radius:5px;justify-content:center;font-size:16px;font-weight:600;min-height:56px;gap:12px;padding:12px 18px;transition:background .15s}
+ .primary{background:var(--ink);color:white;flex:1.24}
+ .primary:hover{background:#24395a}
+ .primary span{font-size:21px;line-height:1}
+ .secondary{border:1.5px solid var(--green);color:var(--green);flex:.9}
+ .secondary:hover{background:#eaf3ee}
+ .dock{display:none}
+ .story{background:#f4f5f3;padding:66px 0 70px;scroll-margin-top:76px}
+ .chapter,.next .wrap{justify-content:space-between;gap:30px}
+ .chapter>p,.next p:not(.kicker){max-width:500px;color:var(--text);line-height:1.8}
+ .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:35px 22px;margin-top:27px}
+ .photos a,.sample a{background:white;border-radius:6px;overflow:hidden;display:grid;place-items:center}
+ .photos a{aspect-ratio:1179 / 1724}
+ .photos a img{position:absolute;inset:0}
+ .photos figure:nth-child(n+4) a{aspect-ratio:1}
+ .photos span,.sample span{height:34px;width:34px;bottom:12px;right:12px}
+ figcaption{font-size:14px;color:var(--text);margin-top:12px}
+ figcaption strong{font-weight:600;color:var(--ink);display:block;font-size:17px;letter-spacing:-.015em}
+ .buying{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:8%;padding:80px 0}
+ .sample p{margin-top:12px}
+ .buying h2{margin-bottom:26px}
+ details{border-top:1px solid var(--line);padding:0 0 1px}
+ details:last-child{border-bottom:1px solid var(--line)}
+ summary{display:flex;gap:15px;justify-content:space-between;cursor:pointer;list-style:none;font-weight:500;font-size:17px;padding:19px 0;line-height:1.45}
+ summary::-webkit-details-marker{display:none}
+ summary:after{content:'+';font-size:22px;font-weight:400;line-height:1}
+ details[open] summary:after{content:'−'}
+ details p{color:var(--text);padding:0 24px 21px 0;line-height:1.82}
+ details a{display:inline-block;margin-bottom:22px}
+ .next{background:#102036;color:white;padding:45px 0}
+ .next .kicker{color:#efce8b}
+ .next p:not(.kicker){color:#e4e8ec;max-width:650px}
+ .next .primary{color:var(--ink);background:#e6c685;flex:none;padding-inline:30px}
+ .next .primary:hover{background:#f7ddab}
+ .alternatives{display:grid;grid-template-columns:.9fr 1fr 1fr;gap:30px;padding:54px 0 62px}
+ .alternatives h2{font-size:25px;margin-top:6px}
+ .compare{gap:16px;line-height:1.55;font-size:14px}
+ .compare b{display:block;font-weight:600;font-size:15px}
+ .compare img{border-radius:4px;width:82px;height:82px;object-fit:contain}
+ .compare span:last-child{font-size:20px;margin-left:auto}
+ dialog{margin:auto;max-width:96vw;max-height:96dvh;padding:10px;color:var(--ink);border:none;border-radius:8px}
+ dialog::backdrop{background:rgb(6 17 28 / .84)}
+ dialog img{max-height:81dvh;max-width:91vw;object-fit:contain;display:block;margin:auto}
+ dialog button{border-radius:50%;width:44px;height:44px;font-size:26px;background:#fff;box-shadow:0 0 10px #0002;position:absolute;right:18px;top:18px;z-index:1}
+ dialog p{font-size:14px;padding:9px 7px 4px;text-align:center}
+ :global(body:has(.court) .floating-controls){display:none!important}
+ :global(body:has(#enlarged[open])){overflow:hidden}
+ .court :is(a,button,summary):focus-visible{outline:3px solid #00719d!important;outline-offset:3px}
+ .stage a:focus-visible{outline-offset:-5px}
+ @media(max-width:1100px){
+  .lead{column-gap:4%;grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:1fr;gap:13px}
+  .stage,.caption{grid-column:1}
+  .rail{grid-row:2;flex-direction:row;gap:10px}
+  .rail a{max-width:75px;flex:1}
+  .chapter>p{max-width:45%}
+  .primary,.secondary{padding-inline:12px;gap:8px;font-size:15px}
+  .swatches{gap:8px}.chip{padding-inline:12px}
+  .alternatives{gap:22px}
+ }
+ @media(max-width:840px){
+  .wrap{width:min(100% - 40px,620px)}
+  .lead{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding-bottom:34px}
+  .heading{padding:0}
+  h1{margin-top:9px;font-size:clamp(26px,6.35vw,36px);line-height:1.15}
+  .kicker{font-size:11px;gap:9px;letter-spacing:.11em}
+  .kicker:before{width:20px}
+  .kicker span{padding-left:9px}
+  .crumb{font-size:12px;gap:9px;height:48px}
+  .gallery{gap:11px}
+  .rail{gap:10px;justify-content:center}
+  .rail a{max-width:76px}
+  .caption{font-size:11.5px;justify-content:center}
+  .intro{margin-top:0;font-size:15px}
+  .swatches{margin:17px 0}.chip{font-size:14px;padding:7px 12px}.chip span{width:17px;height:17px}
+  .swatches .under{font-size:13px;margin-left:auto}
+  dt,dd small{font-size:13px}dd{font-size:14px}
+  dl>div{grid-template-columns:33% 1fr}
+  .actions,.hint{display:none}
+  .dock{position:fixed;display:flex;bottom:0;left:0;width:100%;z-index:45;background:white;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -5px 16px #1020360a;gap:8px}
+  .dock a{min-height:48px;padding:8px;font-size:14px}
+  :global(body:has(.court)){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  :global(html:has(.court)){scroll-padding-bottom:88px}
+  .story,.buying,.next,.alternatives{padding:40px 0}
+  .chapter,.next .wrap{display:block}
+  .chapter>p{max-width:none;font-size:14px}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;margin-top:20px}
+  .photos figure:nth-child(4) a{aspect-ratio:1179 / 1724}
+  .photos span{width:28px;height:28px;font-size:19px;bottom:6px;right:6px}
+  figcaption{font-size:13px;line-height:1.5;margin-top:8px}figcaption strong{font-size:15px}
+  .buying{display:flex;flex-direction:column-reverse;gap:24px;align-items:stretch}
+  .sample{max-width:360px;align-self:center}.sample p{text-align:center}
+  summary{font-size:16px}
+  .next .primary{margin-top:22px}
+  .alternatives{grid-template-columns:1fr}
+ }
+ @media(max-width:380px){
+  .wrap{width:calc(100% - 30px)}.chip{padding-inline:9px;gap:7px}.swatches .under{font-size:12px}
+  .kicker{font-size:10px;letter-spacing:.06em}
+  .crumb{gap:7px;font-size:11px}
+ }
+ @media(prefers-reduced-motion:reduce){.primary,.secondary{transition:none}}
+</style>

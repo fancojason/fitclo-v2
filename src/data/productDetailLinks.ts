@@ -1,4 +1,5 @@
 export const productDetailLinks: Record<string, string> = {
+  'sleeveless-polo-tennis-dress-with-pleated-skirt-a855': '/products/a855/',
   'butterfly-back-v-neck-sports-bra-wxyy489': '/products/wxyy489/',
   'square-neck-slim-strap-sports-bra-xtny7025': '/products/xtny7025/',
   'polka-dot-v-neck-strappy-sports-bra-b3086': '/products/b3086/',

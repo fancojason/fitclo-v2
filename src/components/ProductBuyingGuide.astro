@@ -1,0 +1,141 @@
+---
+type Props={
+  sku:string;
+  quote:string;
+  whatsapp:string;
+  colors:string[];
+  defaultColor:string;
+  overview:string;
+  stock:string;
+  branding:string;
+  development:string;
+  sampleBrief:string;
+  customBrief:string;
+};
+const {sku,quote,whatsapp,colors,defaultColor,overview,stock,branding,development,sampleBrief,customBrief}=Astro.props;
+const stockBrief='Please confirm availability by size, the minimum per color, unit pricing and the earliest dispatch date.';
+const start='Please quote '+sku+' in '+defaultColor+'.\n'+sampleBrief+'\nQuantity and size mix: [units by size]\nShip to: [country and postal code]\nTarget arrival: [date]';
+const wa=new URL(whatsapp);
+wa.searchParams.set('text',start);
+---
+<section class="order-options" id="ordering" aria-labelledby="order-title">
+ <div class="bounds">
+  <div class="row">
+   <div><p class="eyebrow">Wholesale &amp; private label</p><h2 id="order-title">How would you like to order?</h2></div>
+   <p>{overview}</p>
+  </div>
+  <div class="routes">
+   <section><span>01</span><h3>Existing colors</h3><p>{stock}</p><a href={quote} data-english-quote>Check stock and pricing ↗</a></section>
+   <section><span>02</span><h3>Your logo and labels</h3><p>{branding}</p><a href="/private-label/">Explore private labeling ↗</a></section>
+   <section><span>03</span><h3>Custom development</h3><p>{development}</p><a href="/activewear-tech-pack-pattern-development/">Prepare a tech pack ↗</a></section>
+  </div>
+ </div>
+</section>
+<slot/>
+<section class="brief" id="brief" data-style-code={sku} aria-labelledby="brief-title">
+ <div class="bounds compose">
+  <div><p class="eyebrow">Quote request &nbsp; / &nbsp; {sku}</p><h2 id="brief-title">Prepare your buying brief</h2>
+   <p>Choose an order type and edit your request. Copy it into the inquiry form or review it in WhatsApp before sending.</p>
+   <label for="brief-route">Order type</label>
+   <select id="brief-route">
+    <option value="stock" data-copy={stockBrief}>Existing colors</option>
+    <option value="brand" data-copy={sampleBrief} selected>Private label</option>
+    <option value="custom" data-copy={customBrief}>Custom development</option>
+   </select>
+   <label for="brief-color">Color</label>
+   <select id="brief-color">{colors.map(c=><option selected={c===defaultColor}>{c}</option>)}<option value="mixed">Multiple colors</option></select>
+  </div>
+  <div class="paper">
+   <label for="brief-letter">Your editable request</label>
+   <textarea id="brief-letter" rows="8" spellcheck="true">{start}</textarea>
+   <div class="controls"><button type="button" id="brief-copy">Copy request</button><a href={quote} data-english-quote>Open inquiry form ↗</a><a href={wa.href} id="brief-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
+   <p id="brief-status" role="status">Only the style code is prefilled on the inquiry form.</p>
+  </div>
+ </div>
+</section>
+<script is:inline>
+(()=>{
+ const by=id=>document.getElementById('brief-'+id);
+ const route=by('route'),color=by('color'),request=by('letter'),wa=by('wa'),status=by('status');
+ const sku=document.getElementById('brief').dataset.styleCode;
+ const base=wa.href;
+ const lines=()=>['Please quote '+sku+' in '+(color.value==='mixed'?'[colors]':color.value)+'.',route.selectedOptions[0].dataset.copy];
+ let previous=lines();
+ function sync(){
+  const u=new URL(base);
+  let msg=request.value.trim();
+  if(!msg.includes(sku))msg='Style '+sku+'\n'+msg;
+  u.searchParams.set('text',msg);wa.href=u.href;return msg;
+ }
+ function change(){
+  const fresh=lines(),parts=request.value.split('\n');
+  let safe=true;
+  fresh.forEach((line,i)=>{
+   if(line===previous[i])return;
+   const idx=parts.indexOf(previous[i]);
+   if(idx>=0)parts[idx]=line;
+   else safe=false;
+  });
+  request.value=parts.join('\n');previous=fresh;sync();
+  status.textContent=safe?'Check your quantities and destination before sending.':'We kept your edits. Check the order type and color in your message.';
+ }
+ route.addEventListener('change',change);
+ color.addEventListener('change',change);
+ document.querySelectorAll('[data-shade]').forEach(b=>b.addEventListener('click',()=>{
+  color.value=b.dataset.shade;
+  change();
+ }));
+ request.addEventListener('input',()=>{sync();status.textContent='The form prefills the style code. Paste your request into the message field.'});
+ by('copy').addEventListener('click',async()=>{
+  const msg=sync();
+  if(!request.value.trim()){request.focus();status.textContent='Enter a message to copy.';return;}
+  try{await navigator.clipboard.writeText(msg)}
+  catch{
+   if(request.value.trim()!==msg)request.value=msg;
+   request.focus();request.select();
+   if(!document.execCommand('copy')){status.textContent='Your message is selected. Use Copy on your device.';return;}
+  }
+  status.textContent='Copied. Paste your request into the message field on the inquiry form.';
+ });
+ sync();
+})();
+</script>
+<style>
+ .bounds{width:min(1240px,91%);margin-inline:auto}
+ .order-options,.brief{scroll-margin-top:88px;font-size:15px;line-height:1.65}
+ .order-options{color:#12243a}.order-options .bounds{padding:72px 0 60px;border-bottom:1px solid #dce0e7}
+ h2{font-size:clamp(28px,2.7vw,39px);line-height:1.14;letter-spacing:-.042em;text-wrap:balance;margin:12px 0 18px;font-weight:600}
+ h3{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.025em;margin:0 0 8px}
+ p{color:#425066;text-wrap:pretty;margin:0}
+ .eyebrow,.routes span{color:var(--style-accent,#59446c);text-transform:uppercase;font-size:12px;line-height:1.5;font-weight:600;letter-spacing:.12em}
+ .eyebrow:before{content:'';display:inline-block;width:24px;height:2px;background:#b48c41;margin:0 11px 4px 0}
+ .row{display:flex;justify-content:space-between;align-items:center;gap:32px;margin-bottom:26px}.row>p{max-width:min(435px,40%)}
+ .routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+ .routes section{padding:22px 24px 14px;background:#f5f7f9;border-radius:6px;display:flex;flex-direction:column;align-items:start;border-top:3px solid #334860}
+ .routes section:nth-child(2){background:var(--style-tint,#f7f4f8);border-color:var(--style-accent,#59446c)}
+ .routes span{margin-bottom:18px}.routes p{margin-bottom:14px;font-size:14px}
+ a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:inherit;font-weight:600;font-size:13px}
+ .routes a{margin-top:auto;color:var(--style-accent,#59446c)}
+ .brief{background:#14243b;color:white;padding-block:62px}.brief h2{color:white}.brief p{color:#e7ebf1}.brief .eyebrow{color:#f6d392}
+ .compose{display:grid;align-items:center;gap:7%;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
+ label{display:block;font-size:14px;font-weight:500;margin:18px 0 7px}
+ select{padding:10px 12px;min-height:46px;background:white;color:#14243b;border-radius:4px;width:min(100%,370px)}
+ .paper{background:white;border-radius:8px;padding:25px 28px;color:#11243a;min-width:0}
+ .paper label{margin-top:0}
+ .paper textarea{display:block;width:100%;resize:vertical;font:inherit;font-size:14px;line-height:1.6;border:1px solid #acb5c1;border-radius:4px;background:#fbfbfc;padding:14px;min-height:215px}
+ .controls{display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap;margin-top:16px}
+ button{min-height:44px;font-weight:600;font-size:13px;color:white;background:var(--style-accent,#59446c);border-radius:4px;padding-inline:16px}
+ .paper #brief-status{margin-top:9px;color:#46556a;font-size:12px}
+ :is(a,select,textarea,button):focus-visible{outline:3px solid #00719d;outline-offset:3px}
+ @media(max-width:1080px){.routes{gap:12px}.routes section{padding-inline:16px}.compose{gap:4%}.paper textarea{min-height:260px}}
+ @media(max-width:840px){
+  .bounds{width:min(620px,100% - 40px)}.order-options .bounds,.brief{padding-block:42px}
+  .row,.compose,.routes{display:grid;grid-template-columns:100%;gap:20px}
+  h2{font-size:27px}.row h2{margin-bottom:0}.row>p{max-width:none}
+  .routes{gap:14px}.routes section{padding:18px 20px 10px}.routes span{margin-bottom:11px}.routes p{margin-bottom:7px}
+  select{width:100%;font-size:16px}.paper{padding:16px}.controls{gap:6px 14px}
+  button{width:100%}.controls a{font-size:12px}.paper textarea{font-size:16px;min-height:270px}
+  .eyebrow{font-size:11px;letter-spacing:.08em}
+ }
+ @media(max-width:370px){.bounds{width:calc(100% - 30px)}.paper{padding:13px}.controls{column-gap:10px}}
+</style>

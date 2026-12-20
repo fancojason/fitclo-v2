@@ -1,4 +1,5 @@
 export const productDetailLinks: Record<string, string> = {
+  'gingham-trim-full-zip-track-jacket-fwt9656': '/products/fwt9656/',
   'keyhole-back-tennis-dress-with-separate-shorts-2605001': '/products/2605001/',
   'quarter-zip-tennis-dress-with-leopard-print-collar-bs212': '/products/bs212/',
   'ruched-fold-over-waist-wide-leg-pants-ck6314': '/products/ck6314/',

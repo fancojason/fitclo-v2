@@ -1,0 +1,463 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalogProductByStyleCode } from '../data/productCatalog';
+import { fixedProductGalleryImages } from '../data/productGalleryDefaults';
+import { productThumbnail } from '../lib/product-thumbnail';
+import { getWhatsAppUrl } from '../lib/whatsapp';
+import { productDetailLinks } from '../data/productDetailLinks';
+import { buyingGuides } from '../data/catalogDetails';
+
+type Props={sku:keyof typeof buyingGuides};
+const {sku}=Astro.props;
+const style=buyingGuides[sku];
+const p=getCatalogProductByStyleCode(sku);
+if(!p || !style || productDetailLinks[p.id]!==style.route) throw Error('Check catalog style '+sku);
+const {name,moq}=p;
+const origin='https://www.fitcloo.com';
+const url=origin+productDetailLinks[p.id];
+const quote='/inquiry/#bulk='+encodeURIComponent(sku);
+const whatsapp=getWhatsAppUrl({productCode:sku,productName:name,category:p.category});
+const {fabric,sizes}=style;
+const isSet=moq.endsWith('sets');
+const unitLabel=isSet?'Set contents':'Order includes';
+const both=!!style.colorOptions[0].bottom;
+const reference=moq+' per style';
+
+const {colorOptions:colors,pictures:photos}=style;
+const featured=style.cover.map(n=>colors[n]);
+const related=style.related.map(code=>getCatalogProductByStyleCode(code)!);
+const collection='/products/'+p.category+'/';
+if(related.some(r=>!r||!productDetailLinks[r.id])) throw Error('Missing comparison for '+sku);
+const crumbs=[['Home','/'],['Products','/products/'],[style.category,collection],[sku,productDetailLinks[p.id]]];
+const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))};
+const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',publisher:{'@id':origin+'/#organization'},mainEntity:{
+ '@type':'Product','@id':url+'#product',url,sku,name,description:style.intro,
+ category:style.category,material:fabric||undefined,color:colors.map(c=>c.name),size:sizes,
+ image:photos.map(pic=>origin+pic.src),additionalProperty:[
+  {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Catalog order reference',value:reference},
+  {'@type':'PropertyValue',name:unitLabel,value:style.group}
+ ]}};
+const gallery=[
+ {src:p.image,alt:'Composite cover of '+sku+' showing '+featured[0].name+' front and '+featured[1].name+' back',label:'AI-assisted cover · '+featured[0].name+' front and '+featured[1].name+' back'},
+ ...[photos[style.feature],photos[5]].map(pic=>({...pic,label:pic.title+' · '+pic.caption})),
+ {...fixedProductGalleryImages[0],label:'Branding examples · Ask about options for '+sku},
+ {...fixedProductGalleryImages[1],label:'Fitclo warehouse · Confirm current stock for '+sku}
+];
+---
+<BaseLayout title={style.title} description={style.meta} canonicalURL={url} image={origin+photos[0].src}
+ preloadImage={p.image} structuredData={[item,breadcrumb]} includeBreadcrumbSchema={false}
+ whatsappProductCode={sku} whatsappProductName={name}>
+ <article class="studio" data-inquiry-view-code={sku} style={'--accent-set:'+style.accent+';--tint:'+style.shade}>
+  <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>
+  <div class="wrap">
+   <nav class="crumb" aria-label="Breadcrumb">
+    {crumbs.map(([label,path],i)=>i<3?<><a href={path}>{label}</a><span aria-hidden="true">/</span></>:<strong aria-current="page">{label}</strong>)}
+   </nav>
+   <section class="lead" aria-labelledby="set-title">
+    <div class="heading">
+     <p class="kicker">{style.kind} <span>Style {sku}</span></p>
+     <h1 id="set-title">{name}</h1>
+    </div>
+    <div class="gallery">
+     <div class="stage">
+      <a href={p.image} data-expand aria-label="Enlarge selected product view">
+       <img id="hero-photo" src={p.image} alt={gallery[0].alt} width="1254" height="1254" fetchpriority="high"/>
+       <span class="expand" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg></span>
+      </a>
+     </div>
+     <div class="rail" role="group" aria-label="Product views and services">
+      {gallery.map((img,i)=>(
+       <a href={img.src} data-photo data-label={img.label} aria-label={img.label} aria-current={i===0?'true':'false'}>
+        <img src={img.src} alt={img.alt} width="80" height="80" {...productThumbnail(img.src)}/>
+       </a>
+      ))}
+     </div>
+     <p class="caption" aria-live="polite" id="caption">{gallery[0].label}</p>
+    </div>
+    <div class="facts">
+     <p class="intro">{style.intro}</p>
+     <div class:list={['swatches',{'wide-colors':featured.some(c=>c.name.length>=16)}]} role="group" aria-label="View featured colors">
+      {featured.map(img=><a href={img.src} data-photo data-label={img.name+' · '+sku} data-alt={sku+' '+(both?'sweatshirt':style.group)+' in '+img.name} aria-current="false" class="chip"><span style={'background:'+img.hex} aria-hidden="true"></span>{img.name}</a>)}
+      <a href="#colors" class="under">All {colors.length} colors ↓</a>
+     </div>
+     <dl>
+      <div><dt>{unitLabel}</dt><dd class="contents-label">{style.group}</dd></div>
+      <div><dt>{sku==='BX6297+CK6007'?'Fabric by piece':'Main fabric'}</dt><dd class="fibers">{fabric||'Confirm the blend for each piece'}{sku==='CK6188'&&<small>Percentages to be confirmed</small>}</dd></div>
+      <div><dt>Sizes</dt><dd>{sizes.join(' · ')}</dd></div>
+      <div><dt>Catalog order reference</dt><dd><b>{reference}</b></dd></div>
+     </dl>
+     <p class="terms">Confirm the minimum and current stock for your color and size mix.{isSet?' Each set counts as one complete outfit.':''}</p>
+     <div class="actions">
+      <a class="primary" data-english-quote href={quote}>Request a quote <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href={whatsapp} rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1q-2-1-3-3l1-1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
+     </div>
+     <p class="hint">Style {sku} is included. Add your quantities, size mix and destination.</p>
+    </div>
+   </section>
+  </div>
+  <section class="story" id="details" aria-labelledby="details-heading">
+   <div class="wrap">
+    <div class="chapter"><div><p class="kicker">{sku} &nbsp; / &nbsp; Product details</p><h2 id="details-heading">{style.headline}</h2></div><p>{style.body}</p></div>
+    <div class:list={['photos',{'compact':colors.length<5}]}>
+     {photos.slice(0,3).map(pic=>(
+      <figure>
+       <a href={pic.src} data-expand data-label={pic.title+' · '+pic.caption} aria-label={'Enlarge '+pic.alt}>
+        <img src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>
+        <span aria-hidden="true">+</span>
+       </a>
+       <figcaption><strong>{pic.title}</strong> {pic.caption}</figcaption>
+      </figure>
+     ))}
+     <figure class="chart">
+      <a class="board" href="#colors" aria-label={'View all '+colors.length+' colors of '+sku}>
+       <div><b>{colors.length} colors</b><div class="dots">{colors.map(c=><i title={c.name} style={'background:'+c.hex}></i>)}</div><em>View on model ↓</em></div>
+      </a>
+      <figcaption><strong>Color palette</strong> Compare all {colors.length} shades</figcaption>
+     </figure>
+     {photos.slice(3,5).map(pic=>(
+      <figure>
+       <a href={pic.src} data-expand data-label={pic.title+' · '+pic.caption} aria-label={'Enlarge '+pic.alt}>
+        <img src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>
+        <span aria-hidden="true">+</span>
+       </a>
+       <figcaption><strong>{pic.title}</strong> {pic.caption}</figcaption>
+      </figure>
+     ))}
+    </div>
+   </div>
+  </section>
+  <section class="wrap palette" id="colors" aria-labelledby="color-heading">
+   <div class="palette-copy"><p class="kicker">Style {sku} &nbsp; / &nbsp; Color guide</p><h2 id="color-heading">Choose a color to preview</h2>
+    <p>Use the color name in your quote request. Check the shade on a sample before confirming your order.</p>
+   </div>
+   <div class:list={['color-photo',{'split-photo':both}]}>
+    <a href={featured[0].src} data-expand data-label={featured[0].name+' · '+sku} aria-label="Enlarge current color photo"><img loading="lazy" src={featured[0].src} alt={sku+' '+(both?'sweatshirt':style.group)+' in '+featured[0].name} width={featured[0].width} height={featured[0].height}/><span aria-hidden="true">+</span></a>
+    {both&&<a data-bottom-view href={featured[0].bottom} data-expand data-label={featured[0].name+' sweatpants · '+sku} aria-label="Enlarge sweatpants photo"><img loading="lazy" src={featured[0].bottom} width="1000" height="1000" alt={featured[0].name+' sweatpants'}/><span aria-hidden="true">+</span></a>}
+    <p id="picked" aria-live="polite">{featured[0].name} · {sku}</p>
+   </div>
+   <div class="choices">
+    <div class="matrix" role="group" aria-label={'All '+colors.length+' color photos'}>
+     {colors.map(c=><a href={c.src} class="shade" data-bottom={c.bottom||undefined} data-alt={sku+' '+(both?'sweatshirt':style.group)+' in '+c.name} data-label={c.name+' · '+sku} aria-current={c===featured[0]?'true':'false'}><i style={'background:'+c.hex}></i>{c.name}</a>)}
+    </div>
+    <p class="terms">{style.consider}</p>
+   </div>
+  </section>
+  <section class="buying wrap" aria-labelledby="sample-title">
+   <div class="sample">
+    <a href={photos[5].src} data-expand data-label={photos[5].caption} aria-label={'Enlarge '+photos[5].alt}><img src={photos[5].src} alt={photos[5].alt} width={photos[5].width} height={photos[5].height} loading="lazy"/><span aria-hidden="true">+</span></a>
+    <p>{photos[5].title} · {photos[5].caption}</p>
+   </div>
+   <div>
+    <p class="kicker">Wholesale &amp; samples</p>
+    <h2 id="sample-title">Before you order {sku}</h2>
+    {style.qa.map(([q,answer],i)=><details open={i===0}><summary>{q}</summary><p>{answer}</p></details>)}
+    <details><summary>Can I mix colors and sizes?</summary><p>Fitclo uses {reference} as a starting point. Send quantities by color and size for a stock check and a confirmed minimum.{isSet?' If you need different sizes for the top and bottoms, ask us to check the pairing.':''}</p></details>
+    <details><summary>Can I order a sample with my logo?</summary><p>Send the artwork, requested placement, color, size and delivery country. {style.note} Ask for sample and freight costs, branding options, minimums and lead times before placing a bulk order.</p><a class="under" href="/private-label/">Explore private label options</a></details>
+    <details><summary>What should I check on the sample?</summary><p>{style.focus}</p><a href="/activewear-sampling-product-development/" class="under">Sampling and product development</a></details>
+   </div>
+  </section>
+  <aside class="next">
+   <div class="wrap">
+    <div><p class="kicker">Style {sku}</p><h2>Plan your first order</h2><p>Include your quantities by color and size, destination and target date. Add any sample or branding requests.</p></div>
+    <a class="primary" data-english-quote href={quote}>Quote style {sku} <span aria-hidden="true">↗</span></a>
+   </div>
+  </aside>
+  <section class="wrap compare-space" aria-labelledby="compare-heading">
+   <div class="alternatives">
+    <div><h2 id="compare-heading">Compare styles</h2><a href={collection} class="under">Browse {style.category.toLowerCase()}</a></div>
+    {related.map(r=><a class="compare" href={productDetailLinks[r.id]}><img src={r.image} loading="lazy" alt="" width="86" height="86"/><span><b>{r.styleCode}</b>{r.name}</span><span aria-hidden="true">↗</span></a>)}
+   </div>
+   <p class="family">{style.compare}</p>
+  </section>
+  <div class="dock"><a class="primary" href={quote} data-english-quote>{sku.length>10?'Request a quote':'Quote '+sku} <span aria-hidden="true">↗</span></a><a class="secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+  <dialog aria-label="Enlarged product photo" id="enlarged">
+   <form method="dialog"><button aria-label="Close photo" autofocus>×</button></form>
+   <img alt=""/><p></p>
+  </dialog>
+ </article>
+<script is:inline data-court-gallery>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('.studio');
+ if(!root)return;
+ const hero=root.querySelector('#hero-photo'), cap=root.querySelector('#caption');
+ const views=[...root.querySelectorAll('[data-photo]')],stage=root.querySelector('.stage a');
+ const sticky=root.querySelector('.dock a');
+ document.querySelectorAll('a[href="/inquiry/"],a[href="/inquiry/#inquiry-form"]').forEach(a=>a.href=sticky.href);
+ function show(link){
+   hero.src=stage.href=link.href;
+   hero.alt=link.dataset.alt||link.querySelector('img').alt;
+   cap.textContent=link.dataset.label;
+   views.forEach(a=>a.setAttribute('aria-current',a===link?'true':'false'));
+ }
+ const normal=e=>e.button===0&&!(e.shiftKey||e.ctrlKey||e.metaKey||e.altKey);
+ views.forEach(link=>link.addEventListener('click',e=>{
+   if(!normal(e))return;
+   e.preventDefault();show(link);
+   if(link.classList.contains('chip')&&hero.getBoundingClientRect().top<76)hero.scrollIntoView({block:'center'});
+ }));
+ const panel=root.querySelector('.color-photo'), picture=panel.querySelector('img'), caption=panel.querySelector('#picked'), link=panel.querySelector('a');
+ const options=[...root.querySelectorAll('.shade')];
+ options.forEach(chip=>chip.addEventListener('click',e=>{
+   if(!normal(e))return;
+   e.preventDefault();
+   link.href=picture.src=chip.href;
+   picture.alt=chip.dataset.alt;
+   const extra=panel.querySelector('[data-bottom-view]');
+   if(extra&&chip.dataset.bottom){
+     const pants=extra.querySelector('img');
+     pants.src=extra.href=chip.dataset.bottom;
+     pants.alt=chip.textContent.trim()+' sweatpants';
+     extra.dataset.label=pants.alt;
+   }
+   caption.textContent=link.dataset.label=chip.dataset.label;
+   options.forEach(node=>node.setAttribute('aria-current',node===chip?'true':'false'));
+   if(panel.getBoundingClientRect().bottom<170)panel.scrollIntoView({block:'center'});
+ }));
+ const modal=root.querySelector('dialog');
+ if(!modal.showModal)return;
+ root.querySelectorAll('[data-expand]').forEach(a=>a.addEventListener('click',e=>{
+  if(!normal(e))return;
+  e.preventDefault();
+  const img=modal.querySelector('img');
+  img.src=a.href;
+  img.alt=a.querySelector('img').alt;
+  modal.querySelector('p').textContent=a.dataset.label||cap.textContent;
+  modal.showModal();
+ }));
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+});
+</script>
+</BaseLayout>
+<style>
+ .studio{--ink:#102036;--text:#435064;--line:#d9dfe3;--green:#125742;--gold:#91691c;background:white;color:var(--ink);padding-top:76px;font-size:15px;line-height:1.65}
+ .wrap{width:min(1240px,91%);margin-inline:auto}
+ .crumb,.kicker,.swatches,.actions,.chapter,.next .wrap,.compare,.primary,.secondary,.chip,.caption,.rail{display:flex;align-items:center}
+ .crumb{gap:13px;font-size:13px;color:#566273;height:70px}
+ .crumb strong{color:var(--ink);font-weight:600}.crumb span{color:#85909e}
+ .crumb a:hover,.compare:hover span{text-decoration:underline}
+ .lead{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);column-gap:6%;grid-template-rows:auto 1fr;align-items:start;padding-bottom:66px}
+ .heading,.facts{grid-column:2}
+ .heading{padding-top:8px}
+ .kicker{font-size:12px;line-height:1.5;letter-spacing:.135em;font-weight:600;text-transform:uppercase;color:var(--green);gap:13px}
+ .kicker:before{content:'';width:26px;background:#b48c41;height:2px;display:inline-block}
+ .kicker span{border-left:1px solid #adb6be;padding-left:13px;color:#576577;letter-spacing:.1em}
+ h1,h2{letter-spacing:-.042em;line-height:1.13;text-wrap:balance}
+ h1{font-size:clamp(34px,3.05vw,45px);margin-top:17px}
+ h2{font-size:clamp(29px,2.7vw,40px);margin:13px 0}
+ .gallery{grid-row:1/3;grid-column:1;min-width:0;display:grid;grid-template-columns:12.3% 1fr;gap:13px 2.6%}
+ .stage{grid-column:2;grid-row:1;aspect-ratio:1;min-width:0;background:#f2f2f0;border-radius:6px;overflow:hidden}
+ [data-expand]{display:block;position:relative;cursor:zoom-in}
+ .stage a,.stage img,.photos a img,.rail img,.sample a img{width:100%;height:100%;object-fit:contain}
+ .stage a{position:relative}
+ [data-expand] span{position:absolute;display:grid;place-items:center;width:40px;height:40px;bottom:16px;right:16px;border-radius:50%;background:#fffffff2;color:var(--ink);font-size:22px;box-shadow:0 1px 6px #14213b14}
+ [data-expand]:hover span{color:white;background:var(--ink)}
+ .rail{grid-column:1;grid-row:1;flex-direction:column;gap:12px}
+ .rail a{display:block;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:#f6f6f5;border:1px solid var(--line);border-radius:5px}
+ .rail a img{position:absolute;inset:0}
+ .rail a[aria-current=true],.rail a:hover{outline:2px solid var(--ink);outline-offset:2px}
+ .caption{grid-column:2;font-size:12px;gap:9px;color:#546072}
+ .intro{margin-top:17px;color:var(--text);font-size:16px;line-height:1.75}
+ .swatches{gap:11px;margin:23px 0;flex-wrap:wrap}
+ .chip{min-height:45px;gap:9px;padding:8px 17px;border:1px solid #c6cdd4;border-radius:5px;font-weight:500}
+ .chip span{width:20px;height:20px;background:#162741;border:1px solid #14233e26;border-radius:50%}
+ .chip:nth-child(2) span{background:#fff;border-color:#afb4bb}
+ .chip:hover,.chip[aria-current=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#f1f7f4}
+ .under{font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+ .swatches .under{margin-left:8px}
+ dl{border-top:1px solid var(--line)}
+ dl>div{display:grid;grid-template-columns:40% 1fr;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;line-height:1.5}
+ dt{font-size:14px;color:var(--text);padding-right:15px}
+ dd{font-weight:500;font-size:15px}
+ dd small{display:block;color:var(--text);font-size:14px;font-weight:400}
+ dd b{font-weight:600}
+ .terms,.hint,.sample p{color:#535f6e;font-size:13px;line-height:1.65}
+ .terms{margin-top:14px}.hint{margin-top:12px}
+ .actions,.dock{gap:12px;margin-top:24px}
+ .primary,.secondary{border-radius:5px;justify-content:center;font-size:16px;font-weight:600;min-height:56px;gap:12px;padding:12px 18px;transition:background .15s}
+ .primary{background:var(--ink);color:white;flex:1.24}
+ .primary:hover{background:#24395a}
+ .primary span{font-size:21px;line-height:1}
+ .secondary{border:1.5px solid var(--green);color:var(--green);flex:.9}
+ .secondary:hover{background:#eaf3ee}
+ .dock{display:none}
+ .story{background:#f4f5f3;padding:66px 0 70px;scroll-margin-top:76px}
+ .chapter,.next .wrap{justify-content:space-between;gap:30px}
+ .chapter>p,.next p:not(.kicker){max-width:500px;color:var(--text);line-height:1.8}
+ .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:35px 22px;margin-top:27px}
+ .photos a,.sample a{background:white;border-radius:6px;overflow:hidden;display:grid;place-items:center}
+ .photos a{aspect-ratio:1179 / 1724}
+ .photos a img{position:absolute;inset:0}
+ .photos figure:nth-child(n+4) a{aspect-ratio:1}
+ .photos span,.sample span{height:34px;width:34px;bottom:12px;right:12px}
+ figcaption{font-size:14px;color:var(--text);margin-top:12px}
+ figcaption strong{font-weight:600;color:var(--ink);display:block;font-size:17px;letter-spacing:-.015em}
+ .buying{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:8%;padding:80px 0}
+ .sample p{margin-top:12px}
+ .buying h2{margin-bottom:26px}
+ details{border-top:1px solid var(--line);padding:0 0 1px}
+ details:last-child{border-bottom:1px solid var(--line)}
+ summary{display:flex;gap:15px;justify-content:space-between;cursor:pointer;list-style:none;font-weight:500;font-size:17px;padding:19px 0;line-height:1.45}
+ summary::-webkit-details-marker{display:none}
+ summary:after{content:'+';font-size:22px;font-weight:400;line-height:1}
+ details[open] summary:after{content:'−'}
+ details p{color:var(--text);padding:0 24px 21px 0;line-height:1.82}
+ details a{display:inline-block;margin-bottom:22px}
+ .next{background:#102036;color:white;padding:45px 0}
+ .next .kicker{color:#efce8b}
+ .next p:not(.kicker){color:#e4e8ec;max-width:650px}
+ .next .primary{color:var(--ink);background:#e6c685;flex:none;padding-inline:30px}
+ .next .primary:hover{background:#f7ddab}
+ .alternatives{display:grid;grid-template-columns:.9fr 1fr 1fr;gap:30px;padding:54px 0 62px}
+ .alternatives h2{font-size:25px;margin-top:6px}
+ .compare{gap:16px;line-height:1.55;font-size:14px}
+ .compare b{display:block;font-weight:600;font-size:15px}
+ .compare img{border-radius:4px;width:82px;height:82px;object-fit:contain}
+ .compare span:last-child{font-size:20px;margin-left:auto}
+ dialog{margin:auto;max-width:96vw;max-height:96dvh;padding:10px;color:var(--ink);border:none;border-radius:8px}
+ dialog::backdrop{background:rgb(6 17 28 / .84)}
+ dialog img{max-height:81dvh;max-width:91vw;object-fit:contain;display:block;margin:auto}
+ dialog button{border-radius:50%;width:44px;height:44px;font-size:26px;background:#fff;box-shadow:0 0 10px #0002;position:absolute;right:18px;top:18px;z-index:1}
+ dialog p{font-size:14px;padding:9px 7px 4px;text-align:center}
+ :global(body:has(.studio) .floating-controls){display:none!important}
+ :global(body:has(#enlarged[open])){overflow:hidden}
+ .studio :is(a,button,summary):focus-visible{outline:3px solid #00719d!important;outline-offset:3px}
+ .stage a:focus-visible{outline-offset:-5px}
+ @media(max-width:1100px){
+  .lead{column-gap:4%;grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:1fr;gap:13px}
+  .stage,.caption{grid-column:1}
+  .rail{grid-row:2;flex-direction:row;gap:10px}
+  .rail a{max-width:75px;flex:1}
+  .chapter>p{max-width:45%}
+  .primary,.secondary{padding-inline:12px;gap:8px;font-size:15px}
+  .swatches{gap:8px}.chip{padding-inline:12px}
+  .alternatives{gap:22px}
+ }
+ @media(max-width:840px){
+  .wrap{width:min(100% - 40px,620px)}
+  .lead{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding-bottom:34px}
+  .heading{padding:0}
+  h1{margin-top:9px;font-size:clamp(26px,6.35vw,36px);line-height:1.15}
+  .kicker{font-size:11px;gap:9px;letter-spacing:.11em}
+  .kicker:before{width:20px}
+  .kicker span{padding-left:9px}
+  .crumb{font-size:12px;gap:9px;height:48px}
+  .gallery{gap:11px}
+  .rail{gap:10px;justify-content:center}
+  .rail a{max-width:76px}
+  .caption{font-size:11.5px;justify-content:center}
+  .intro{margin-top:0;font-size:15px}
+  .swatches{margin:17px 0}.chip{font-size:14px;padding:7px 12px}.chip span{width:17px;height:17px}
+  .swatches .under{font-size:13px;margin-left:auto}
+  dt,dd small{font-size:13px}dd{font-size:14px}
+  dl>div{grid-template-columns:33% 1fr}
+  .actions,.hint{display:none}
+  .dock{position:fixed;display:flex;bottom:0;left:0;width:100%;z-index:45;background:white;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -5px 16px #1020360a;gap:8px}
+  .dock a{min-height:48px;padding:8px;font-size:14px}
+  :global(body:has(.studio)){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  :global(html:has(.studio)){scroll-padding-bottom:88px}
+  .story,.buying,.next,.alternatives{padding:40px 0}
+  .chapter,.next .wrap{display:block}
+  .chapter>p{max-width:none;font-size:14px}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;margin-top:20px}
+  .photos figure:nth-child(4) a{aspect-ratio:1179 / 1724}
+  .photos span{width:28px;height:28px;font-size:19px;bottom:6px;right:6px}
+  figcaption{font-size:13px;line-height:1.5;margin-top:8px}figcaption strong{font-size:15px}
+  .buying{display:flex;flex-direction:column-reverse;gap:24px;align-items:stretch}
+  .sample{max-width:360px;align-self:center}.sample p{text-align:center}
+  summary{font-size:16px}
+  .next .primary{margin-top:22px}
+  .alternatives{grid-template-columns:1fr}
+ }
+ @media(max-width:380px){
+  .wrap{width:calc(100% - 30px)}.chip{padding-inline:9px;gap:7px}.swatches .under{font-size:12px}
+  .kicker{font-size:10px;letter-spacing:.06em}
+  .crumb{gap:7px;font-size:11px}
+ }
+ @media(prefers-reduced-motion:reduce){.primary,.secondary{transition:none}}
+
+ .kicker{color:var(--accent-set)} .story{background:var(--tint)}
+ .contents-label:first-letter{text-transform:uppercase}
+ .intro{line-height:1.6;margin-top:14px}
+ dl>div{padding:11px 0}.swatches{gap:9px;margin:17px 0}
+ .chip{font-size:14px;padding:7px 12px;min-height:44px}.swatches .under{font-size:13px}
+ .chip[aria-current=true],.chip:hover{border-color:var(--accent-set);box-shadow:inset 0 0 0 1px var(--accent-set);background:var(--tint)}
+ .heading h1{font-size:clamp(32px,2.9vw,43px)}
+ .photos figure:nth-child(n) a{aspect-ratio:1320/1699;background:#efefef}
+ .photos figure a.board{background:white;display:grid;place-items:center;border:1px solid #1221390f}
+ .board>div{width:80%;text-align:center}
+ .board b{font-size:clamp(19px,2vw,28px);letter-spacing:-.035em;font-weight:600}
+ .dots{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:10% 0}
+ .dots i,.matrix i{display:block;aspect-ratio:1;border:1px solid #0001;border-radius:50%}
+ .board em{font-size:14px;color:var(--accent-set);font-style:normal;text-decoration:underline;text-underline-offset:4px}
+ .palette{display:grid;grid-template-areas:"pic intro" "pic options";grid-template-columns:39% 55%;grid-template-rows:auto 1fr;gap:24px 6%;padding:76px 0;border-bottom:1px solid var(--line);scroll-margin-top:76px}
+ .palette-copy{grid-area:intro}.palette-copy p:not(.kicker){color:var(--text);max-width:600px}
+ .color-photo{grid-area:pic;align-self:center;min-width:0}
+ .color-photo a{border-radius:6px;overflow:hidden;background:#eee}.color-photo img{width:100%;height:auto}
+ #picked{margin-top:12px;font-size:15px;font-weight:500;color:var(--ink)}
+ .choices{grid-area:options}
+ .matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .shade{display:flex;align-items:center;min-height:44px;gap:9px;border-radius:4px;font-size:13px;line-height:1.3;padding:7px 10px;border:1px solid #dadddf}
+ .shade i{width:21px;flex:none}
+ .shade:hover,.shade[aria-current=true]{border-color:var(--accent-set);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent-set);font-weight:500}
+ .alternatives{padding:52px 0 32px}.family{padding:21px 0 54px;border-top:1px solid var(--line);color:var(--text);line-height:1.85}.family b{color:var(--ink)}
+ .sample{max-width:410px}.sample a img{height:auto}
+ .crumb{flex-wrap:wrap}
+ @media(min-width:1101px){.gallery{position:sticky;top:95px}.chip{padding-inline:11px}.swatches{gap:8px}.chip span{width:18px;height:18px}}
+ @media(max-width:1080px){.matrix{grid-template-columns:1fr 1fr}.gallery{position:sticky;top:95px}.chip{padding-inline:9px}.dots{gap:8px}}
+ @media(max-width:840px){
+  .heading h1{font-size:clamp(24px,6.2vw,36px)}.gallery{position:static}
+  .intro{margin:0}.chip{font-size:13px}.swatches .under{margin-left:0}
+  .palette{display:flex;flex-direction:column;padding:36px 0;gap:17px}
+  .color-photo{width:min(78%,320px);text-align:center}.color-photo #picked{margin-top:6px}
+  .shade{font-size:13px;gap:7px;padding-inline:8px}
+  .dots{gap:6px}.board b{font-size:17px}.board em{font-size:12px}
+  .crumb{gap:7px;font-size:11px}.family{font-size:14px;padding-bottom:30px}
+  .photos figcaption{font-size:12px}.photos figcaption strong{font-size:14px}
+ }
+ @media(max-width:370px){.shade{font-size:12px}.shade i{width:15px}.crumb{font-size:10px;gap:5px}.board em{font-size:11px}}
+
+ .heading .kicker {flex-wrap:wrap;row-gap:5px}
+ .crumb{gap:8px;height:auto;min-height:58px;padding:12px 0}
+ .gallery{min-width:0}
+ .stage a img,.hero-photo{object-fit:contain}
+ .photos figure:nth-child(n) a{aspect-ratio:1;background:#f3f3f3}
+ .photos img,.stage img,.color-photo img{object-fit:contain}
+ .color-photo img{aspect-ratio:1}
+ .photos .dots{grid-template-columns:repeat(4,1fr);gap:10px;max-width:202px;margin:auto}
+ .photos .dots i{width:100%;max-width:46px}
+ .photos.compact .dots{display:flex;justify-content:center;flex-wrap:wrap;gap:9%}
+ .photos.compact .dots i{width:18%}
+ .matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .matrix .shade i{width:21px;min-width:21px}
+ .swatches .chip{max-width:100%;font-size:13px}
+ .fibers {font-weight:400}
+ .split-photo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .split-photo #picked {grid-column:1/-1}
+ .palette:has(.split-photo){grid-template-columns:50% 46%;column-gap:4%}
+ .palette{align-items:center}
+ .choices{align-self:start}
+ .photos a.board{background:#fff}
+ .sample{margin:auto}
+ @media (max-width:840px){
+  .crumb{font-size:11px;gap:5px;min-height:42px}
+  .heading .kicker{font-size:10px;letter-spacing:.06em;column-gap:6px}
+  .heading .kicker:before{width:13px}
+  .heading .kicker span{padding-left:6px}
+  .photos .dots{gap:4px;max-width:104px;padding:8% 0}
+  .color-photo.split-photo{width:100%}
+  .split-photo [data-expand] span{width:28px;height:28px;bottom:7px;right:7px}
+  .actions .primary,.dock .primary{font-size:13px}
+  .swatches .chip{font-size:12px;gap:6px;padding-inline:8px}
+  .photos .board b{font-size:15px}
+  .matrix .shade{padding:8px 6px;font-size:12px;word-break:normal}
+  .dock .primary span{display:none}
+ }
+ @media(max-width:370px){.crumb{font-size:10px;column-gap:4px}.photos .dots{max-width:82px}.kicker span{font-size:9px}.board em{font-size:10px}}
+ @media (min-width:841px) and (max-width:1180px){
+  .wide-colors .under{flex-basis:100%;margin-left:0}
+  .facts dl>div:last-child dt{max-width:9.5em}
+  .facts .fibers:has(small){min-height:4.4em}
+  .facts .hint{min-height:3.3em}
+ }
+</style>

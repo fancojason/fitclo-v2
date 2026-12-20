@@ -1,4 +1,11 @@
 export const productDetailLinks: Record<string, string> = {
+  'keyhole-back-tennis-dress-with-separate-shorts-2605001': '/products/2605001/',
+  'quarter-zip-tennis-dress-with-leopard-print-collar-bs212': '/products/bs212/',
+  'ruched-fold-over-waist-wide-leg-pants-ck6314': '/products/ck6314/',
+  'layered-double-strap-tank-leggings-set-bx6297-ck6007': '/products/bx6297-ck6007/',
+  'adjustable-strap-v-neck-yoga-cami-bx6296': '/products/bx6296/',
+  'off-shoulder-sweatshirt-wide-leg-sweatpants-set-cx6306-ck6306': '/products/cx6306-ck6306/',
+  'contrast-fold-over-waist-flare-leggings-ck6188': '/products/ck6188/',
   'cross-back-sports-bra-high-waist-leggings-set-8639': '/products/8639/',
   'strappy-cross-back-tank-leggings-set-8656': '/products/8656/',
   'full-zip-training-jacket-leggings-set-8650': '/products/8650/',

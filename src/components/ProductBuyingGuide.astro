@@ -5,6 +5,8 @@ type Props={
   whatsapp:string;
   colors:string[];
   defaultColor:string;
+  quantityUnit?:string;
+  stockRequest?:string;
   overview:string;
   stock:string;
   branding:string;
@@ -13,8 +15,8 @@ type Props={
   customBrief:string;
 };
 const {sku,quote,whatsapp,colors,defaultColor,overview,stock,branding,development,sampleBrief,customBrief}=Astro.props;
-const stockBrief='Please confirm availability by size, the minimum per color, unit pricing and the earliest dispatch date.';
-const start='Please quote '+sku+' in '+defaultColor+'.\n'+sampleBrief+'\nQuantity and size mix: [units by size]\nShip to: [country and postal code]\nTarget arrival: [date]';
+const stockBrief=Astro.props.stockRequest??'Please confirm availability by size, the minimum per color, unit pricing and the earliest dispatch date.';
+const start='Please quote '+sku+' in '+defaultColor+'.\n'+sampleBrief+'\nQuantity and size mix: ['+(Astro.props.quantityUnit??'units')+' by size]\nShip to: [country and postal code]\nTarget arrival: [date]';
 const wa=new URL(whatsapp);
 wa.searchParams.set('text',start);
 ---

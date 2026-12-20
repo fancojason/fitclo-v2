@@ -7,9 +7,14 @@ import { getWhatsAppUrl } from '../lib/whatsapp';
 import { productDetailLinks } from '../data/productDetailLinks';
 import { buyingGuides } from '../data/catalogDetails';
 
-type Props={sku:keyof typeof buyingGuides};
-const {sku}=Astro.props;
-const style=buyingGuides[sku];
+type Props={
+  sku:keyof typeof buyingGuides;
+  copy?:Partial<Record<'title'|'meta'|'intro'|'headline'|'body'|'consider',string>>;
+  modelPhotos?:number[];
+  fabrics?:{name:string;value:string}[];
+};
+const {sku,copy,modelPhotos,fabrics=[]}=Astro.props;
+const style={...buyingGuides[sku],...copy};
 const p=getCatalogProductByStyleCode(sku);
 if(!p || !style || productDetailLinks[p.id]!==style.route) throw Error('Check catalog style '+sku);
 const {name,moq}=p;
@@ -35,11 +40,12 @@ const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inL
  category:style.category,material:fabric||undefined,color:colors.map(c=>c.name),size:sizes,
  image:photos.map(pic=>origin+pic.src),additionalProperty:[
   {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Catalog order reference',value:reference},
-  {'@type':'PropertyValue',name:unitLabel,value:style.group}
+  {'@type':'PropertyValue',name:unitLabel,value:style.group},
+  ...fabrics.map(({name,value})=>({'@type':'PropertyValue',name,value}))
  ]}};
 const gallery=[
  {src:p.image,alt:'Composite cover of '+sku+' showing '+featured[0].name+' front and '+featured[1].name+' back',label:'AI-assisted cover · '+featured[0].name+' front and '+featured[1].name+' back'},
- ...[photos[style.feature],photos[5]].map(pic=>({...pic,label:pic.title+' · '+pic.caption})),
+ ...(modelPhotos??[style.feature,5]).map(i=>photos[i]).map(pic=>({...pic,label:pic.title+' · '+pic.caption})),
  {...fixedProductGalleryImages[0],label:'Branding examples · Ask about options for '+sku},
  {...fixedProductGalleryImages[1],label:'Fitclo warehouse · Confirm current stock for '+sku}
 ];
@@ -82,20 +88,20 @@ const gallery=[
      </div>
      <dl>
       <div><dt>{unitLabel}</dt><dd class="contents-label">{style.group}</dd></div>
-      <div><dt>{sku==='BX6297+CK6007'?'Fabric by piece':'Main fabric'}</dt><dd class="fibers">{fabric||'Confirm the blend for each piece'}{sku==='CK6188'&&<small>Percentages to be confirmed</small>}</dd></div>
+      <div><dt>{sku==='BX6297+CK6007'?'Fabric by piece':'Main fabric'}</dt><dd class="fibers"><slot name="materials">{fabric||'Confirm the blend for each piece'}{sku==='CK6188'&&<small>Percentages to be confirmed</small>}</slot></dd></div>
       <div><dt>Sizes</dt><dd>{sizes.join(' · ')}</dd></div>
       <div><dt>Catalog order reference</dt><dd><b>{reference}</b></dd></div>
      </dl>
-     <p class="terms">Confirm the minimum and current stock for your color and size mix.{isSet?' Each set counts as one complete outfit.':''}</p>
+     <p class="terms"><slot name="terms">Confirm the minimum and current stock for your color and size mix.{isSet?' Each set counts as one complete outfit.':''}</slot></p>
      <div class="actions">
       <a class="primary" data-english-quote href={quote}>Request a quote <span aria-hidden="true">↗</span></a>
       <a class="secondary" href={whatsapp} rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1q-2-1-3-3l1-1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
      </div>
-     <p class="hint">Style {sku} is included. Add your quantities, size mix and destination.</p>
+     <p class="hint"><slot name="hint">Style {sku} is included. Add your quantities, size mix and destination.</slot></p>
     </div>
    </section>
   </div>
-  <section class="story" id="details" aria-labelledby="details-heading">
+  <slot name="navigation"/><section class="story" id="details" aria-labelledby="details-heading">
    <div class="wrap">
     <div class="chapter"><div><p class="kicker">{sku} &nbsp; / &nbsp; Product details</p><h2 id="details-heading">{style.headline}</h2></div><p>{style.body}</p></div>
     <div class:list={['photos',{'compact':colors.length<5}]}>
@@ -128,7 +134,7 @@ const gallery=[
   </section>
   <section class="wrap palette" id="colors" aria-labelledby="color-heading">
    <div class="palette-copy"><p class="kicker">Style {sku} &nbsp; / &nbsp; Color guide</p><h2 id="color-heading">Choose a color to preview</h2>
-    <p>Use the color name in your quote request. Check the shade on a sample before confirming your order.</p>
+    <p><slot name="color-help">Use the color name in your quote request. Check the shade on a sample before confirming your order.</slot></p>
    </div>
    <div class:list={['color-photo',{'split-photo':both}]}>
     <a href={featured[0].src} data-expand data-label={featured[0].name+' · '+sku} aria-label="Enlarge current color photo"><img loading="lazy" src={featured[0].src} alt={sku+' '+(both?'sweatshirt':style.group)+' in '+featured[0].name} width={featured[0].width} height={featured[0].height}/><span aria-hidden="true">+</span></a>
@@ -142,7 +148,7 @@ const gallery=[
     <p class="terms">{style.consider}</p>
    </div>
   </section>
-  <section class="buying wrap" aria-labelledby="sample-title">
+  <slot name="buying"><section class="buying wrap" aria-labelledby="sample-title">
    <div class="sample">
     <a href={photos[5].src} data-expand data-label={photos[5].caption} aria-label={'Enlarge '+photos[5].alt}><img src={photos[5].src} alt={photos[5].alt} width={photos[5].width} height={photos[5].height} loading="lazy"/><span aria-hidden="true">+</span></a>
     <p>{photos[5].title} · {photos[5].caption}</p>
@@ -168,7 +174,7 @@ const gallery=[
     {related.map(r=><a class="compare" href={productDetailLinks[r.id]}><img src={r.image} loading="lazy" alt="" width="86" height="86"/><span><b>{r.styleCode}</b>{r.name}</span><span aria-hidden="true">↗</span></a>)}
    </div>
    <p class="family">{style.compare}</p>
-  </section>
+  </section></slot>
   <div class="dock"><a class="primary" href={quote} data-english-quote>{sku.length>10?'Request a quote':'Quote '+sku} <span aria-hidden="true">↗</span></a><a class="secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
   <dialog aria-label="Enlarged product photo" id="enlarged">
    <form method="dialog"><button aria-label="Close photo" autofocus>×</button></form>

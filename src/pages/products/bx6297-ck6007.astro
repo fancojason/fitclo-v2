@@ -1,4 +1,149 @@
 ---
 import StyleBuyingGuide from '../../components/StyleBuyingGuide.astro';
+import ProductBuyingGuide from '../../components/ProductBuyingGuide.astro';
+import { getCatalogProductByStyleCode } from '../../data/productCatalog';
+import { buyingGuides } from '../../data/catalogDetails';
+import { getWhatsAppUrl } from '../../lib/whatsapp';
+
+const sku='BX6297+CK6007';
+const product=getCatalogProductByStyleCode(sku)!;
+const crossBack=getCatalogProductByStyleCode('8656')!;
+const {colorOptions,pictures}=buyingGuides[sku];
+const inside=pictures[5];
+const quote='/inquiry/#bulk='+encodeURIComponent(sku);
+const whatsapp=getWhatsAppUrl({productCode:sku,productName:product.name,category:product.category});
+const fabrics=[
+  {name:'BX6297 tank fabric',value:'90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)'},
+  {name:'CK6007 leggings fabric',value:'95% Nylon / 5% Spandex (95% Polyamide / 5% Elastane)'}
+];
+const copy={
+ title:'Wholesale Double-Strap Yoga Tank & Leggings Set | Fitclo',
+ meta:'Source BX6297+CK6007 in four colors, S to XL. Compare the two fabric blends, check the fit and request a wholesale or private-label quote for the complete set.',
+ intro:'The BX6297+CK6007 yoga set pairs a waist-length tank with fitted, ankle-length leggings. Two straps at each shoulder frame the contrast neckline. The back dips into a low scoop.',
+ headline:'The layered neckline, front and back',
+ body:'The light inner edge sits above the darker tank. Follow the paired straps over the shoulder to the low back, then compare the hem with the top of the leggings.',
+ consider:'This set includes CK6007 leggings. Shorts and flared pants are separate styles.'
+};
 ---
-<StyleBuyingGuide sku="BX6297+CK6007" />
+<StyleBuyingGuide sku={sku} copy={copy} fabrics={fabrics} modelPhotos={[1,2]}>
+ <Fragment slot="materials">
+  {fabrics.map(({value},i)=><span class="fiber"><b>{i===0?'Tank':'Leggings'}</b> · {value.split(' (')[0]}<span>({value.split(' (')[1]}</span></span>)}
+ </Fragment>
+ <Fragment slot="terms">One set includes one tank and one pair of leggings. Confirm the minimum for your color and size mix.</Fragment>
+ <Fragment slot="hint">Need a logo or a different fit? <a href="#ordering" style="text-decoration:underline;font-weight:600">Compare ordering options</a></Fragment>
+ <nav slot="navigation" class="bx-jump wrap" aria-label="Buying guide">
+  <a href="#details">Product details <span aria-hidden="true">↓</span></a>
+  <a href="#sample">Sample checks <span aria-hidden="true">↓</span></a>
+  <a href="#ordering">Ways to order <span aria-hidden="true">↓</span></a>
+  <a href="#brief">Buying brief <span aria-hidden="true">↓</span></a>
+ </nav>
+ <Fragment slot="color-help">Choose Plum, Cocoa Brown, Navy or Black. Select a shade to see the tank and leggings together.</Fragment>
+ <Fragment slot="buying">
+<section class="bx bx-review" id="sample" aria-labelledby="check-title">
+<div class="bx-wrap review-grid">
+<figure class="bx-inner"><a href={inside.src} data-expand data-label={inside.caption} aria-label={'Enlarge '+inside.alt}><img loading="lazy" src={inside.src} width={inside.width} height={inside.height} alt={inside.alt}/><span aria-hidden="true">+</span></a><figcaption><b>Inside the BX6297 tank</b> · Strap sliders and inner panel, shown in Navy.</figcaption></figure>
+<div>
+<p class="bx-eyebrow">Sample review &nbsp; / &nbsp; BX6297+CK6007</p>
+<h2 id="check-title">How the two pieces fit together</h2>
+<p class="bx-lede">For a yoga or Pilates collection, try the tank and leggings together. The hem can meet the waistband differently when the wearer raises her arms or bends forward.</p>
+<ol class="bx-checks">
+<li><h3>Adjust the straps first</h3><p>Set the inner straps so the contrast edge sits evenly across the neckline. Check the low back and both shoulder straps during an overhead reach.</p></li>
+<li><h3>Check the waist in motion</h3><p>Try a forward fold and a seated twist. Note where the tank hem sits, whether the waistband rolls and how much skin shows between the two pieces.</p></li>
+<li><h3>Review the color as a pair</h3><p>The tank and leggings use different blends. Compare them side by side in daylight, then check the trim and both garments again after washing the sample according to its care instructions.</p></li>
+</ol>
+<a class="bx-link" href="/activewear-quality-control-inspection/">See Fitclo’s inspection process <span aria-hidden="true">↗</span></a>
+</div></div></section>
+
+<ProductBuyingGuide sku={sku} quote={quote} whatsapp={whatsapp} colors={colorOptions.map(c=>c.name)}
+ defaultColor="Cocoa Brown" quantityUnit="sets"
+ overview="Use the existing set as a starting point. A logo, a different neckline and a change of fabric each affect the quote in different ways."
+ stock="Send quantities by color and size for the tank and leggings together. Ask which complete sets are available and when they can ship."
+ branding="Mark the logo position on the tank, leggings or both. Include the logo width and your hang tag or packaging needs. Check garment and branding minimums separately."
+ development="For a longer tank, a different strap layout or a new fabric, send a marked photo or tech pack. Request a separate sample quote, development timeline and production minimum."
+ stockRequest="Please confirm availability by size, the minimum per color, the price per complete set and the earliest dispatch date."
+ sampleBrief="I need a branded sample. Please quote logo application on each piece, garment and branding minimums, sample costs and lead time."
+ customBrief="I would like to change [design detail]. Please quote development, a sample, production minimums and lead time.">
+<section class="bx bx-wrap bx-qa" id="questions" aria-labelledby="questions-title"><div>
+<p class="bx-eyebrow">Buyer questions</p><h2 id="questions-title">Before you place a bulk order</h2>
+<p>Keep one approved set as your reference for fit, shade and logo placement. Record any changes to the tank and leggings separately.</p>
+<a class="bx-link" href="/activewear-sampling-product-development/">Plan a sample review ↗</a></div>
+<div class="bx-answers">
+<details open><summary>Can I split 50 sets across colors and sizes?</summary><p>Fitclo lists 50 sets per style as an order reference. For example, you could request 30 Navy and 20 Cocoa Brown sets, with a size breakdown for each color. Ask Fitclo to confirm the mix, current stock and any minimum per color before ordering.</p></details>
+<details><summary>Can I pair a medium tank with large leggings?</summary><p>Ask about the exact pairing, such as BX6297 in M with CK6007 in L. List the number of sets you need in that combination. Mixed sizing requires confirmation for each color.</p></details>
+<details><summary>Does the tank come with removable pads?</summary><p>The inside view shows a pad alongside the inner panel. Ask for confirmation of what comes with your selected color and whether the pads can be removed before publishing a retail description.</p></details>
+<details><summary>Can both pieces use the same label?</summary><p>A shared brand mark can be reviewed for both pieces. Keep the fiber declarations separate. The tank contains 10% spandex and the leggings contain 5%. Verify both labels against your approved samples before printing.</p></details>
+<details><summary>What should a branded sample include?</summary><p>Specify the base color, size, artwork and finished logo width for each piece. Ask for the sample cost, any setup charges and the time needed for a revision. Confirm the print on the garment under stretch before approving it.</p></details>
+<details><summary>How do I compare delivered costs?</summary><p>Send your destination country, postal code and target arrival date. Ask for separate prices for the garments, branding, packing and freight. Confirm the payment terms, shipping method and which duties or taxes the quote covers.</p></details>
+</div></section>
+
+</ProductBuyingGuide>
+<section class="bx bx-wrap bx-compare" aria-labelledby="bx-other">
+<p class="bx-eyebrow">Compare silhouettes</p><h2 id="bx-other">Which set fits your collection?</h2>
+<div class="bx-options">
+<div class="bx-current"><img width="132" height="132" alt="BX6297 top with a contrast neckline and matching Cocoa Brown leggings" loading="lazy" src="/images/products/BX6297+CK6007/cocoa-brown.webp"/><div><small>THIS SET</small><h3>Double straps</h3><p>BX6297+CK6007 pairs a layered neckline and low scoop back with ankle-length leggings.</p></div></div>
+<a href="/products/8656/"><img width="132" height="132" alt="Style 8656 tank with crossed straps at the back" loading="lazy" src={crossBack.image}/><div><small>8656 &nbsp; ↗</small><h3>Crossed straps</h3><p>Choose a strappy back and a longer tank for more coverage through the waist.</p></div></a>
+<a href="/products/tz2557-6/"><img width="132" height="132" alt="Halter tank and flare leggings from style TZ2557-6" loading="lazy" src="/images/products/desktop-stock/tz2557-6-seamless-flare-leggings-set.webp"/><div><small>TZ2557-6 &nbsp; ↗</small><h3>Halter and flare</h3><p>Choose a halter neckline, an open back and a wider hem on the leggings.</p></div></a>
+</div>
+<a href="/products/matching-sets/" class="bx-link">Browse all matching sets ↗</a></section>
+ </Fragment>
+</StyleBuyingGuide>
+<style>
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) {--plum:#5b416c;--mist:#f7f4f8;--navy:#13243b;--grey:#414f61;--rule:#d7dce3}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) :global([id]){scroll-margin-top:102px}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) :global(.facts .fibers) .fiber{display:block;line-height:1.45;font-size:14px}:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) :global(.facts .fibers) .fiber+.fiber{margin-top:8px}.fiber span{color:#526072;font-size:13px;display:block}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) :global(.facts .hint){font-size:13px;min-height:0!important}
+.bx-wrap{width:min(1240px,91%);margin-inline:auto}
+.bx{color:var(--navy);font-size:15px;line-height:1.68}
+.bx p{color:var(--grey);text-wrap:pretty;margin:0}
+.bx h2{font-size:clamp(28px,2.7vw,39px);line-height:1.14;letter-spacing:-.042em;text-wrap:balance;margin:12px 0 18px;font-weight:600}
+.bx h3{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.025em;margin:0 0 8px}
+.bx .bx-eyebrow,.bx .bx-num,.bx small{color:var(--plum);text-transform:uppercase;font-size:12px;line-height:1.5;font-weight:600;letter-spacing:.135em}
+.bx .bx-eyebrow:before{content:'';display:inline-block;width:24px;height:2px;background:#ad8643;margin:0 11px 4px 0}
+.bx .bx-link,:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .bx-jump a{color:var(--plum);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.bx a:focus-visible,:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .bx-jump a:focus-visible,.bx :is(textarea,select,summary,button):focus-visible{outline:3px solid #986520;outline-offset:4px}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .bx-jump{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-block:1px solid #e2dce7;margin-top:0}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .bx-jump a{font-size:13px;text-decoration:none}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .bx-jump a:hover{text-decoration:underline}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .bx-jump span{color:#a78650;font-size:17px}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) :global(.lead){padding-bottom:38px}
+:global(.studio[data-inquiry-view-code="BX6297+CK6007"]) .wrap.bx-jump{margin-bottom:45px}
+.bx-review{background:var(--mist);padding-block:70px}
+.review-grid{display:grid;grid-template-columns: .87fr 1.13fr;gap:8%;align-items:center}
+.bx-inner{margin:0}.bx-inner a{border-radius:8px;background:#fff;display:block}.bx-inner img{width:100%;max-height:610px;object-fit:contain}
+.bx-inner figcaption{font-size:13px;color:#425269;margin-top:13px}
+.bx-checks{margin:24px 0 8px;counter-reset:checks}
+.bx-checks li{display:grid;grid-template-columns:33px 1fr;column-gap:12px;counter-increment:checks;border-top:1px solid #dbd5e0;padding:19px 0 16px}
+.bx-checks li:before{content:counter(checks,decimal-leading-zero);color:var(--plum);font-weight:600;font-size:14px}
+.bx-checks li :is(p,h3){grid-column:2}
+.bx-checks li h3{font-size:17px}
+.bx-checks li p{font-size:14px}
+.bx-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.bx-qa{display:grid;grid-template-columns: minmax(0, .72fr) minmax(0,1.28fr);gap:8%}
+.bx-qa{border-top:1px solid var(--rule);padding:66px 0 78px}
+.bx-qa .bx-link{margin-top:14px}.bx-qa details{margin:0;border-bottom:1px solid var(--rule)}
+.bx-qa summary{cursor:pointer;display:flex;gap:14px;align-items:center;justify-content:space-between;font-size:16px;font-weight:500;line-height:1.5;padding:18px 0}
+.bx-qa summary::-webkit-details-marker{display:none}.bx-qa summary:after{content:'+';color:var(--plum);font-size:23px;line-height:1.25}.bx-qa details[open] summary:after{content:'−'}
+.bx-qa details p{max-width:65ch;margin:0 25px 20px 0}
+.bx-compare{padding-block:70px}
+.bx-options{margin:32px 0 14px;gap:18px}
+.bx-options>*{display:flex;align-items:center;gap:16px;border-top:1px solid var(--rule);padding:18px 0}
+.bx-options img{display:block;width:32%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:4px}
+.bx-options h3{margin:4px 0;font-size:17px}.bx-options a:hover h3{text-decoration:underline}.bx-options p{font-size:13px;line-height:1.6}
+.bx-options small{font-size:11px;letter-spacing:.08em}
+.bx-inner a{position:relative}
+.bx-inner a span{position:absolute;right:12px;bottom:12px;background:white;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:20px;box-shadow:0 1px 5px #10203624}
+.bx-inner img{margin-inline:auto}.wrap.bx-jump{width:min(1240px,91%);margin-inline:auto}
+@media(max-width:1080px){.bx-wrap{width:91%}.bx-options>*{display:block}.bx-options img{width:156px;margin-bottom:12px}.review-grid,.bx-qa{gap:4%}}
+@media(max-width:840px){
+ .bx-wrap,.wrap.bx-jump{width:min(620px,100% - 40px)}
+ :global(.studio) .wrap.bx-jump{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:22px}
+ :global(.studio) .bx-jump a{font-size:13px;justify-content:space-between}
+ .bx-review,.bx-qa,.bx-compare{padding-block:42px}
+ .review-grid,.bx-qa,.bx-options{display:grid;grid-template-columns:100%;gap:22px}
+ .bx-inner{max-width:370px;justify-self:center}.bx-answers details:first-child{border-top:1px solid var(--rule)}
+ .bx-qa summary{font-size:15px}.bx-options{gap:0}.bx-options>*{display:flex}.bx-options img{width:30%;margin-bottom:0}
+ .bx h2{font-size:27px}.bx-checks li{grid-template-columns:24px 1fr;gap:4px 10px}.bx-checks li h3{margin-bottom:4px}
+ .bx .bx-eyebrow{font-size:11px;letter-spacing:.075em}.bx-checks{margin:15px 0 0}
+}
+@media(max-width:370px){.bx-wrap,.wrap.bx-jump{width:calc(100% - 30px)}.bx-options img{width:27%}}
+</style>

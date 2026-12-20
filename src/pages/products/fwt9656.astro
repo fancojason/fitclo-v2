@@ -26,10 +26,21 @@ const details=[
  ['side-pocket-and-cuff','Side pocket and cuff','The pocket opens at the side. Elastic gathers the sleeve at the wrist.'],
  ['drawcord-hem','Adjustable hem','A cord and toggle let the wearer gather the lower edge.']
 ].map(([file,title,caption])=>({src:'/images/products/FWT9656/'+file+'.webp',title,caption,alt:'FWT9656 in Berry Rose · '+title+' · '+caption}));
+const modelViews=[
+ ['dark-coffee-angle','Dark Coffee · Angled view','Dark Coffee gingham track jacket with the collar open and hands in the side pockets'],
+ ['berry-rose-open','Berry Rose · Unzipped, jacket only','Berry Rose track jacket worn open over a coordinating top and pants'],
+ ['black-front','Black · Front view, jacket only','Black jacket with a white and black check band, worn with wide-leg pants'],
+ ['indigo-three-quarter','Indigo · Three-quarter view','Indigo jacket seen at an angle, with dropped shoulders and gathered sleeves'],
+ ['berry-rose-back','Berry Rose · Back view','Solid Berry Rose back, raised collar and gathered jacket hem'],
+ ['burgundy-front','Burgundy · Open collar','Burgundy jacket showing the gingham collar facing and matching chest band']
+].map(([file,label,alt])=>({
+ src:'/images/products/FWT9656/'+file+'.webp',
+ thumb:'/images/products/FWT9656/'+file+'-thumb.webp',
+ alt:'FWT9656 · '+alt,label
+}));
 const gallery=[
  {src:image,alt:product.imageAlt,label:'AI-assisted cover · Burgundy front and Indigo back'},
- {...details[0],label:'Berry Rose · Gingham front panel'},
- {...details[4],label:'Berry Rose · Hem drawcord and toggle'},
+ ...modelViews,
  {...fixedProductGalleryImages[0],label:'Branding examples · Check placement on FWT9656'},
  {...fixedProductGalleryImages[1],label:'Fitclo warehouse · Confirm stock and dispatch timing'}
 ];
@@ -54,7 +65,7 @@ const crumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListEl
    <div class="gallery">
     <div class="stage"><a href={image} data-expand aria-label="Enlarge selected jacket view"><img src={image} alt={gallery[0].alt} id="hero-photo" width="1254" height="1254" fetchpriority="high"/><span aria-hidden="true">+</span></a></div>
     <div class="rail" role="group" aria-label="Jacket and service photos">
-     {gallery.map((pic,i)=><a href={pic.src} data-photo data-label={pic.label} aria-label={pic.label} aria-current={i===0?'true':'false'}><img src={pic.src} alt={pic.alt} width="80" height="80" {...productThumbnail(pic.src)}/></a>)}
+     {gallery.map((pic,i)=><a href={pic.src} data-photo data-label={pic.label} aria-label={pic.label} aria-current={i===0?'true':'false'}><img src={'thumb' in pic ? pic.thumb : pic.src} alt={pic.alt} width="80" height="80" {...productThumbnail(pic.src)}/></a>)}
     </div>
     <p class="caption" id="caption" aria-live="polite">{gallery[0].label}</p>
    </div>
@@ -126,6 +137,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('a[href="/inquiry/"],a[href="/inquiry/#inquiry-form"]').forEach(a=>a.href=sticky.href);
  function show(link){
    hero.src=stage.href=link.href;
+   if(link.parentElement.scrollWidth>link.parentElement.clientWidth)link.scrollIntoView({block:'nearest',inline:'nearest'});
    hero.alt=link.dataset.alt||link.querySelector('img').alt;
    cap.textContent=link.dataset.label;
    views.forEach(a=>a.setAttribute('aria-current',a===link?'true':'false'));
@@ -177,14 +189,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  h1,h2{letter-spacing:-.042em;line-height:1.13;text-wrap:balance}
  h1{font-size:clamp(34px,3.05vw,45px);margin-top:17px}
  h2{font-size:clamp(29px,2.7vw,40px);margin:13px 0}
- .gallery{grid-row:1/3;grid-column:1;min-width:0;display:grid;grid-template-columns:12.3% 1fr;gap:13px 2.6%}
+ .gallery{grid-row:1/3;grid-column:1;min-width:0;display:grid;grid-template-columns:8.65% 1fr;gap:13px 2.2%}
  .stage{grid-column:2;grid-row:1;aspect-ratio:1;min-width:0;background:#f2f2f0;border-radius:6px;overflow:hidden}
  [data-expand]{display:block;position:relative;cursor:zoom-in}
  .stage a,.stage img,.photos a img,.rail img{width:100%;height:100%;object-fit:contain}
  .stage a{position:relative}
  [data-expand] span{position:absolute;display:grid;place-items:center;width:40px;height:40px;bottom:16px;right:16px;border-radius:50%;background:#fffffff2;color:var(--ink);font-size:22px;box-shadow:0 1px 6px #14213b14}
  [data-expand]:hover span{color:white;background:var(--ink)}
- .rail{grid-column:1;grid-row:1;flex-direction:column;gap:12px}
+ .rail{grid-column:1;grid-row:1;flex-direction:column;gap:6px;justify-content:space-between;min-width:0}
  .rail a{display:block;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:#f6f6f5;border:1px solid var(--line);border-radius:5px}
  .rail a img{position:absolute;inset:0}
  .rail a[aria-current=true],.rail a:hover{outline:2px solid var(--ink);outline-offset:2px}
@@ -257,8 +269,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   .lead{column-gap:4%;grid-template-columns:1fr 1fr}
   .gallery{grid-template-columns:1fr;gap:13px}
   .stage,.caption{grid-column:1}
-  .rail{grid-row:2;flex-direction:row;gap:10px}
-  .rail a{max-width:75px;flex:1}
+  .rail{grid-row:2;flex-direction:row;gap:8px;overflow-x:auto;padding:4px;justify-content:flex-start;scroll-snap-type:x proximity}
+  .rail a{max-width:68px;flex:0 0 clamp(54px,15vw,68px);scroll-snap-align:center}
   .chapter>p{max-width:45%}
   .primary,.secondary{padding-inline:12px;gap:8px;font-size:15px}
   .swatches{gap:8px}.chip{padding-inline:12px}
@@ -274,8 +286,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   .kicker span{padding-left:9px}
   .crumb{font-size:12px;gap:9px;height:48px}
   .gallery{gap:11px}
-  .rail{gap:10px;justify-content:center}
-  .rail a{max-width:76px}
+  .rail{gap:8px}
   .caption{font-size:11.5px;justify-content:center}
   .intro{margin-top:0;font-size:15px}
   .swatches{margin:17px 0}.chip{font-size:14px;padding:7px 12px}.chip span{width:17px;height:17px}

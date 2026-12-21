@@ -1,7 +1,7 @@
 ---
 import { productDetailLinks } from '../data/productDetailLinks';
 import type { CatalogProduct } from '../data/productCatalog';
-import { getWhatsAppUrl } from '../lib/whatsapp';
+import CatalogActions from './CatalogActions.astro';
 import StyleCodeCopy from './StyleCodeCopy.astro';
 
 interface Props {
@@ -12,7 +12,6 @@ interface Props {
 const { product, searchable = false } = Astro.props;
 // Use the same verified detail routes in both catalogs.
 const productDetailHref = productDetailLinks[product.id];
-const whatsappHref = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category });
 ---
 
 <article
@@ -36,11 +35,7 @@ const whatsappHref = getWhatsAppUrl({ productCode: product.styleCode, productNam
     </h3>
   </div>
   <StyleCodeCopy code={product.styleCode} />
-  <div class="mt-auto bg-white px-3 pb-4 pt-2 text-center">
-    <p class="mb-2 text-xs font-semibold text-[#545047]">Order reference · {product.moq}</p>
-    <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="flex min-h-11 items-center justify-center rounded-full bg-[#171717] text-sm font-bold text-white hover:bg-[#70551a]">Request a quote</a>
-    <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="catalog-chat-button inline-flex items-center justify-center text-sm font-bold text-[#156243] hover:underline">WhatsApp</a>
-  </div>
+  <CatalogActions product={product} />
 </article>
 
 <style>
@@ -60,8 +55,4 @@ const whatsappHref = getWhatsAppUrl({ productCode: product.styleCode, productNam
     -webkit-line-clamp: 2;
   }
 
-  .catalog-chat-button {
-    min-width: 118px;
-    min-height: 44px;
-  }
 </style>

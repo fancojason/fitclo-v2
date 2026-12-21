@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CatalogBrowser from '../components/CatalogBrowser.astro';
+import { catalogCopy } from '../lib/catalog-actions';
 import { productDetailLinks } from '../data/productDetailLinks';
 import { productCatalog } from '../data/productCatalog';
 
@@ -31,7 +32,7 @@ const productSchema = {
 
 <BaseLayout
   title="Wholesale Activewear Catalog | Leggings, Bras & Sets | Fitclo"
-  description="Compare wholesale sports bras, leggings and matching sets. Search by style code, check order minimums and request a multi-style quote from Fitclo."
+  description="Browse wholesale sports bras, leggings and matching sets. Search by style code and ask Fitclo about trial quantities, private labels or a multi-style quote."
   image="https://www.fitcloo.com/images/product-categories/showroom-wide.webp"
   structuredData={productSchema}
   autoArticleSchema={false}
@@ -46,7 +47,7 @@ const productSchema = {
       <div class="min-w-0 w-full max-w-[700px]">
         <p class="text-[11px] font-bold tracking-[0.22em] text-[#d8b456] font-['Century_Gothic',sans-serif]">FITCLO PRODUCT CATALOG</p>
         <h1 class="mt-5 text-[34px] font-bold leading-[1.04] text-white sm:text-[56px] lg:text-[64px] font-['Century_Gothic',sans-serif]">Wholesale activewear catalog</h1>
-        <p class="mt-6 max-w-[590px] text-[16px] leading-[1.75] text-white/85 md:text-[18px] font-['Century_Gothic',sans-serif]">Find a style by name or code. Compare order minimums and request a quote for your size and color mix.</p>
+        <p data-catalog-terms class="mt-6 max-w-[620px] text-[16px] leading-[1.65] text-white/85 md:text-[17px]">{catalogCopy.en.trial}</p>
         <div class="mt-6 flex flex-wrap gap-3">
           <a href="#catalog" class="rounded-full bg-[#d8b456] px-5 py-3 text-sm font-bold text-black">Find a style ↓</a>
           <a href="/inquiry/#bulk" class="rounded-full border border-white/50 px-5 py-3 text-sm font-bold text-white">Build a quote</a>

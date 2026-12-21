@@ -25,7 +25,12 @@
   // Keep the primary buying task and its form clear of floating controls.
   const small = matchMedia('(max-width: 1023px)');
   const visible = new Set();
-  const update = () => { controls.hidden = small.matches && visible.size > 0; };
+  // While browsing a grid, its own actions take priority over the floating pair.
+  const grids = new Set(Array.from(document.querySelectorAll('article.catalog-product'),
+    card => card.closest('li')?.parentElement ?? card.parentElement));
+  const update = () => {
+    controls.hidden = (small.matches && visible.size > 0) || [...visible].some(el => grids.has(el));
+  };
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -34,6 +39,7 @@
       }
       update();
     }, {rootMargin:'0px 0px -1px'});
+    grids.forEach(grid => observer.observe(grid));
     document.querySelectorAll('[data-home-hero], #inquiry-form, [data-product-inquiry-form], footer, main > section:first-child, [data-product-gallery], .product-detail-page h1, .inquiry-page').forEach(el=>observer.observe(el));
     small.addEventListener('change',update);
   }

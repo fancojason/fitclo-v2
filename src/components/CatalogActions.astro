@@ -1,0 +1,19 @@
+---
+import type { CatalogProduct } from '../data/productCatalog';
+import { catalogActions } from '../lib/catalog-actions';
+import '../styles/catalog-actions.css';
+
+interface Props {
+  product: CatalogProduct;
+  language?: 'en' | 'ru';
+}
+const { product, language = 'en' } = Astro.props;
+const actions = catalogActions(product, language);
+---
+<div class="catalog-actions">
+  {actions.note && <p>{actions.note}</p>}
+  <a class="catalog-chat-button" href={actions.chatHref} target="_blank" rel="noopener noreferrer"
+    aria-label={'WhatsApp · ' + product.styleCode}>WhatsApp</a>
+  <a class="catalog-quote-button" href={actions.quoteHref} aria-label={actions.request}
+    data-style-quote={language !== 'en' || undefined} data-english-quote={language === 'en' || undefined}>{actions.label}</a>
+</div>

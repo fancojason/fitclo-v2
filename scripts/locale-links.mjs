@@ -1,4 +1,6 @@
 import { buyerNavigation } from './buyer-navigation.mjs';
+import { productCatalog } from '../src/data/productCatalog.ts';
+import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +9,45 @@ const site = 'https://www.fitcloo.com';
 const names = { en: 'English', es: 'Español', de: 'Deutsch', ru: 'Русский', nl: 'Nederlands', 'pt-br': 'Português (Brasil)' };
 const alternate = /<link\b[^>]*\bhreflang="[^"]+"[^>]*>/gi;
 const locale = path => path.match(/^\/(es|de|nl|ru|pt-br)\//)?.[1] ?? 'en';
+
+const catalogByCode = new Map(productCatalog.map(product => [product.styleCode, product]));
+const actionStyles = readFileSync(new URL('../src/styles/catalog-actions.css', import.meta.url), 'utf8');
+
+// ES and DE include archived markup. Other mirrors inherit the English card
+// but remove its bulk form link. Restore one localized action row in both cases.
+function localizeCatalog(html, path) {
+  const lang = locale(path);
+  if (lang === 'en' || !html.includes('class="catalog-product ')) return html;
+  // Archived pages predate Astro's inline styles for the new action row.
+  if (!html.includes('class="catalog-actions"')) {
+    html = html.replace('</head>', () => '<style>' + actionStyles + '</style></head>');
+  }
+  if (path === '/' + lang + '/products/') {
+    const trial = catalogCopy[lang].trial;
+    html = html.replace(/(<h1\b[^>]*>[^<]+<\/h1>\s*(?:<a\b[^>]*>[^<]+<\/a>\s*)?<p\b[^>]*>)[^<]+<\/p>/, '$1' + trial + '</p>');
+    const description = {
+      nl: 'Zoek sportbeha’s, leggings en sets op artikelcode. Vraag Fitclo naar proeforders, private label en offertes voor meerdere modellen.',
+      'pt-br': 'Busque tops, leggings e conjuntos por código. Consulte a Fitclo sobre pedidos de teste, marca própria e cotações para vários modelos.',
+    }[lang];
+    if (description) {
+      html = html.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*"/g, '$1' + description + '"');
+    }
+  }
+  return html.replace(/<article\b([^>]*\bdata-wa-product-code="([a-zA-Z0-9+_. -]+)"[^>]*)>([\s\S]*?)<\/article>/g,
+    (original, attrs, sku, body) => {
+      if (!attrs.includes('class="catalog-product ') || body.includes('data-style-quote')) return original;
+      const product = catalogByCode.get(sku);
+      if (!product) throw Error('Missing catalog data for ' + sku + ' on ' + path);
+      const actions = catalogActions(product, lang);
+      const footer = /<div class="(?:catalog-actions|mt-auto bg-white px-3 pb-4 pt-2 text-center)"[^>]*>[\s\S]*?<\/div>\s*$/;
+      if (!footer.test(body)) throw Error('Missing catalog actions for ' + sku + ' on ' + path);
+      const row = '<div class="catalog-actions">' +
+        (actions.note ? '<p>' + actions.note + '</p>' : '') +
+        '<a class="catalog-chat-button" href="' + actions.chatHref.replaceAll('&', '&amp;') + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp · ' + sku + '">WhatsApp</a>' +
+        '<a class="catalog-quote-button" data-style-quote href="' + actions.quoteHref + '" aria-label="' + actions.request + '">' + actions.label + '</a></div>';
+      return '<article' + attrs + '>' + body.replace(footer, () => row) + '</article>';
+    });
+}
 
 // Run after all mirrors exist. The English page owns the mapping, including translated slugs.
 export function linkLocales(root) {
@@ -73,7 +114,7 @@ export function linkLocales(root) {
   for (const path of paths) {
     const file = join(root, path, 'index.html');
     const page = readFileSync(file, 'utf8');
-    const updated = buyerNavigation(page, path, paths, groups);
+    const updated = buyerNavigation(localizeCatalog(page, path), path, paths, groups);
     if (updated !== page) writeFileSync(file, updated);
   }
   return changed;

@@ -1,0 +1,56 @@
+.catalog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 10px 15px;
+}
+
+.catalog-actions p {
+  flex: 0 0 100%;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #545047;
+}
+
+.catalog-actions a {
+  --ink: #1c1c1c;
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 38px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--ink);
+  border-radius: 100px;
+  background: white;
+  color: var(--ink);
+  font: 500 13px/1.3 Poppins, Arial, sans-serif;
+  text-decoration: none;
+  transition: background-color .16s, color .16s;
+}
+
+.catalog-actions .catalog-chat-button { --ink: #116346; }
+.catalog-actions .catalog-chat-button::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M4 17a9.6 9.6 0 1 1 3.2 3L2 22z'/%3E%3Cpath d='M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1q-2-1-3-3l1-1L9 7z' fill='black' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+.catalog-actions a:focus-visible {
+  outline: 2px solid #a47712;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .catalog-actions a:hover { background: var(--ink); color: white; }
+}
+@media (pointer: coarse), (max-width: 1023px) {
+  .catalog-actions a { min-height: 44px; }
+}
+.ru-catalog .catalog-actions p { color: inherit; }

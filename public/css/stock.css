@@ -761,7 +761,23 @@ html:root body .fv-hero .fv-facts dt{color:#dcdee1}
 html:root body main .fv-hero .fv-facts dd strong{color:#dfbd78}
 html:root body main .fv-hero .fv-oem a{color:#dcdee2}
 html:root body a.quote-float{box-shadow:0 5px 19px #0003!important}
-html:root body :is(.quote-float,#wa-trigger,.floating-controls) :is(*,::after,::before),html:root body :is(.quote-float,#wa-trigger,.floating-controls){animation:none!important}
+html:root body .floating-controls .quote-float,
+html:root body .floating-controls .quote-float *{animation:none!important}
+@keyframes fitclo-wa-pulse {
+  0%,100%{box-shadow:0 0 0 0 rgb(37 211 102 / .5)}
+  70%{box-shadow:0 0 0 15px rgb(37 211 102 / 0)}
+}
+html:root body .floating-controls .whatsapp-float:focus-visible{outline:2px solid white;outline-offset:4px}
+@media (prefers-reduced-motion:no-preference){
+  html:root body .floating-controls .whatsapp-float{animation:fitclo-wa-pulse 2s ease infinite;transition:transform .3s ease}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  html:root body .floating-controls .whatsapp-float:hover{transform:scale(1.1) rotate(5deg)}
+  html:root body .floating-controls .whatsapp-float:hover .wa-img{animation:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html:root body .floating-controls :is(.whatsapp-float,.wa-img){animation:none!important;transform:none!important}
+}
 html:root body header a{transition-property:color,border-color,background-color!important}
 html:root body header .fc5-trigger>a,html:root body header nav>a:not(.quote-nav-button):not(:hover){color:#dedfe1}
 html:root:has(.fv-hero) body header nav>a[href="/"],html:root:has(.fv-hero) body header nav>a[href="/es/"]{color:#d7b768!important}
@@ -1078,3 +1094,20 @@ html:root body :is(#activewear-intelligence-v2,#intelligence,#wholesale-faq) p a
 }
 a.fc8-ref:focus-visible{outline:2px solid #d7b779;outline-offset:3px}
 :where(#ready-stock-catalog,#order-example,#wholesale-faq,#intelligence,#activewear-intelligence-v2,#ordering-guide,#rts-faq,#new-arrivals,#stock-edit){scroll-margin-top:84px}
+
+.fv-hero[data-home-hero] .fv-wall video{object-position:50% 50%}
+.fv-hero[data-home-hero].running .fv-wall:after{
+ background:linear-gradient(90deg,#05080d 0%,#060e19 32%,#071221f0 39%,#07122183 58%,#06112331 85%,#07122122),linear-gradient(0deg,#05090ed1,transparent 24%)
+}
+.fv-hero .fv-film{
+ position:absolute;z-index:2;right:clamp(32px,4vw,86px);bottom:118px;width:44px;height:44px;
+ border-radius:50%;border:1px solid #ffffff52;background:#070f1dd4;color:#f4d190;
+ display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,border-color .2s
+}
+.fv-hero .fv-film:is(:hover,:focus-visible){background:#101822;border-color:#ddbb76}
+.fv-hero .fv-film:focus-visible{outline:2px solid white;outline-offset:4px}
+.fv-hero .fv-film[hidden],.fv-hero.running .fv-start,.fv-hero:not(.running) .fv-stop{display:none}
+@media(max-width:760px){
+ .fv-hero[data-home-hero].running .fv-wall:after{background:linear-gradient(180deg,#03081111,transparent 35%,#060c17 99%)}
+ .fv-hero .fv-film{top:90px;right:5vw;bottom:auto}
+}

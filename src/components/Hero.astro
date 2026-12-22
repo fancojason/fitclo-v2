@@ -1,12 +1,13 @@
 ---
-
 const isSpanish = Astro.url.pathname.startsWith('/es/');
+const cover = '/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp';
 ---
-{isSpanish ? (
-<section class="fv-hero fv-es" data-home-hero aria-labelledby="fv-title">
+<section class={isSpanish ? 'fv-hero fv-es' : 'fv-hero'} data-home-hero aria-labelledby="fv-title">
   <div class="fv-wall">
-    <picture><source media="(max-width: 760px)" srcset="/images/product-categories/showroom-wide.webp"><img src="/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp" alt="Línea de producción de FITCLO en Guangzhou" fetchpriority="high" width="1600" height="898"></picture>
+    <img src={cover} alt={isSpanish ? 'Línea de producción de FITCLO en Guangzhou' : 'Activewear on the production line at FITCLO in Guangzhou'} fetchpriority="high" width="1600" height="898" />
+    <video id="fv-process" poster={cover} data-src="/videos/fitclo-factory.mp4" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture></video>
   </div>
+  {isSpanish ? (
   <div class="fv-bound">
     <div class="fv-intro">
       <div class="fv-signature"><span>Fábrica de ropa de yoga</span><i aria-hidden="true"></i><span>Guangzhou, China</span><i aria-hidden="true"></i><span>Desde 2010</span></div>
@@ -24,12 +25,7 @@ const isSpanish = Astro.url.pathname.startsWith('/es/');
       <p class="fv-oem">¿Tienes tu propio diseño? <a href="/es/oem-activewear-manufacturer/#inquiry-form">Producción OEM a medida<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></a></p>
     </div>
   </div>
-</section>
-) : (
-<section class="fv-hero" data-home-hero aria-labelledby="fv-title">
-  <div class="fv-wall">
-    <picture><source media="(max-width: 760px)" srcset="/images/product-categories/showroom-wide.webp"><img src="/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp" alt="Activewear on the production line at FITCLO in Guangzhou" fetchpriority="high" width="1600" height="898"></picture>
-  </div>
+  ) : (
   <div class="fv-bound">
     <div class="fv-intro">
       <div class="fv-signature"><span>Yoga Wear Factory</span><i aria-hidden="true"></i><span>Guangzhou, China</span><i aria-hidden="true"></i><span>Since 2010</span></div>
@@ -47,5 +43,83 @@ const isSpanish = Astro.url.pathname.startsWith('/es/');
       <p class="fv-oem">Have your own design? <a href="/oem-activewear-manufacturer/#inquiry">Explore full OEM customization<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></a></p>
     </div>
   </div>
+  )}
+  <button type="button" class="fv-film" aria-controls="fv-process" hidden
+    data-play={isSpanish ? 'Reproducir vídeo de la fábrica' : 'Play factory video'}
+    data-pause={isSpanish ? 'Pausar vídeo de la fábrica' : 'Pause factory video'}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+      <path class="fv-start" d="M7 4.5v15L20 12z" />
+      <path class="fv-stop" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+    </svg>
+  </button>
+  <script is:inline>
+    (() => {
+      const hero = document.currentScript.closest('[data-home-hero]');
+      const video = hero.querySelector('#fv-process');
+      const button = hero.querySelector('.fv-film');
+      const cover = hero.querySelector('.fv-wall img');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const connection = navigator.connection;
+      let choice = null;
+      let inView = false;
+      let coverShown = false;
+
+      function display(playing) {
+        hero.classList.toggle('running', playing);
+        button.setAttribute('aria-label', playing ? button.dataset.pause : button.dataset.play);
+      }
+
+      function automatic() {
+        return !reduced.matches && !connection?.saveData && !['2g', 'slow-2g'].includes(connection?.effectiveType);
+      }
+
+      function sync() {
+        const wanted = choice ?? (coverShown && automatic());
+        if (!wanted || !inView || document.hidden || video.error) {
+          video.pause();
+          display(false);
+          return;
+        }
+        if (!video.paused) return;
+        video.muted = true;
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+        video.play().catch(error => {
+          if (error.name === 'AbortError') return;
+          choice = false;
+          display(false);
+        });
+      }
+
+      display(false);
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        choice = video.paused;
+        sync();
+      });
+      video.addEventListener('playing', () => display(!video.paused));
+      video.addEventListener('pause', () => display(false));
+      video.addEventListener('error', () => {
+        display(false);
+        button.hidden = true;
+      });
+      document.addEventListener('visibilitychange', sync);
+      reduced.addEventListener?.('change', () => { choice = null; sync(); });
+      connection?.addEventListener?.('change', sync);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          sync();
+        }).observe(hero);
+      } else {
+        inView = true;
+      }
+      // Let the original cover paint before downloading the decorative video.
+      const ready = () => setTimeout(() => { coverShown = true; sync(); }, 2000);
+      if (cover.complete) ready();
+      else {
+        cover.addEventListener('load', ready, {once: true});
+        cover.addEventListener('error', ready, {once: true});
+      }
+    })();
+  </script>
 </section>
-)}

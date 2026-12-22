@@ -1,4 +1,4 @@
-import { stockLayout } from './stock-layout.mjs';
+import { stockLayout, stockAssets } from './stock-layout.mjs';
 import { buyerNavigation } from './buyer-navigation.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
@@ -52,6 +52,7 @@ function localizeCatalog(html, path) {
 
 // Run after all mirrors exist. The English page owns the mapping, including translated slugs.
 export function linkLocales(root) {
+  const assets = stockAssets(root);
   const read = file => readFileSync(join(root, file), 'utf8');
   const paths = new Set([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(m => new URL(m[1])).filter(url => url.origin === site && url.pathname.endsWith('/')).map(url => url.pathname));
@@ -115,7 +116,7 @@ export function linkLocales(root) {
   for (const path of paths) {
     const file = join(root, path, 'index.html');
     const page = readFileSync(file, 'utf8');
-    const updated = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths);
+    const updated = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths, assets);
     if (updated !== page) writeFileSync(file, updated);
   }
   return changed;

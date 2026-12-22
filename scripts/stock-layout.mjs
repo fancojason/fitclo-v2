@@ -1,5 +1,7 @@
 // Enhance the existing localized links after the legacy ES/DE templates and mirrors are resolved.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 const {footer, contact, home, icons} = JSON.parse(readFileSync(new URL('./stock-layout.json',import.meta.url),'utf8'));
 const order = ['matching-sets','sports-bras','leggings','gym-shorts','tank-tops','training-pants','jumpsuits','sports-dresses','sports-skirts','jackets','t-shirts'];
 const labels = {
@@ -40,11 +42,22 @@ function menu(header,language,paths) {
     .replace(/(<details class="buyer-menu"[\s\S]*?<nav[^>]*>)<a [^>]+>([^<]+)<\/a>/,(_,start,title)=>
       start+'<details class="fc5-fold"><summary>'+title+icons.down+'</summary><div>'+items+showAll+'</div></details>');
 }
-export function stockLayout(html,path,paths) {
+// Content-addressed URLs keep new markup in sync with its styles and behaviour.
+export function stockAssets(root) {
+  const emit = ext => {
+    const data = readFileSync(join(root, ext, 'stock.' + ext));
+    const version = createHash('sha256').update(data).digest('hex').slice(0, 12);
+    const path = ext + '/stock-' + version + '.' + ext;
+    writeFileSync(join(root, path), data);
+    return '/' + path;
+  };
+  return { css: emit('css'), js: emit('js') };
+}
+export function stockLayout(html,path,paths,assets) {
   const language=path.match(/^\/(es|de|nl|pt-br|ru)\//)?.[1] ?? 'en';
   const route=language==='en'?path:path.slice(language.length+1);
   const head='<link rel="preload" href="/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>'+
-    '<link rel="stylesheet" href="/css/stock.css"><script src="/js/stock.js" defer></script>';
+    '<link rel="stylesheet" href="'+assets.css+'"><script src="'+assets.js+'" defer></script>';
   html=html.replace('</head>',head+'</head>').replace(/<header\b[\s\S]*?<\/header>/,h=>menu(h,language,paths));
   html=html.replace(/<footer\b[^>]*>/,tag=>tag.replace('<footer','<footer data-stock-footer')+footer[language]);
   if(route==='/inquiry/' && contact[language]) {

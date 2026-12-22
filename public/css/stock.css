@@ -446,7 +446,7 @@ html:root body header .buyer-menu .fc5-fold div a{display:flex!important;align-i
 .fc5-fold a span{flex:0 0 40px;height:50px}
 /* Footer */
 .fc5-foot{background:#080b10;color:#fff;border-top:1px solid #e6c17355;position:relative;isolation:isolate;text-align:left}
-.fc5-atend :is(.floating-controls,.quote-float,#wa-trigger){visibility:hidden!important;pointer-events:none}
+.fc5-atend :is(.floating-controls,.quote-float,.floating-controls #wa-trigger){visibility:hidden!important;pointer-events:none}
 .fc5-invite{position:relative;background:#141a20;isolation:isolate;border-bottom:1px solid #ffffff20}
 .fc5-invite:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080e17fc 0%,#090e17e6 32%,#0b1018a6 61%,#05091293),url('/images/product-categories/product-catalog-showroom-hero-v2.webp') right 45%/cover no-repeat}
 .fc5-invite .fc5-bound{display:flex;align-items:center;justify-content:space-between;padding-block:62px;gap:40px}
@@ -639,7 +639,7 @@ html:root body header .buyer-menu details.fc5-fold .fc5-link:last-child{justify-
 html:root body header .buyer-menu>nav{padding-top:8px}
 .fc5-trigger .fc5-menu .fc5-dept .fc5-crop75,.fc5-cats .fc5-crop75{object-position:100% 38%;scale:1.23;transform-origin:86% 35%}
 :is(.fc5-dept,.fc5-cats,.fc5-fold) .fc5-crop78{object-position:2% 50%;scale:1.07;transform-origin:0 50%}
-.fc5-clean :is(.floating-controls,.quote-float,#wa-trigger){visibility:hidden!important;pointer-events:none}
+.fc5-clean :is(.floating-controls,.quote-float,.floating-controls #wa-trigger){visibility:hidden!important;pointer-events:none}
 @media(min-width:761px){
 }
 .fc5-ready{position:relative;background:#060b11;isolation:isolate;color:white;padding:143px 0 59px;overflow:hidden}
@@ -763,20 +763,67 @@ html:root body main .fv-hero .fv-oem a{color:#dcdee2}
 html:root body a.quote-float{box-shadow:0 5px 19px #0003!important}
 html:root body .floating-controls .quote-float,
 html:root body .floating-controls .quote-float *{animation:none!important}
+/* The same contact button moves into the top bar on smaller screens. */
 @keyframes fitclo-wa-pulse {
-  0%,100%{box-shadow:0 0 0 0 rgb(37 211 102 / .5)}
-  70%{box-shadow:0 0 0 15px rgb(37 211 102 / 0)}
+  0%{transform:scale(1);opacity:.75}
+  70%,100%{transform:scale(var(--wa-wave,1.52));opacity:0}
 }
-html:root body .floating-controls .whatsapp-float:focus-visible{outline:2px solid white;outline-offset:4px}
-@media (prefers-reduced-motion:no-preference){
-  html:root body .floating-controls .whatsapp-float{animation:fitclo-wa-pulse 2s ease infinite;transition:transform .3s ease}
+@keyframes fitclo-wa-beat {
+  0%,45%,100%{filter:brightness(1)}
+  12%{filter:brightness(1.13)}
+}
+@keyframes fitclo-wa-tilt {
+  0%,35%,100%{transform:rotate(0) scale(1)}
+  10%{transform:rotate(-8deg) scale(1.08)}
+  19%{transform:rotate(7deg) scale(1.06)}
+  27%{transform:rotate(-3deg) scale(1.02)}
+}
+html:root body .whatsapp-container{
+ isolation:isolate;line-height:1;flex:none;border-radius:50%
+}
+html:root body .whatsapp-container #wa-trigger {
+ position:relative;background:#25d366;box-shadow:0 0 0 4px #25d36638,0 3px 16px #001d1280;
+ transition:filter .2s;animation:none
+}
+html:root body .whatsapp-container #wa-trigger:focus-visible{outline:2px solid white;outline-offset:4px}
+html:root body .whatsapp-container #wa-trigger .wa-img {animation:none}
+@media (prefers-reduced-motion:no-preference) {
+ html:root body .whatsapp-container::before,html:root body .whatsapp-container::after{
+   content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;pointer-events:none;
+   background:#25d36673;box-shadow:inset 0 0 0 1px #52f493;
+   animation:fitclo-wa-pulse 2s ease-out infinite
+ }
+ html:root body .whatsapp-container::after{animation-delay:-1s}
+ html:root body .whatsapp-container #wa-trigger{animation:fitclo-wa-beat 2s ease-in-out infinite}
+ html:root body .whatsapp-container #wa-trigger .wa-img{animation:fitclo-wa-tilt 2s ease-in-out infinite}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  html:root body .floating-controls .whatsapp-float:hover{transform:scale(1.1) rotate(5deg)}
-  html:root body .floating-controls .whatsapp-float:hover .wa-img{animation:none}
+ html:root body .whatsapp-container #wa-trigger:hover{animation:none;transform:scale(1.08) rotate(4deg);filter:brightness(1.08)}
+ html:root body .whatsapp-container #wa-trigger:hover .wa-img{animation:none}
 }
-@media (prefers-reduced-motion:reduce){
-  html:root body .floating-controls :is(.whatsapp-float,.wa-img){animation:none!important;transform:none!important}
+@media (max-width:1023px){
+ html:root body .floating-controls:has(>.quote-float:only-child){justify-content:flex-end}
+ html:root body header .whatsapp-container{--wa-wave:1.39;position:relative;display:flex;width:44px;height:44px;pointer-events:auto;align-items:center;justify-content:center}
+ html:root body header>.whatsapp-container{position:absolute;right:168px;top:16px;padding:0}
+ html:root body header .whatsapp-container #wa-trigger{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;padding:0;border-radius:50%;border:0;box-shadow:0 0 0 3px #25d36629}
+ html:root body header .whatsapp-container #wa-trigger .wa-img{width:100%;height:100%;object-fit:contain}
+ html:root body header .whatsapp-container .wa-tooltip{display:none!important}
+ html:root body header .language-menu-slot:has(.whatsapp-container){display:flex;align-items:center;gap:14px}
+ html:root body header .language-menu-slot:has(.whatsapp-container) select{max-width:clamp(84px,calc(100vw - 216px),155px)}
+}
+@media(max-width:380px){
+ html:root body header>.whatsapp-container{right:158px}
+ html:root body header>.buyer-menu{right:102px}
+ html:root body header>.buyer-menu>nav{right:-90px}
+}
+@media(max-width:360px){
+ html:root body header>.whatsapp-container{right:152px}
+ html:root body header>.buyer-menu{right:96px}
+ html:root body header>.buyer-menu>nav{right:-84px}
+}
+@media(max-width:339px){
+ html:root body header:has(>.buyer-menu) .flex-shrink-0>a{transform-origin:left center;transform:scale(.82)}
+ html:root body header:has(.language-menu-slot)>div{padding-inline:12px}
 }
 html:root body header a{transition-property:color,border-color,background-color!important}
 html:root body header .fc5-trigger>a,html:root body header nav>a:not(.quote-nav-button):not(:hover){color:#dedfe1}
@@ -1099,15 +1146,6 @@ a.fc8-ref:focus-visible{outline:2px solid #d7b779;outline-offset:3px}
 .fv-hero[data-home-hero].running .fv-wall:after{
  background:linear-gradient(90deg,#05080d 0%,#060e19 32%,#071221f0 39%,#07122183 58%,#06112331 85%,#07122122),linear-gradient(0deg,#05090ed1,transparent 24%)
 }
-.fv-hero .fv-film{
- position:absolute;z-index:2;right:clamp(32px,4vw,86px);bottom:118px;width:44px;height:44px;
- border-radius:50%;border:1px solid #ffffff52;background:#070f1dd4;color:#f4d190;
- display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,border-color .2s
-}
-.fv-hero .fv-film:is(:hover,:focus-visible){background:#101822;border-color:#ddbb76}
-.fv-hero .fv-film:focus-visible{outline:2px solid white;outline-offset:4px}
-.fv-hero .fv-film[hidden],.fv-hero.running .fv-start,.fv-hero:not(.running) .fv-stop{display:none}
 @media(max-width:760px){
  .fv-hero[data-home-hero].running .fv-wall:after{background:linear-gradient(180deg,#03081111,transparent 35%,#060c17 99%)}
- .fv-hero .fv-film{top:90px;right:5vw;bottom:auto}
 }

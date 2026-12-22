@@ -1,3 +1,24 @@
+// Reuse the original, localized WhatsApp control so the product context and click handler follow it.
+document.addEventListener('DOMContentLoaded', () => {
+  const controls = document.querySelector('.floating-controls');
+  const contact = controls?.querySelector('.whatsapp-container');
+  const menu = document.querySelector('header > .buyer-menu');
+  const languages = document.querySelector('header .language-menu-slot');
+  if (!contact || (!menu && !languages)) return;
+  const compact = matchMedia('(max-width: 1023px)');
+  function placeContact() {
+    if (!compact.matches) {
+      if (contact.parentElement !== controls) controls.prepend(contact);
+    } else if (menu) {
+      menu.before(contact);
+    } else {
+      languages.prepend(contact);
+    }
+  }
+  placeContact();
+  compact.addEventListener('change', placeContact);
+});
+
 /* Keep the quote draft readable and editable. A request is never sent automatically. */
 document.addEventListener('DOMContentLoaded',()=>{
  const form=document.querySelector('#inquiry-form'),msg=form?.querySelector('#message'),ask=form?.querySelector('[data-weekly]');

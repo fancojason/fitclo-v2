@@ -44,13 +44,36 @@ const cover = '/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d
     </div>
   </div>
   )}
+  <style is:inline>
+    /* Keep the video control positioned even when a returning browser has old site CSS. */
+    .fv-hero .fv-film {
+      position:absolute;top:112px;right:clamp(26px,4vw,76px);z-index:2;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      height:46px;min-width:46px;padding:0 18px 0 13px;border-radius:30px;
+      color:#fff;background:rgba(6,12,20,.86);border:1px solid #ebca8cc2;
+      box-shadow:0 2px 14px #0004;font:inherit;font-size:15px;font-weight:650;
+      white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s
+    }
+    .fv-hero .fv-film svg {width:20px;height:20px;fill:#f4cf84}
+    .fv-hero .fv-film[hidden],.fv-hero.running .fv-film .fv-start,
+    .fv-hero:not(.running) .fv-film .fv-stop {display:none}
+    .fv-hero .fv-film:is(:focus-visible,:hover) {background:#080f19;border-color:#ffe8b8}
+    .fv-hero .fv-film:focus-visible {outline:2px solid white;outline-offset:4px}
+    @media (max-width:1023px) {
+      .fv-hero .fv-film {top:96px;right:5vw;padding:0}
+      .fv-hero .fv-film span {display:none}
+    }
+  </style>
   <button type="button" class="fv-film" aria-controls="fv-process" hidden
+    data-play-label={isSpanish ? 'Reproducir' : 'Play video'}
+    data-pause-label={isSpanish ? 'Pausar' : 'Pause video'}
     data-play={isSpanish ? 'Reproducir vídeo de la fábrica' : 'Play factory video'}
     data-pause={isSpanish ? 'Pausar vídeo de la fábrica' : 'Pause factory video'}>
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
       <path class="fv-start" d="M7 4.5v15L20 12z" />
       <path class="fv-stop" d="M5 4h5v16H5zM14 4h5v16h-5z" />
     </svg>
+    <span aria-hidden="true"></span>
   </button>
   <script is:inline>
     (() => {
@@ -67,6 +90,7 @@ const cover = '/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d
       function display(playing) {
         hero.classList.toggle('running', playing);
         button.setAttribute('aria-label', playing ? button.dataset.pause : button.dataset.play);
+        button.querySelector('span').textContent = playing ? button.dataset.pauseLabel : button.dataset.playLabel;
       }
 
       function automatic() {

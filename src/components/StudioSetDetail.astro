@@ -30,7 +30,7 @@ const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inL
  '@type':'Product','@id':url+'#product',url,sku,name,description:style.intro,
  category:'Women’s Yoga Sets',material:fabric,color:colors.map(c=>c.name),size:sizes,
  image:photos.map(pic=>origin+pic.src),additionalProperty:[
-  {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Catalog order reference',value:reference},
+  {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Ready-stock MOQ',value:reference},
   {'@type':'PropertyValue',name:'Set contents',value:style.group}
  ]}};
 const gallery=[
@@ -81,9 +81,9 @@ const gallery=[
       <div><dt>Set contents</dt><dd class="contents-label">{style.group}</dd></div>
       <div><dt>Main fabric</dt><dd>75% Nylon / 25% Spandex <small>(75% Polyamide / 25% Elastane)</small></dd></div>
       <div><dt>Sizes</dt><dd>{sizes.join(' · ')}</dd></div>
-      <div><dt>Catalog order reference</dt><dd><b>{reference}</b></dd></div>
+      <div><dt>Ready-stock MOQ</dt><dd><b>{reference}</b></dd></div>
      </dl>
-     <p class="terms">Ask us to confirm the minimum and stock for your color and size mix. {sku==='8656'?'Lining composition needs sample confirmation.':sku==='8650'?'The bra shown under the jacket is styling only.':''}</p>
+     <p class="terms">Send your colors and sizes to check stock. Branding is quoted separately. {sku==='8656'?'Lining composition needs sample confirmation.':sku==='8650'?'The bra shown under the jacket is styling only.':''}</p>
      <div class="actions">
       <a class="primary" data-english-quote href={quote}>Request a quote <span aria-hidden="true">↗</span></a>
       <a class="secondary" href={whatsapp} rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1q-2-1-3-3l1-1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
@@ -147,7 +147,7 @@ const gallery=[
     <p class="kicker">Wholesale &amp; samples</p>
     <h2 id="sample-title">Before you order {sku}</h2>
     {style.qa.map(([q,answer],i)=><details open={i===0}><summary>{q}</summary><p>{answer}</p></details>)}
-    <details><summary>Can I mix colors and sizes in 50 sets?</summary><p>Fitclo lists {reference} as a starting point. Each unit counts as a complete set. Send your quantity by color and size so we can check both pieces together. If the top and leggings need different sizes, ask about that pairing separately.</p></details>
+    <details><summary>Can I mix colors and sizes in 20 sets?</summary><p>Fitclo lists {reference} as a starting point. Each unit counts as a complete set. Send your quantity by color and size so we can check both pieces together. If the top and leggings need different sizes, ask about that pairing separately.</p></details>
     <details><summary>Can I order a sample with my logo?</summary><p>Send the artwork, requested placement, color, size and delivery country. {style.note} Ask for sample and freight costs, branding options, minimums and lead times before placing a bulk order.</p><a class="under" href="/private-label/">Explore private label options</a></details>
     <details><summary>What care instructions should I check?</summary><p>Hand wash separately, especially for the first wash of a dark shade. Check the care label on your sample before preparing retail instructions.</p><a href="/activewear-sampling-product-development/" class="under">Sampling and product development</a></details>
    </div>

@@ -1,26 +1,9 @@
 ---
-import { businessFacts } from '../data/businessFacts';
-const spanish = Astro.url.pathname === '/es/';
-const faqs = [
-  {
-    question: "What is the MOQ for custom activewear?",
-    answer: `${businessFacts.readyStock.trial} ${businessFacts.oem.moq}`
-  },
-  {
-    question: "Do you offer private label services?",
-    answer: "Yes, we are a leading manufacturer of private label activewear. We offer various logo options (heat transfer, silicone, woven), custom labels, and branded packaging to match your brand's requirements."
-  },
-  {
-    question: "Can I get a sample of my custom design?",
-    answer: "Absolutely. We provide both digital mockups and physical pre-production samples. This ensures your custom activewear meets your exact specifications before mass production."
-  },
-  {
-    question: "How long is shipping from your China factory?",
-    answer: `${businessFacts.oem.bulkProduction} ${businessFacts.readyStock.dispatch} ${businessFacts.shipping}`
-  }
-];
+import { getHomeFaq } from '../lib/home-faq';
+const isSpanish = Astro.url.pathname.startsWith('/es/');
+const spanish = isSpanish;
+const { lead, items: faqs } = getHomeFaq('C', isSpanish);
 ---
-
 <section id="wholesale-faq" class="py-24 bg-[#050505] text-white font-['Century_Gothic',sans-serif]">
   <div class="max-w-[1200px] mx-auto px-6">
     <!-- Header -->
@@ -47,9 +30,7 @@ const faqs = [
           <h3 class="text-[17px] md:text-[18px] font-bold mb-4 leading-tight group-hover:text-[#C9A84C] transition-colors">
             {faq.question}
           </h3>
-          <p class="text-[#888888] text-[14px] md:text-[15px] leading-[1.8]">
-            {faq.answer}
-          </p>
+          <p class="text-[#888888] text-[14px] md:text-[15px] leading-[1.8]" set:html={faq.answer} />
         </div>
       ))}
     </div>

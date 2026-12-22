@@ -39,7 +39,7 @@ const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inL
  '@type':'Product','@id':url+'#product',url,sku,name,description:style.intro,
  category:style.category,material:fabric||undefined,color:colors.map(c=>c.name),size:sizes,
  image:photos.map(pic=>origin+pic.src),additionalProperty:[
-  {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Catalog order reference',value:reference},
+  {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Ready-stock MOQ',value:reference},
   {'@type':'PropertyValue',name:unitLabel,value:style.group},
   ...fabrics.map(({name,value})=>({'@type':'PropertyValue',name,value}))
  ]}};
@@ -90,7 +90,7 @@ const gallery=[
       <div><dt>{unitLabel}</dt><dd class="contents-label">{style.group}</dd></div>
       <div><dt>{sku==='BX6297+CK6007'?'Fabric by piece':'Main fabric'}</dt><dd class="fibers"><slot name="materials">{fabric||'Confirm the blend for each piece'}{sku==='CK6188'&&<small>Percentages to be confirmed</small>}</slot></dd></div>
       <div><dt>Sizes</dt><dd>{sizes.join(' · ')}</dd></div>
-      <div><dt>Catalog order reference</dt><dd><b>{reference}</b></dd></div>
+      <div><dt>Ready-stock MOQ</dt><dd><b>{reference}</b></dd></div>
      </dl>
      <p class="terms"><slot name="terms">Confirm the minimum and current stock for your color and size mix.{isSet?' Each set counts as one complete outfit.':''}</slot></p>
      <div class="actions">

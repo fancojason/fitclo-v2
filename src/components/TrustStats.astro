@@ -3,7 +3,7 @@ const stats = [
   { value: "8+", label: "Years Export Experience" },
   { value: "1000+", label: "Styles Available" },
   { value: "50+", label: "Countries Served" },
-  { value: "7 Days", label: "Ready To Ship" }
+  { value: Astro.url.pathname.startsWith("/es/") ? "2–3 días" : "2–3 days", label: Astro.url.pathname.startsWith("/es/") ? "Salida habitual · stock confirmado sin marca" : "Typical dispatch · confirmed unbranded stock" }
 ];
 ---
 

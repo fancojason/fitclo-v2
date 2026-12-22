@@ -1,0 +1,9 @@
+---
+
+const isSpanish = Astro.url.pathname.startsWith('/es/');
+---
+{isSpanish ? (
+<dialog id="fc5-inspect" aria-labelledby="fc5-name"><div class="fc5-inside"><button type="button" class="fc5-close" aria-label="Cerrar" autofocus><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img alt="" class="fc5-large"><div class="fc5-data"><div class="fc5-info"></div><h2 id="fc5-name"></h2><div class="fc5-detailed"></div><p class="fc5-help">Pide una muestra o consulta opciones de logo, etiquetas y bolsas. Confirmamos colores y tallas antes de tu pedido.</p><div class="fc5-modal-buy"></div></div></div></dialog>
+) : (
+<dialog id="fc5-inspect" aria-labelledby="fc5-name"><div class="fc5-inside"><button type="button" class="fc5-close" aria-label="Close" autofocus><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img alt="" class="fc5-large"><div class="fc5-data"><div class="fc5-info"></div><h2 id="fc5-name"></h2><div class="fc5-detailed"></div><p class="fc5-help">Request a sample or ask about logos, care labels and custom bags. We’ll confirm colors and sizes before you order.</p><div class="fc5-modal-buy"></div></div></div></dialog>
+)}

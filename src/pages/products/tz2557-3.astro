@@ -24,13 +24,13 @@ const facts = [
   ['Fabric', '90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex); seamless knitted nylon-spandex fabric'],
   ['Sizes', 'S / M / L / XL'],
   ['Colors shown', colors.join(' / ')],
-  ['Stock & MOQ', 'Ready stock; 50 sets'],
+  ['Stock & MOQ', 'Ready stock; 20 sets'],
   ['Features', 'Breathable, Quick Dry, Lightweight'],
 ];
 const specifications = [
   ['Model', sku, 'Set includes', 'Halter sports bra + flare pants'],
   ['Fabric', '90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex), seamless knitted nylon-spandex fabric', 'Feature', 'Breathable, Quick Dry, Lightweight'],
-  ['Sizes', 'S / M / L / XL', 'MOQ', '50 sets'],
+  ['Sizes', 'S / M / L / XL', 'MOQ', '20 sets'],
   ['Bra', 'Halter strap, open back and removable padding shown in the supplied product guide', 'Pants', 'High-waist waistband and flared leg'],
   ['Colors', colors.join(', '), 'Stock', 'Ready stock; confirm current color and size availability'],
 ];
@@ -39,19 +39,19 @@ const faqs = [
   ['Is the bra backless?', 'The halter bra has an open-back design with a narrow back strap, as shown in the product images. Ask for a sample to assess support and coverage for your intended use; no high-impact support rating is specified.'],
   ['Are the pants flared or straight?', 'They are high-waist flare pants: the leg widens toward the hem. The color chart shows Pink Drink, Graish Blue, Delicate Red, Date Brown and Black.'],
   ['What fabric and sizes are specified?', 'The supplied specification is 90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex) seamless knitted nylon-spandex fabric in S, M, L and XL. The listed features are Breathable, Quick Dry and Lightweight.'],
-  ['What is the wholesale minimum order?', 'The ready-stock MOQ is 50 sets. Send your preferred colors, size breakdown and destination so Fitclo can confirm current availability and a quote.'],
+  ['What is the wholesale minimum order?', 'The ready-stock MOQ is 20 sets. Send your preferred colors, size breakdown and destination so Fitclo can confirm current availability and a quote.'],
 ];
 const productSchema = {
   '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product',
   name: productName, sku, mpn: sku, url,
-  description: 'TZ2557-3 two-piece seamless knit yoga set with a backless halter sports bra and high-waist flare pants. 90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex); sizes S, M, L, XL; wholesale MOQ 50 sets.',
+  description: 'TZ2557-3 two-piece seamless knit yoga set with a backless halter sports bra and high-waist flare pants. 90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex); sizes S, M, L, XL; wholesale MOQ 20 sets.',
   image: images.slice(0, 3).map(({ src }) => 'https://www.fitcloo.com' + src),
   brand: { '@type': 'Brand', name: 'Fitclo' }, category: 'Matching Sets / Yoga Sets',
   material: '90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex), seamless knitted nylon-spandex fabric',
   size: ['S', 'M', 'L', 'XL'], color: colors,
   additionalProperty: [
     { '@type': 'PropertyValue', name: 'Feature', value: 'Breathable, Quick Dry, Lightweight' },
-    { '@type': 'PropertyValue', name: 'MOQ', value: '50 sets' },
+    { '@type': 'PropertyValue', name: 'MOQ', value: '20 sets' },
   ],
 };
 const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -65,7 +65,7 @@ const whatsappUrl = getWhatsAppUrl({ productCode: sku, productName });
 
 <BaseLayout whatsappProductCode={sku} whatsappProductName={productName}
   title="Backless Halter Bra & Flare Pants Set TZ2557-3 | Wholesale Fitclo"
-  description="TZ2557-3 seamless knitted halter sports bra and high-waist flare pants set. 90% polyamide/10% elastane, S–XL, ready stock, MOQ 50 sets. Request a wholesale quote."
+  description="TZ2557-3 seamless knitted halter sports bra and high-waist flare pants set. 90% polyamide/10% elastane, S–XL, ready stock, MOQ 20 sets. Request a wholesale quote."
   canonicalURL={url}
   image={'https://www.fitcloo.com' + images[0].src}
   structuredData={[productSchema, breadcrumbSchema, faqSchema]}
@@ -143,7 +143,7 @@ const whatsappUrl = getWhatsAppUrl({ productCode: sku, productName });
         <label class="text-[12px] font-bold">BUSINESS EMAIL<input name="email" type="email" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold">WHATSAPP / PHONE<input name="phone" type="tel" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold">COUNTRY / REGION<input name="country" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
-        <label class="text-[12px] font-bold">ESTIMATED QUANTITY<input name="quantity" placeholder="For example: 50 sets" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
+        <label class="text-[12px] font-bold">ESTIMATED QUANTITY<input name="quantity" placeholder="For example: 20 sets" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold sm:col-span-2">COLORS & SIZES<input name="colors_sizes" placeholder="Preferred colors and size mix" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold sm:col-span-2">MESSAGE<textarea name="message" rows="4" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white"></textarea></label>
         <button type="submit" class="min-h-12 bg-[#d8b456] px-5 py-3 text-[13px] font-bold text-[#101010] sm:col-span-2">Send Product Inquiry</button>

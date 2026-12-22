@@ -13,7 +13,7 @@ const { market } = Astro.props as { market: (typeof spanishMarketLandingPages)[n
 const pageUrl = `https://www.fitcloo.com/es/wholesale-to/${market.slug}/`;
 const whatsappUrl = getWhatsAppUrl({ customMessage: market.message });
 const faq = [
-  ['¿Cuál es el pedido mínimo para los modelos en stock?', 'Unos 50 conjuntos o 50 prendas por modelo son una referencia habitual. Para algunas referencias se pueden consultar pruebas desde 20 prendas por modelo, siempre sujetas al stock. Los conjuntos se cuentan por conjuntos. Los requisitos de marca y de OEM se confirman por separado.'],
+  ['¿Cuál es el pedido mínimo para los modelos en stock?', 'El pedido mínimo en stock es de 20 conjuntos o 20 prendas individuales por modelo. Confirmamos los colores y las tallas disponibles antes del pedido. Puedes añadir tu logo, etiquetas de lavado y bolsas personalizadas. Los mínimos y plazos de personalización se cotizan aparte.'],
   ...market.questions,
 ];
 const structuredData = [

@@ -1,3 +1,4 @@
+import { stockLayout } from './stock-layout.mjs';
 import { buyerNavigation } from './buyer-navigation.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
@@ -114,7 +115,7 @@ export function linkLocales(root) {
   for (const path of paths) {
     const file = join(root, path, 'index.html');
     const page = readFileSync(file, 'utf8');
-    const updated = buyerNavigation(localizeCatalog(page, path), path, paths, groups);
+    const updated = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths);
     if (updated !== page) writeFileSync(file, updated);
   }
   return changed;

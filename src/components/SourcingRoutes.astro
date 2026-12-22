@@ -1,20 +1,25 @@
 ---
 const es = Astro.url.pathname.startsWith('/es/');
+const icons = [
+  "<svg class=\"fc5-i\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7.5 12 3l9 4.5v10l-9 4.5-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v10M7.5 5.25l9 4.5v4\"/></svg>",
+  "<svg class=\"fc5-i\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 3.5h9l9 9-9 9-9-9z M9.9 8.4A1.5 1.5 0 1 1 6.9 8.4a1.5 1.5 0 0 1 3 0Z\"/></svg>",
+  "<svg class=\"fc5-i\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5 5 5M4 19l.9-4.4L17.4 2.1a1 1 0 0 1 1.4 0l3.1 3.1a1 1 0 0 1 0 1.4L9.4 19.1 4 20Zm9 2h8M3 3h6M3 3v6\"/></svg>"
+];
 const routes = es ? [
-  ['Stock disponible', 'Consulta existencias por modelo y talla.', '/es/ready-stock-activewear/'],
-  ['Marca privada', 'Confirma las etiquetas, el logotipo y el embalaje.', '/es/private-label-activewear/'],
-  ['Fabricación a medida', 'Solicita una muestra antes de producir.', '/es/oem-activewear-manufacturer/'],
+  [  "Stock disponible",  "Desde 20 conjuntos o prendas por modelo.",  "/es/ready-stock-activewear/"],
+  [  "Marca privada",  "Añade tu logo, etiquetas de lavado y bolsas.",  "/es/private-label-activewear/"],
+  [  "Fabricación a medida",  "Envíanos tu diseño para un presupuesto OEM.",  "/es/oem-activewear-manufacturer/"],
 ] : [
-  ['Ready stock', 'Check colors, size runs and trial quantities.', '/ready-to-ship/'],
-  ['Private label', 'Confirm artwork, labels and packaging.', '/private-label/'],
-  ['Custom production', 'Review sampling and quality checks.', '/manufacturing-quality-evidence/'],
+  [  "Ready stock",  "Start at 20 sets or 20 pieces per style.",  "/ready-to-ship/"],
+  [  "Private label",  "Add your logo, care labels and branded bags.",  "/private-label/"],
+  [  "Custom production",  "Send your design for an OEM quote.",  "/manufacturing-quality-evidence/"],
 ];
 ---
-<section aria-label={es ? 'Opciones de compra' : 'Sourcing options'} class="border-y border-white/15 bg-[#101113]">
+<section aria-label={es ? 'Opciones de compra' : 'Sourcing options'} id="sourcing" class="r6-options border-y border-white/15 bg-[#101113]">
   <div class="mx-auto grid max-w-[1440px] divide-y divide-white/15 px-6 py-3 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-7">
     {routes.map(([title,copy,url], index) => (
       <a href={url} class="group flex items-center gap-4 py-5 md:px-7">
-        <span aria-hidden="true" class="text-sm font-bold text-[#dbb866]">0{index+1}</span>
+        <span aria-hidden="true" class="text-sm font-bold text-[#dbb866]"><span class="r6-number">0{index+1}</span><Fragment set:html={icons[index]} /></span>
         <div class="flex-1">
           <h2 class="text-lg font-semibold text-white group-hover:text-[#dbb866]">{title}</h2>
           <p class="mt-1 text-sm text-white/75">{copy}</p>

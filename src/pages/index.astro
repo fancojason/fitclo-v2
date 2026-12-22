@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import StockSelection from '../components/StockSelection.astro';
+import StockExample from '../components/StockExample.astro';
+import StockQuickView from '../components/StockQuickView.astro';
 import Hero from '../components/Hero.astro';
 import LiveProduction from '../components/LiveProduction.astro';
 import Stats from '../components/Stats.astro';
@@ -25,9 +28,9 @@ import ActivewearGuides from '../components/ActivewearGuides.astro';
 import { getAlternateLinks } from '../i18n/routes';
 ---
 
-<BaseLayout 
+<BaseLayout
   title="Private Label Activewear Manufacturer in China | Fitclo"
-  description="Source leggings, sports bras and yoga sets from Guangzhou. Compare ready-stock trials, private labels and custom production. Request samples and wholesale pricing."
+  description="Guangzhou activewear manufacturer since 2010. Order wholesale yoga wear from 20 sets or 20 pieces per style. Explore 1,000+ styles, weekly arrivals and custom branding."
   preloadImage="/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp"
   alternateLinks={getAlternateLinks('/', '/es/')}
 >
@@ -59,13 +62,15 @@ import { getAlternateLinks } from '../i18n/routes';
     ]
   </script>
   <Hero />
+  <StockSelection />
   <SourcingRoutes />
   <LiveProduction />
 
   <Stats />
-  
+
   <ProductGrid />
   <WholesaleSolutions />
+  <StockExample />
   <SampleCTA />
   <BrandingOptions />
   <FactoryAdvantage />
@@ -86,20 +91,20 @@ import { getAlternateLinks } from '../i18n/routes';
           <a class="text-[#edcb86] underline underline-offset-4" href="/manufacturing-quality-evidence/">See how to compare factory samples and repeat lots →</a>
         </p>
       </div>
-      
+
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div class="space-y-6">
           <div class="rounded-2xl overflow-hidden aspect-video bg-gray-900 shadow-xl">
-            <video data-lazy-factory autoplay muted loop playsinline preload="none" poster="/images/sewing-1-poster.webp" class="w-full h-full object-cover">
+            <video data-lazy-factory muted playsinline preload="none" poster="/images/sewing-1-poster.webp" class="w-full h-full object-cover">
               <source data-src="/videos/sewing-1.mp4" type="video/mp4" />
             </video>
           </div>
           <p class="text-[11px] font-bold tracking-widest text-[#C9A84C] uppercase font-['Century_Gothic',sans-serif]">Sewing Department</p>
         </div>
-        
+
         <div class="space-y-6">
           <div class="rounded-2xl overflow-hidden aspect-video bg-gray-900 shadow-xl">
-            <video data-lazy-factory autoplay muted loop playsinline preload="none" poster="/images/cutting-1-poster.webp" class="w-full h-full object-cover">
+            <video data-lazy-factory muted playsinline preload="none" poster="/images/cutting-1-poster.webp" class="w-full h-full object-cover">
               <source data-src="/videos/cutting-1.mp4" type="video/mp4" />
             </video>
           </div>
@@ -108,7 +113,7 @@ import { getAlternateLinks } from '../i18n/routes';
 
         <div class="space-y-6 lg:row-span-2">
           <div class="rounded-2xl overflow-hidden h-full bg-gray-900 shadow-xl min-h-[400px]">
-            <video data-lazy-factory autoplay muted loop playsinline preload="none" class="w-full h-full object-cover">
+            <video data-lazy-factory muted playsinline preload="none" class="w-full h-full object-cover">
               <source data-src="/videos/warehouse.mp4" type="video/mp4" />
             </video>
           </div>
@@ -117,7 +122,7 @@ import { getAlternateLinks } from '../i18n/routes';
 
         <div class="space-y-6">
           <div class="rounded-2xl overflow-hidden aspect-video bg-gray-900 shadow-xl">
-            <video data-lazy-factory autoplay muted loop playsinline preload="none" class="w-full h-full object-cover">
+            <video data-lazy-factory muted playsinline preload="none" class="w-full h-full object-cover">
               <source data-src="/videos/sewing-2.mp4" type="video/mp4" />
             </video>
           </div>
@@ -126,7 +131,7 @@ import { getAlternateLinks } from '../i18n/routes';
 
         <div class="space-y-6">
           <div class="rounded-2xl overflow-hidden aspect-video bg-gray-900 shadow-xl">
-            <video data-lazy-factory autoplay muted loop playsinline preload="none" class="w-full h-full object-cover">
+            <video data-lazy-factory muted playsinline preload="none" class="w-full h-full object-cover">
               <source data-src="/videos/cutting-2.mp4" type="video/mp4" />
             </video>
           </div>
@@ -155,11 +160,8 @@ import { getAlternateLinks } from '../i18n/routes';
       </div>
     </div>
   </nav>
-  
+
   <InquiryForm />
   <ActivewearGuides />
+  <StockQuickView />
 </BaseLayout>
-
-<script>
-  import "../lib/lazy-factory-videos";
-</script>

@@ -63,7 +63,7 @@ export const spanishProducts = [
       ['¿Qué incluye TZ4510-14?', 'El conjunto incluye chaqueta ajustada con cremallera, sujetador deportivo y leggings de cintura alta.'],
       ['¿Qué composición se publica?', 'La composición indicada es Naked Feel 78% Nylon / 22% Spandex.'],
       ['¿Qué detalles tiene la chaqueta?', 'Las imágenes muestran cuello alto, cremallera delantera, bolsillo con cremallera y puños con abertura para el pulgar.'],
-      ['¿El MOQ se aplica a cada prenda?', 'El MOQ publicado es 50 Sets: corresponde al conjunto. Para cualquier solicitud de prendas por separado, consulta las condiciones con Fitclo.'],
+      ['¿El MOQ se aplica a cada prenda?', 'El MOQ publicado es 20 Sets: corresponde al conjunto. Para cualquier solicitud de prendas por separado, consulta las condiciones con Fitclo.'],
     ],
     missing: ['GSM', 'Medidas por prenda y talla', 'Condiciones de suministro de piezas individuales'],
   },
@@ -185,7 +185,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/3708/",
     "sizes": "4, 6, 8, 10; personalización previa consulta",
     "colors": "Soft White, Burgundy, Olive Green, Prussian Blue, Chocolate Brown, Corn Yellow, Moon Gray, Pure Blue and Black",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/3708/square-neck-tank-running-shorts-set-3708.webp",
@@ -238,7 +238,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/0636/",
     "sizes": "4, 6, 8, 10; personalización previa consulta",
     "colors": "Damson Purple, Van Dyke Brown, Fawn, Caramel Brown, Magic Forest Green, Pumpkin Yellow, Bluebird, Smoky Purple, Mint Green, Blossom Pink, Fuchsia, Pine Green, Raven Grey, Crushed Limestone, Lemon Yellow, Rose Bloom, Coffee Brown, Pomegranate Red, Dress Blues and Black",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/0636/0636-cross-back-sports-bra-leggings-set.webp",
@@ -291,7 +291,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/tz2557-6/",
     "sizes": "S, M, L, XL; personalización previa consulta",
     "colors": "Pink Drink, Graish Blue, Delicate Red, Date Brown, Black, etc.",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/desktop-stock/tz2557-6-seamless-flare-leggings-set.webp",
@@ -344,7 +344,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/tz4506-4/",
     "sizes": "S, M, L, XL; personalización previa consulta",
     "colors": "Sakura Pink, Wave Blue, Meadow Mist, Coffee, Blue Ribbon, Black, etc.",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/new-arrivals/tz4506-4-capri-halter-set.webp",
@@ -397,7 +397,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/tz4510-14/",
     "sizes": "S, M, L, XL; personalización previa consulta",
     "colors": "Green Sheen, Raspberry Red, Black Coffee, Aubergine, Black, etc.",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/TZ4510-14/womens-three-piece-activewear-set-jacket-leggings-bra.webp",
@@ -450,7 +450,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/tz4535-12/",
     "sizes": "S, M, L, XL; personalización previa consulta",
     "colors": "Light Khaki, Smoky Blue, Misty Dusk Blue, Reddish Brown, Black, etc.",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/TZ4535-12/tz4535-12-seamless-short-sleeve-flare-leggings-set-cover.webp",
@@ -503,7 +503,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/tz5555-4/",
     "sizes": "S, M, L, XL; personalización previa consulta",
     "colors": "Cream White, Sunny Orange, Millennial Pink, Wine Red, Black, etc.",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/TZ5555-4/womens-three-quarter-wide-leg-yoga-pants-set.webp",
@@ -556,7 +556,7 @@ export const spanishProductReferences = {
     "source": "https://www.fitcloo.com/products/tz5560-2/",
     "sizes": "S, M, L, XL; personalización previa consulta",
     "colors": "Pearl White, Muted Sage Green, Haze Blue, Ankara Red, Black, etc.",
-    "moq": "50 Sets",
+    "moq": "20 Sets",
     "images": [
       {
         "src": "/images/products/TZ5560-2/tz5560-2-cross-back-brushed-yoga-set-cover.webp",

@@ -1,113 +1,51 @@
 ---
-const es = Astro.url.pathname.startsWith('/es/');
+
+const isSpanish = Astro.url.pathname.startsWith('/es/');
 ---
-<section data-home-hero class="relative min-h-[88svh] md:min-h-screen flex items-center pt-20 overflow-hidden bg-[#06060a]">
-  <!-- Background Image with Overlay -->
-  <div class="absolute inset-0 z-0">
-    <img
-      src="/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp"
-      alt="Fitclo 16,000sqm China Activewear Factory Production Line - Private Label Manufacturer"
-      class="w-full h-full object-cover"
-      fetchpriority="high"
-      loading="eager"
-      width="1600"
-      height="898"
-    />
-    <!-- Subtle gradient to ensure text readability on the left -->
-    <div class="absolute inset-0 bg-gradient-to-r from-[#06060a] via-[#06060a]/40 to-transparent"></div>
+{isSpanish ? (
+<section class="fv-hero fv-es" data-home-hero aria-labelledby="fv-title">
+  <div class="fv-wall">
+    <picture><source media="(max-width: 760px)" srcset="/images/product-categories/showroom-wide.webp"><img src="/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp" alt="Línea de producción de FITCLO en Guangzhou" fetchpriority="high" width="1600" height="898"></picture>
   </div>
-
-  <div class="relative z-30 py-10 max-w-[1600px] mx-auto px-6 lg:px-10 w-full antialiased text-white">
-    <div class="max-w-[800px]">
-      <!-- Top Small Tag -->
-      <div class="badge inline-flex items-center px-[16px] py-[7px] border border-[rgba(201,168,76,0.4)] rounded-full bg-[rgba(201,168,76,0.1)] mb-[28px] animate-fade-in">
-        <div class="pulse-dot"></div>
-        <span class="text-[13px] font-[700] tracking-[1px] text-[#C9A84C] font-['Century_Gothic',sans-serif] uppercase">
-          {es ? 'Guangzhou, China · Desde 2010' : 'Guangzhou, China · Est. 2010'}
-        </span>
+  <div class="fv-bound">
+    <div class="fv-intro">
+      <div class="fv-signature"><span>Fábrica de ropa de yoga</span><i aria-hidden="true"></i><span>Guangzhou, China</span><i aria-hidden="true"></i><span>Desde 2010</span></div>
+      <h1 id="fv-title">Fabricante de <em>ropa deportiva</em><br> de marca privada en China</h1>
+      <p class="fv-story"><span class="fc5-long">Elige conjuntos de yoga, leggings y sujetadores deportivos en stock. <span>Añade tu logo, etiquetas de lavado y bolsas con tu marca.</span></span><span class="fc5-mini">Conjuntos de yoga, leggings y tops al por mayor con tu logo, etiquetas y bolsas.</span></p>
+      <dl class="fv-facts">
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7.5 9-5 9 5v10l-9 5-9-5zM3 7.5l9 5 9-5M12 12.5v10M7.5 5l9 5v3"/></svg>Mínimo por modelo</dt><dd><strong>20 conjuntos</strong><span>20 unidades por prenda</span></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5"/></svg>Modelos deportivos</dt><dd><strong>Más de 1.000</strong><span>Novedades semanales</span></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v12H8m-5 0H2v-5m12-4h4l4 5v4h-1.8M14 17h2M1 9h7m-6 3h4"/><circle cx="6" cy="17.5" r="2.2"/><circle cx="18" cy="17.5" r="2.2"/></svg>Despacho habitual</dt><dd><strong>2–3 días</strong><span>Stock confirmado sin marca</span></dd></div>
+      </dl>
+      <div class="fv-actions">
+        <a class="fv-primary" href="/es/ready-stock-activewear/#ready-stock-catalog"><span class="fc5-long">Ver modelos en stock</span><span class="fc5-mini">Ver stock</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <a class="fv-alt" href="/es/inquiry/"><span class="fc5-long">Solicitar presupuesto</span><span class="fc5-mini">Cotizar</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
-
-      <!-- Main Heading -->
-      <h1 class="text-[clamp(28px,8vw,38px)] md:text-[64px] font-[700] leading-[1.05] mb-[32px] uppercase tracking-[-0.04em] font-['Century_Gothic',sans-serif]">
-        PRIVATE LABEL<br />
-        <span class="text-[#C9A84C] italic">ACTIVEWEAR</span><br />
-        MANUFACTURER<br />
-        IN CHINA
-      </h1>
-
-      <!-- Subtitle -->
-      <div class="animate-fade-in" style="animation-delay: 0.2s">
-        <p class="text-[18px] md:text-[21px] font-[400] text-[rgba(255,255,255,0.85)] mb-[36px] max-w-xl leading-[1.6] font-['Century_Gothic',sans-serif]">
-          Custom Yoga Wear, Gym Wear & Athleisure Manufactured with Your Logo and Professional Branding.
-        </p>
-      </div>
-
-      <!-- Value Props line -->
-      <div class="flex items-center space-x-4 mb-[36px] animate-fade-in" style="animation-delay: 0.3s">
-        <span class="text-[14px] font-[700] tracking-[0.5px] text-[#C9A84C] font-['Century_Gothic',sans-serif]">
-Ready-Stock Trials Subject to Availability • OEM/ODM Quoted by Project
-        </span>
-      </div>
-
-      <!-- Trust Badges Row -->
-      <div class="hidden sm:flex flex-wrap gap-3 mb-[36px] animate-fade-in" style="animation-delay: 0.4s">
-        {[
-          { label: "Factory:", value: "Guangzhou", icon: "📦" },
-          { label: "OEM Samples", value: "Usually 7–10 Days", icon: "⚡" },
-          { label: "Ship", value: "Worldwide", icon: "🌍" },
-          { label: "Free", value: "Design Support", icon: "🎨" }
-        ].map(badge => (
-          <div class="flex items-center space-x-2 bg-[rgba(255,255,255,0.07)] border border-[rgba(255,255,255,0.12)] px-[20px] py-[10px] rounded-full hover:bg-[rgba(255,255,255,0.12)] transition-all group cursor-default">
-            <span class="text-sm">{badge.icon}</span>
-            <span class="text-[13px] text-[rgba(255,255,255,0.85)] font-bold font-['Century_Gothic',sans-serif]">
-              {badge.label} <strong class="text-[#C9A84C] font-[700] ml-1">{badge.value}</strong>
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <!-- Main CTA -->
-      <div class="flex flex-col sm:flex-row items-center gap-8 animate-fade-in" style="animation-delay: 0.5s">
-        <a href={es ? '/es/products/' : '/products/'} class="group relative inline-flex items-center space-x-4 bg-[#C9A84C] text-[#0A0A0F] px-6 py-4 rounded-lg text-[16px] font-[900] transition-all hover:scale-[1.02] hover:bg-[#d4b55a] active:scale-95 shadow-[0_15px_30px_rgba(201,168,76,0.2)] font-['Century_Gothic',sans-serif]">
-          <span class="relative z-10">{es ? 'Explorar modelos' : 'Browse wholesale styles'}</span>
-          <svg class="w-5 h-5 relative z-10 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
-        </a>
-
-        <a href={es ? '/es/inquiry/' : '/inquiry/'} class="text-white/60 hover:text-[#C9A84C] text-[15px] font-bold tracking-widest font-['Century_Gothic',sans-serif] uppercase flex items-center group/link">
-          {es ? 'Solicitar presupuesto' : 'Request a quote'}
-          <span class="ml-3 h-[1px] w-8 bg-white/20 group-hover/link:w-12 group-hover/link:bg-[#C9A84C] transition-all"></span>
-        </a>
-      </div>
-      {!es && <p data-english-quote class="mt-5 max-w-lg text-sm leading-6 text-white/80">For a quote, share a style code or reference, estimated quantity and destination.</p>}
+      <p class="fv-oem">¿Tienes tu propio diseño? <a href="/es/oem-activewear-manufacturer/#inquiry-form">Producción OEM a medida<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></a></p>
     </div>
   </div>
-
-  <!-- Luxopack Style Bottom Edge Decoration -->
-  <div class="absolute bottom-0 left-0 w-full pointer-events-none h-24 bg-gradient-to-t from-[#06060a] to-transparent z-20"></div>
 </section>
-
-<style>
-  .pulse-dot {
-    width: 6px;
-    height: 6px;
-    background-color: #C9A84C;
-    border-radius: 50%;
-    margin-right: 8px;
-    animation: blink 2s infinite;
-  }
-
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateX(-30px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-</style>
+) : (
+<section class="fv-hero" data-home-hero aria-labelledby="fv-title">
+  <div class="fv-wall">
+    <picture><source media="(max-width: 760px)" srcset="/images/product-categories/showroom-wide.webp"><img src="/images/migrated/third-party/h884ba8683a5149558bb5623a0bc673b8t-d84325027a.webp" alt="Activewear on the production line at FITCLO in Guangzhou" fetchpriority="high" width="1600" height="898"></picture>
+  </div>
+  <div class="fv-bound">
+    <div class="fv-intro">
+      <div class="fv-signature"><span>Yoga Wear Factory</span><i aria-hidden="true"></i><span>Guangzhou, China</span><i aria-hidden="true"></i><span>Since 2010</span></div>
+      <h1 id="fv-title">Private Label <em>Activewear</em><br> Manufacturer in China</h1>
+      <p class="fv-story"><span class="fc5-long">Choose wholesale yoga sets, leggings and sports bras from stock. <span>Add your logo, custom care labels and branded bags.</span></span><span class="fc5-mini">Wholesale yoga sets, leggings and sports bras. Add your logo, care labels and bags.</span></p>
+      <dl class="fv-facts">
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7.5 9-5 9 5v10l-9 5-9-5zM3 7.5l9 5 9-5M12 12.5v10M7.5 5l9 5v3"/></svg>MOQ per style</dt><dd><strong>20 sets</strong><span>20 pcs for single items</span></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5"/></svg>Full range</dt><dd><strong>1,000+ styles</strong><span>New arrivals weekly</span></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v12H8m-5 0H2v-5m12-4h4l4 5v4h-1.8M14 17h2M1 9h7m-6 3h4"/><circle cx="6" cy="17.5" r="2.2"/><circle cx="18" cy="17.5" r="2.2"/></svg>Typical dispatch</dt><dd><strong>2–3 days</strong><span>Confirmed stock, no branding</span></dd></div>
+      </dl>
+      <div class="fv-actions">
+        <a class="fv-primary" href="/ready-to-ship/#ready-stock-catalog"><span class="fc5-long">Browse In-Stock Styles</span><span class="fc5-mini">Shop in-stock</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <a class="fv-alt" href="/inquiry/"><span class="fc5-long">Get a Wholesale Quote</span><span class="fc5-mini">Get a quote</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+      <p class="fv-oem">Have your own design? <a href="/oem-activewear-manufacturer/#inquiry">Explore full OEM customization<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></a></p>
+    </div>
+  </div>
+</section>
+)}

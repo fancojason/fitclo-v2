@@ -1,0 +1,74 @@
+---
+import { productDetailLinks } from '../data/productDetailLinks';
+import { productCategories } from '../data/productCategories';
+import type { ReadyStockCatalogProduct } from '../data/readyStockCatalog';
+import { spanishProducts } from '../content/es/products';
+import { getWhatsAppUrl } from '../lib/whatsapp';
+
+const isSpanish = Astro.url.pathname.startsWith('/es/');
+const spanishCategoryLabels: Record<string, string> = {
+  'sports-bras': 'Sujetadores deportivos', 'gym-shorts': 'Shorts deportivos', 'training-pants': 'Pantalones de entrenamiento',
+  leggings: 'Leggings', 't-shirts': 'Camisetas', 'tank-tops': 'Camisetas sin mangas', 'matching-sets': 'Conjuntos deportivos',
+  jumpsuits: 'Monos deportivos', jackets: 'Chaquetas', 'sports-dresses':'Vestidos deportivos', 'sports-skirts':'Faldas deportivas',
+};
+const categoryLabels = new Map(productCategories.map((category) => [category.slug, isSpanish ? spanishCategoryLabels[category.slug] ?? category.navLabel : category.navLabel]));
+const spanishDetailByCode = new Map(spanishProducts.map((product) => [product.sku, `/es/products/${product.slug}/`]));
+
+interface Props { product: ReadyStockCatalogProduct; featured?: boolean; label?: string; photo?: string; }
+const { product, featured = false, label, photo } = Astro.props;
+const code = product.styleCode;
+const detail = isSpanish ? spanishDetailByCode.get(code) : productDetailLinks[product.id];
+const quote = isSpanish ? '/es/inquiry/?style='+encodeURIComponent(code)+'#inquiry-form' : '/inquiry/#bulk='+encodeURIComponent(code);
+const sets = product.moq.toLowerCase().includes('sets');
+const units = sets ? (isSpanish ? '20 conjuntos' : '20 sets') : (isSpanish ? '20 unidades' : '20 pcs');
+const copyLabel = isSpanish ? 'Copiar referencia' : 'Copy style code';
+const extra: Record<string, string> = {
+  '8639': 'Slim crossover straps and a narrow underband',
+  '3366': 'Scoop neckline and full-length leggings',
+  '8650': 'Stand collar, side pockets and thumbholes',
+  '8656': 'Slim crossed straps and a square neckline',
+};
+const briefId = 'stock-description-' + encodeURIComponent(code);
+const categoryLabel = categoryLabels.get(product.category) ?? product.category.replace(/-/g, ' ');
+const displayName = isSpanish ? categoryLabel : product.name;
+const displayDescription = isSpanish ? `Modelo de ${categoryLabel.toLowerCase()} del programa de stock disponible. Consulta colores, tallas, muestras y opciones de personalización.` : product.description;
+const message = isSpanish
+  ? `Hola Fitclo, me interesa el modelo ${product.styleCode} - ${product.name} del programa de stock disponible. Confirmen colores, tallas, muestras y opciones de logo.`
+  : undefined;
+const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category, language: isSpanish ? 'es' : 'en', customMessage: message });
+const title = label || displayName;
+---
+<article class:list={["fc5-product",featured ? "fc5-feature" : "ready-stock-card"]}
+  data-wa-product-code={code} data-wa-product-name={product.name} data-wa-category={product.category}
+  data-ready-card={featured ? undefined : true} data-category={featured ? undefined : product.category}
+  data-moq={featured ? undefined : sets ? 'sets' : 'pcs'}
+  data-search={featured ? undefined : [product.name, product.description, ...product.keywords, displayName, displayDescription, categoryLabel, code].join(' ').toLowerCase()}>
+  <button class="fc5-photo" type="button" data-fc5-open data-cover={product.image} aria-label={(isSpanish ? 'Vista rápida · ' : 'Quick view · ')+code} aria-haspopup="dialog">
+    <img src={photo || product.image} width="800" height={featured && photo ? 1000 : 800} loading="lazy" decoding="async" alt={title} />
+    <span><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></span>
+  </button>
+  <div class="fc5-caption">
+    <div class="fc5-meta">
+      <button type="button" title={copyLabel} data-fc5-copy={code} aria-label={copyLabel+' '+code}>{code}<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h11v13H9zM15 4V3H4v13h1"/></svg></button><span>MOQ {units}</span>
+    </div>
+    <h3>{detail ? <a href={detail}>{title}</a> : <button type="button" data-fc5-open>{title}</button>}</h3>
+    {!featured && (isSpanish || extra[code] ?
+      <details class:list={['r7-inline', !isSpanish && 'r7-feature']}>
+        <summary><span>{isSpanish ? 'Datos del modelo' : extra[code]}</span><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary>
+        <p>{displayDescription}</p>
+      </details>
+      : <div class="r7-brief">
+        <p id={briefId}>{displayDescription}</p>
+        <button type="button" aria-controls={briefId} aria-expanded="false" aria-label={'Read full description for style '+code} hidden><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+      </div>)}
+    <div class="fc5-buy" data-ready-actions>
+      <a class="fc5-ask" href={quote} aria-label={(isSpanish ? 'Cotizar · ' : 'Get a quote · ')+code}
+          data-english-quote={!isSpanish || undefined} data-style-quote={isSpanish || undefined}>{isSpanish ? 'Cotizar' : 'Get a quote'}</a>
+      <a class="fc5-check" href={whatsappUrl} rel="noopener noreferrer" target="_blank" aria-label={(isSpanish ? 'Stock por WhatsApp · ' : 'Check stock via WhatsApp · ')+code}><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 17.4A9.4 9.4 0 1 1 8 20.6L2.8 22l1.9-4.6z M9 7.3 7.7 8c-.7.5-.3 2.7 1.9 5.1 2.4 2.6 5.5 3.9 6.8 2.9l.8-1.7-3-1.6-.9 1c-1.5-.5-2.7-1.7-3.4-3.2l.8-1-1.1-2.3z"/></svg>{isSpanish ? 'Ver stock' : 'Check stock'}</a>
+    </div>
+  </div>
+  <template class="fc5-note">
+    <p>{displayDescription}</p>
+    {detail && <a class="fc5-link" href={detail}>{isSpanish ? 'Ver producto' : 'Product details'}<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>}
+  </template>
+</article>

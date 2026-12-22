@@ -146,7 +146,7 @@ export const collectionGuides = {
         "Request a separate fiber breakdown for the outer skirt and the inner shorts before printing care labels. A composition for a coordinating top does not establish the skort blend."
       ]
     ],
-    "example": "For example, you can ask about 30 black and 20 pink skorts with the size split for each color.",
+    "example": "For example, you can ask about 12 black and 8 pink skorts with the size split for each color.",
     "thisTitle": "Bubble hem",
     "thisDesc": "Order the skort on its own and choose a top separately.",
     "alternatives": [
@@ -346,7 +346,7 @@ export const collectionGuides = {
         "Ask for an inside view of the exact sample and confirmation of pad construction and inclusion before making support or removability claims."
       ]
     ],
-    "example": "A request might combine 25 Cobalt Blue and 25 Black rompers, each with its own size breakdown.",
+    "example": "A request might combine 10 Cobalt Blue and 10 Black rompers, each with its own size breakdown.",
     "thisTitle": "Open-back romper",
     "thisDesc": "Long sleeves with thumbholes and a short leg.",
     "alternatives": [
@@ -521,7 +521,7 @@ export const collectionGuides = {
         "Check the intended color and underlayer in daylight and studio lighting. Inspect the solid fabric and mesh in standing and bent positions before describing coverage to customers."
       ]
     ],
-    "example": "For instance, request 30 Navy and 20 Charcoal jumpsuits and give the size mix for each shade.",
+    "example": "For instance, request 12 Navy and 8 Charcoal jumpsuits and give the size mix for each shade.",
     "thisTitle": "Short sleeves and mesh",
     "thisDesc": "A fitted leg with curved mesh panels and a half zip.",
     "alternatives": [
@@ -679,7 +679,7 @@ export const collectionGuides = {
         "The listed options are S, M and L. For another size, send the target measurements and ask about grading, sampling and the applicable minimum."
       ]
     ],
-    "example": "A club might request 25 Royal Blue and 25 White jackets, with quantities by size for each color.",
+    "example": "A club might request 10 Royal Blue and 10 White jackets, with quantities by size for each color.",
     "thisTitle": "Pointed collar",
     "thisDesc": "A short tennis layer with button cuffs and a gathered hem.",
     "alternatives": [
@@ -863,7 +863,7 @@ export const collectionGuides = {
         "The order covers the sleeveless T-shirt only. For a coordinated outfit, request a separate quote for bottoms and confirm each style’s minimum."
       ]
     ],
-    "example": "For example, ask for 20 Black, 20 Heather Gray and 10 Mist Blue tees, with your size breakdown for each color.",
+    "example": "For example, ask for 8 Black, 8 Heather Gray and 4 Mist Blue tees, with your size breakdown for each color.",
     "thisTitle": "Sleeveless gym tee",
     "thisDesc": "Broad shoulder panels and a straight, waist-length hem.",
     "alternatives": [

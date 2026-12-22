@@ -28,7 +28,7 @@ const copy = isSpanish ? {
   multiple: 'Multiple Types / others', quantity: 'ESTIMATED QUANTITY *', selectQuantity: 'Select quantity...', lowMoq: '100 - 300 PCS (estimated quantity)', midMoq: '300 - 1,000 PCS', largeMoq: '1,000 - 5,000 PCS', highVolume: '5,000+ PCS (High Volume)',
   fabric: 'FABRIC & COLOR', standard: 'Nylon/Spandex (Standard)', recycled: 'Recycled Polyester', cotton: 'Cotton Blend', customFabric: 'Custom Fabric Request',
   logoPlacement: 'LOGO PLACEMENT', chest: 'Chest / Left Chest', waistband: 'Waistband', leg: 'Leg (Sides / Back)', backNeck: 'Back Neck', other: 'Other / Multiple',
-  more: 'TELL US MORE (OPTIONAL)', morePlaceholder: "Please tell us the style number you're interested in, whether you need logo customization, custom designs, or our latest catalog.",
+  more: 'TELL US MORE (OPTIONAL)', morePlaceholder: "Share a style code, your quantity and destination, or ask for this week’s new styles. Mention any logo, care label or bag requirements.",
   upload: 'UPLOAD LOGO / REFERENCE IMAGE (OPTIONAL)', uploadHelp: 'Click to upload PNG, AI, PDF · Max 10MB', noFile: 'No file selected',
   send: 'SEND MY REQUEST', profile: 'DOWNLOAD PROFILE (PDF)', privacy: 'Your information is safe. We respond within 24 hours on business days.',
   badges: ['Free Design Mockup', 'No Hidden Fees', 'Sample Before Bulk', 'Reply in 24 Hours'],
@@ -170,9 +170,9 @@ if (guide && isSpanish) Object.assign(copy, {
           <div class="space-y-2">
             <label for="inquiry-quantity" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.quantity}</label>
             <div class="relative">
-              {product || guide ? <input id="inquiry-quantity" name="quantity" required type="text" aria-label={guide ? 'Cantidad estimada y unidad de compra' : 'Cantidad estimada en conjuntos'} placeholder={guide ? 'Indica cantidad y si son prendas o conjuntos' : 'Ej.: 50 conjuntos'} class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]" /> : <><select id="inquiry-quantity" name="quantity" required class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
+              {product || guide ? <input id="inquiry-quantity" name="quantity" required type="text" aria-label={guide ? 'Cantidad estimada y unidad de compra' : 'Cantidad estimada en conjuntos'} placeholder={guide ? 'Indica cantidad y si son prendas o conjuntos' : 'Ej.: 20 conjuntos'} class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]" /> : <><select id="inquiry-quantity" name="quantity" required class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
                 <option value="" disabled selected class="bg-[#0A0A0F]">{copy.selectQuantity}</option>
-                <option value="20-49 units, selected ready-stock styles" class="bg-[#0A0A0F]">{isSpanish ? '20–49 unidades (stock seleccionado; sujeto a confirmación)' : '20–49 units (selected stock styles; confirm availability)'}</option>
+                <option value="20-49 units, ready-stock styles" class="bg-[#0A0A0F]">{isSpanish ? '20–49 conjuntos o prendas en stock' : '20–49 sets or pieces (ready stock)'}</option>
                 <option value="50-99 units" class="bg-[#0A0A0F]">{isSpanish ? '50–99 unidades (indica modelo y si son sets o piezas)' : '50–99 units (specify style and sets or pieces)'}</option>
                 <option value="100-300 PCS" class="bg-[#0A0A0F]">{copy.lowMoq}</option>
                 <option value="300-1000 PCS" class="bg-[#0A0A0F]">{copy.midMoq}</option>
@@ -191,6 +191,7 @@ if (guide && isSpanish) Object.assign(copy, {
             <label for="inquiry-material" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.fabric}</label>
             <div class="relative">
               <select id="inquiry-material" name="material" class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
+                {['/ready-to-ship/', '/es/ready-stock-activewear/'].includes(Astro.url.pathname) && <option value="Original stock fabric" selected>{Astro.url.pathname.startsWith('/es/') ? "Tejido de stock" : "Original stock fabric"}</option>}
                 {product ? <option value={product.fabric}>{product.fabric}</option> : <><option value="Nylon/Spandex (Standard)" class="bg-[#0A0A0F]">{copy.standard}</option>
                 <option value="Recycled Polyester" class="bg-[#0A0A0F]">{copy.recycled}</option>
                 <option value="Cotton Blend" class="bg-[#0A0A0F]">{copy.cotton}</option>
@@ -206,6 +207,7 @@ if (guide && isSpanish) Object.assign(copy, {
             <label for="inquiry-logo-placement" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.logoPlacement}</label>
             <div class="relative">
               <select id="inquiry-logo-placement" name="logo_placement" class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
+                {['/ready-to-ship/', '/es/ready-stock-activewear/'].includes(Astro.url.pathname) && <option value="No logo" selected>{Astro.url.pathname.startsWith('/es/') ? "Sin logo" : "No logo"}</option>}
                 <option value="Chest/Left Chest" class="bg-[#0A0A0F]">{copy.chest}</option>
                 <option value="Waistband" class="bg-[#0A0A0F]">{copy.waistband}</option>
                 <option value="Leg (Sides/Back)" class="bg-[#0A0A0F]">{copy.leg}</option>

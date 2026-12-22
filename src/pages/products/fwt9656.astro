@@ -48,7 +48,7 @@ const ref=moq+' per style';
 const related=['DWT7755','8650'].map(k=>getCatalogProductByStyleCode(k)!);
 const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',publisher:{'@id':origin+'/#organization'},mainEntity:{
  '@type':'Product','@id':url+'#product',url,sku,name,description:intro,category:'Women’s Jackets',material,color:colors.map(c=>c[0]),size:sizes,image:[...details.map(d=>origin+d.src),origin+image],
- additionalProperty:[{'@type':'PropertyValue',name:'Catalog order reference',propertyID:'catalog-order-reference',value:ref},{'@type':'PropertyValue',name:'Order includes',value:'Jacket only'}]
+ additionalProperty:[{'@type':'PropertyValue',name:'Ready-stock MOQ',propertyID:'catalog-order-reference',value:ref},{'@type':'PropertyValue',name:'Order includes',value:'Jacket only'}]
 }};
 const nav=[['Home','/'],['Products','/products/'],['Jackets','/products/jackets/'],[sku,productDetailLinks[product.id]]];
 const crumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:nav.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))};
@@ -112,7 +112,7 @@ const crumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListEl
    <a class="under" href="/activewear-sampling-product-development/">Plan a sample review ↗</a>
   </div>
   <div class="answers">
-   <details open><summary>Can I order 50 jackets in a mix of colors?</summary><p>The catalog reference is 50 pieces per style. Send a breakdown by color and size so Fitclo can confirm the minimum for your mix, current availability and dispatch timing. Matching pants are separate.</p></details>
+   <details open><summary>Can I order 20 jackets in a mix of colors?</summary><p>The catalog reference is 20 pieces per style. Send a breakdown by color and size so Fitclo can confirm the minimum for your mix, current availability and dispatch timing. Matching pants are separate.</p></details>
    <details><summary>Where could my logo go?</summary><p>The solid back gives you room to propose a larger mark. For the front, show the intended position relative to the check band and zipper. Send the artwork and finished width for a placement review. Confirm garment and branding minimums separately.</p><a class="under" href="/private-label/">Explore private labeling ↗</a></details>
    <details><summary>Does the checked panel use the same fabric as the body?</summary><p>The body is polyester. The printed trim includes 10% elastane. Review the color and feel of both materials on a sample before approving the design or a care label.</p></details>
    <details><summary>How much does one jacket weigh?</summary><p>The listed weight is approximately 200 g per jacket. Weight can vary by size. Ask for packed weights and carton dimensions for your order before estimating freight.</p></details>

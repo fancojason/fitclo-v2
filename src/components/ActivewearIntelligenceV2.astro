@@ -1,83 +1,17 @@
 ---
-import { businessFacts } from '../data/businessFacts';
-const { includeFaqSchema = true } = Astro.props;
+import { getHomeFaq } from '../lib/home-faq';
+const isSpanish = Astro.url.pathname.startsWith('/es/');
 const categories = [
   { id: 'all', label: 'All Questions', icon: 'all' },
-  { id: 'manufacturing', label: 'Manufacturing', icon: 'factory' },
+  { id: 'manufacturing', label: isSpanish ? 'Fabricación' : 'Manufacturing', icon: 'factory' },
   { id: 'private-label', label: 'Private Label', icon: 'tag' },
   { id: 'moq', label: 'MOQ & Pricing', icon: 'moq' },
   { id: 'customization', label: 'Customization', icon: 'pen' },
   { id: 'shipping', label: 'Shipping', icon: 'truck' },
 ];
 
-const faqs = [
-  {
-    id: 1,
-    category: 'manufacturing',
-    question: "How to find a reliable activewear manufacturer in China?",
-    answer: "Look for manufacturers with proven export experience, transparent production processes and stable quality standards. A reliable partner should offer factory-direct communication, sample development, flexible customization and consistent lead times. Fitclo specializes in private label and OEM activewear manufacturing with customers across USA, Europe, Australia and the Middle East."
-  },
-  {
-    id: 2,
-    category: 'moq',
-    question: "What is the MOQ for private label activewear?",
-    answer: `${businessFacts.readyStock.trial} ${businessFacts.oem.moq}`
-  },
-  {
-    id: 3,
-    category: 'customization',
-    question: "Can I customize logo, labels and packaging?",
-    answer: "Yes. Fitclo offers complete private label solutions including heat transfer logos, silicone logos, woven labels, care labels, hang tags, and custom packaging bags. Everything can be customized according to your brand identity."
-  },
-  {
-    id: 4,
-    category: 'manufacturing',
-    question: "What is the production lead time?",
-    answer: `${businessFacts.readyStock.dispatch} ${businessFacts.oem.sampleDevelopment} ${businessFacts.oem.bulkProduction}`
-  },
-  {
-    id: 5,
-    category: 'moq',
-    question: "Do you provide samples before bulk order?",
-    answer: "Yes, we always provide a physical pre-production sample for your approval before starting the bulk order. This ensures the fit, fabric, and branding are exactly as you envisioned."
-  },
-  {
-    id: 6,
-    category: 'manufacturing',
-    question: "How do you ensure the quality of your products?",
-    answer: "We have a strict 4-point quality control system. Each garment undergoes fabric inspection, in-line checking, and a final 100% manual check before packaging. We use premium machines and high-filament yarns to ensure zero-defect production."
-  },
-  {
-    id: 7,
-    category: 'private-label',
-    question: "How does the private label process work at FITCLO?",
-    answer: "Our private label process is designed for speed and branding excellence. You can select from our pre-developed premium styles, add your custom logo (heat transfer, silicone, or embroidery), and choose your branded labels and packaging. This allows you to launch a high-end collection with lower MOQs and faster turnaround times."
-  },
-  {
-    id: 8,
-    category: 'shipping',
-    question: "What shipping methods do you offer for international orders?",
-    answer: businessFacts.shipping
-  }
-];
-
-// Generate FAQ Schema for SEO/GEO
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqs.map(faq => ({
-    "@type": "Question",
-    "name": faq.question,
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": faq.answer
-    }
-  }))
-};
+const { lead, items: faqs } = getHomeFaq('A', isSpanish);
 ---
-
-{includeFaqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
-
 <section id="activewear-intelligence-v2" class="py-24 bg-[#050505] text-white font-['Century_Gothic',sans-serif]">
   <div class="max-w-[1400px] mx-auto px-6 lg:px-16">
     <!-- Header -->
@@ -86,7 +20,7 @@ const faqSchema = {
       <h2 class="text-[36px] md:text-[52px] font-bold text-white mb-6 tracking-tight">Activewear <span class="text-[#C9A84C]">Intelligence</span></h2>
       <div class="w-20 h-[2px] bg-[#C9A84C] mx-auto mb-8"></div>
       <p class="text-white/60 max-w-2xl mx-auto text-[15px] md:text-[16px] leading-relaxed">
-        Get answers to the most common questions about private label activewear, ready-to-ship collections and manufacturing in China.
+        {lead}
       </p>
     </div>
 
@@ -158,9 +92,7 @@ const faqSchema = {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                </div>
-               <p class="text-white/60 text-[15px] md:text-[16px] leading-[1.8] max-w-2xl">
-                {faq.answer}
-               </p>
+               <p class="text-white/60 text-[15px] md:text-[16px] leading-[1.8] max-w-2xl" set:html={faq.answer} />
             </div>
           </div>
         </div>
@@ -181,7 +113,7 @@ const faqSchema = {
             </svg>
           </div>
           <div>
-            <h3 class="text-[22px] md:text-[24px] font-bold text-white mb-2">Want to Explore More?</h3>
+            <h3 class="text-[22px] md:text-[24px] font-bold text-white mb-2">{isSpanish ? '¿Quieres saber más?' : 'Want to Explore More?'}</h3>
             <p class="text-white/40 text-[14px] md:text-[15px]">Browse more industry insights, guides and resources in our Activewear Intelligence Hub.</p>
           </div>
         </div>

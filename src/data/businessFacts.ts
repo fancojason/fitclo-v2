@@ -2,7 +2,7 @@
 export const businessFacts = {
   factoryLocation: 'Guangzhou, China',
   readyStock: {
-    trial: 'Selected ready-stock styles may support a trial from 20 pcs per style, subject to live stock confirmation. 50 pcs per style is a common trial reference; matching sets are counted in sets, not individual garments. Mixing colors and sizes depends on available stock.',
+    trial: "Ready-stock MOQ is 20 sets per style for matching sets or 20 pieces per style for individual garments. Ask us to check the available colors and sizes.",
     dispatch: 'Confirmed ready-stock styles without customization can usually be dispatched in 2–3 days after stock confirmation. Dispatch is not delivery to the destination country.',
     sample: 'Ready-stock sample cost is confirmed for the selected style.',
   },
@@ -17,7 +17,7 @@ export const businessFacts = {
 
 export const businessFactsEs = {
   factoryLocation: 'Guangzhou, China',
-  readyStockTrial: 'Algunos modelos de stock admiten pruebas desde 20 unidades por modelo, sujetas a la disponibilidad real. 50 unidades por modelo son una referencia habitual; los conjuntos se cuentan por sets. Mezclar colores y tallas depende del stock.',
+  readyStockTrial: "El pedido mínimo en stock es de 20 conjuntos o 20 prendas individuales por modelo. Confirmamos los colores y las tallas disponibles antes del pedido.",
   readyStockDispatch: 'Los modelos en stock confirmado y sin personalización suelen poder despacharse en 2–3 días. Es tiempo hasta el envío, no hasta la llegada al país de destino.',
   readyStockSample: 'El coste de la muestra de stock se confirma según el modelo elegido.',
   oemMoq: 'El MOQ habitual de OEM/ODM es de 150–250 unidades por modelo y color, según diseño, tejido, confección y requisitos del pedido.',

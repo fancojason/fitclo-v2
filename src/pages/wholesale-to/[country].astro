@@ -39,7 +39,7 @@ const featuredProducts = productSelections
   })
   .filter((product): product is CatalogProduct & { href: string } => Boolean(product));
 
-const quickAnswer = market.quickAnswer ?? `Fitclo supplies ${market.name} activewear buyers through three practical routes: ready-stock styles for focused assortments, private-label branding for selected products, and OEM/ODM development for defined custom briefs. Ready-stock MOQ starts from 50 sets for coordinated sets or 50 pcs for individual garments. Samples, final specifications, shipment scope and destination requirements are confirmed against the actual order.`;
+const quickAnswer = market.quickAnswer ?? `Fitclo supplies ${market.name} activewear buyers through three practical routes: ready-stock styles for focused assortments, private-label branding for selected products, and OEM/ODM development for defined custom briefs. Ready-stock MOQ starts from 20 sets for coordinated sets or 20 pcs for individual garments. Samples, final specifications, shipment scope and destination requirements are confirmed against the actual order.`;
 
 const faq = [
   {
@@ -52,7 +52,7 @@ const faq = [
   },
   {
     question: 'What is the MOQ for ready-stock activewear?',
-    answer: 'For suitable ready-stock programmes, MOQ starts from 50 sets for coordinated sets or 50 pcs for individual garments. Current colour, size and style availability should be checked before the order is confirmed.',
+    answer: 'For suitable ready-stock programmes, MOQ starts from 20 sets for coordinated sets or 20 pcs for individual garments. Current colour, size and style availability should be checked before the order is confirmed.',
   },
   {
     question: 'Can Fitclo add a logo, labels, hang tags and packaging?',
@@ -125,7 +125,7 @@ const structuredData = [
 ];
 
 const routeRows = [
-  ['Ready stock', 'Current programme styles', 'Focused assortment or market test', '50 sets or 50 pcs for suitable styles'],
+  ['Ready stock', 'Current programme styles', 'Focused assortment or market test', '20 sets or 20 pcs for suitable styles'],
   ['Private label', 'Suitable styles plus brand components', 'A branded collection with controlled complexity', 'Logo, labels, hang tags and packaging reviewed per brief'],
   ['OEM / ODM', 'Tech pack or defined development brief', 'New silhouettes, fabrics or construction details', 'Sampling and MOQ depend on development scope'],
 ];
@@ -189,7 +189,7 @@ const sourcingChecks = [
           <img src="/images/products/shared/ready-stock-warehouse.webp" alt={`Ready-stock activewear warehouse for ${market.name} wholesale sourcing`} class="absolute inset-0 h-full w-full object-cover object-center" fetchpriority="high" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
           <figcaption class="absolute inset-x-0 bottom-0 grid grid-cols-2 gap-px bg-white/10 p-px sm:grid-cols-4">
-            {[['2010', 'Fitclo established'], ['50', 'MOQ sets or pcs'], ['3', 'Sourcing routes'], ['1', 'Sample review route']].map(([value, label]) => (
+            {[['2010', 'Fitclo established'], ['20', 'MOQ sets or pcs'], ['3', 'Sourcing routes'], ['1', 'Sample review route']].map(([value, label]) => (
               <div class="bg-[#0d0d0d]/95 p-4"><strong class="block text-[24px] text-[#d8b456]">{value}</strong><span class="mt-1 block text-[10px] uppercase tracking-[.1em] text-white/55">{label}</span></div>
             ))}
           </figcaption>
@@ -305,7 +305,7 @@ const sourcingChecks = [
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
           {[
-            ['Clear starting MOQ', 'Ready-stock MOQ starts from 50 sets for coordinated sets or 50 pcs for individual garments.'],
+            ['Clear starting MOQ', 'Ready-stock MOQ starts from 20 sets for coordinated sets or 20 pcs for individual garments.'],
             ['Sample-led decisions', 'Review fit, measurements, fabric, workmanship and brand details before bulk approval.'],
             ['Private-label options', 'Logo, labels, hang tags and packaging can be planned for suitable products and briefs.'],
             ['Order-specific logistics', 'Shipment scope and documentation are aligned to the confirmed order and destination route.'],

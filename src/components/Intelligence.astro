@@ -1,37 +1,16 @@
 ---
-import { businessFacts } from '../data/businessFacts';
-const faqs = [
-  {
-    question: "What is your minimum order quantity (MOQ)?",
-    answer: `${businessFacts.readyStock.trial} ${businessFacts.oem.moq}`
-  },
-  {
-    question: "How long does production take?",
-    answer: `${businessFacts.readyStock.dispatch} ${businessFacts.oem.sampleDevelopment} ${businessFacts.oem.bulkProduction} ${businessFacts.shipping}`
-  },
-  {
-    question: "Do you provide a physical sample before bulk production?",
-    answer: "Yes, we always provide a physical pre-production sample for your approval before starting the bulk order. This ensures the fit, fabric, and branding are exactly as you envisioned."
-  },
-  {
-    question: "Can I use my own design / Pantone colors?",
-    answer: "Absolutely. We specialize in OEM customization. You can provide your own tech packs or design ideas, and we can match any Pantone color to ensure your brand's consistency."
-  },
-  {
-    question: "What finishing options are available?",
-    answer: "We offer complete private label solutions including heat transfer logos, silicone logos, woven labels, care labels, hang tags, and custom packaging bags to elevate your brand identity."
-  },
-  {
-    question: "What are your payment terms?",
-    answer: "We typically require a 30-50% deposit to start production, with the balance due before shipping. We accept major payment methods including T/T, Western Union, and Alibaba Trade Assurance."
-  },
-  {
-    question: "Do you ship worldwide? What about customs?",
-    answer: businessFacts.shipping
-  }
-];
+import { getHomeFaq } from '../lib/home-faq';
+const isSpanish = Astro.url.pathname.startsWith('/es/');
+const { lead, items: faqs } = getHomeFaq('B', isSpanish);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map(({ question, text }) => ({
+    '@type': 'Question', name: question,
+    acceptedAnswer: { '@type': 'Answer', text },
+  })),
+};
 ---
-
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />
 <section id="intelligence" class="py-24 bg-[#050505] text-white overflow-hidden font-['Century_Gothic',sans-serif]">
   <div class="container mx-auto px-6 max-w-4xl">
     <!-- Section Header -->
@@ -43,7 +22,7 @@ const faqs = [
         Questions We Get <span class="text-[#C9A84C] italic">All the Time</span>
       </h2>
       <p class="text-white/40 text-[15px] md:text-[16px] max-w-[700px] leading-relaxed">
-        Everything you need to know before placing your first order.
+        {lead}
       </p>
     </div>
 
@@ -62,9 +41,7 @@ const faqs = [
             </div>
           </summary>
           <div class="pb-10 animate-fade-down">
-            <p class="text-[#A3A3A3] text-[15px] md:text-[16px] leading-[1.8] max-w-4xl">
-              {faq.answer}
-            </p>
+            <p class="text-[#A3A3A3] text-[15px] md:text-[16px] leading-[1.8] max-w-4xl" set:html={faq.answer} />
           </div>
         </details>
       ))}

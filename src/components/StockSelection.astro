@@ -1,0 +1,85 @@
+---
+import { readyStockCatalog } from '../data/readyStockCatalog';
+import StockCard from './StockCard.astro';
+const picks: Record<string,{image:string;en:string;es:string}> = {
+  "8639": {
+    "image": "/images/stock/8639.webp",
+    "en": "Cross-back yoga set",
+    "es": "Conjunto de yoga cruzado"
+  },
+  "CK6188": {
+    "image": "/images/stock/CK6188.webp",
+    "en": "Fold-over flare leggings",
+    "es": "Leggings acampanados"
+  },
+  "8656": {
+    "image": "/images/stock/8656.webp",
+    "en": "Strappy tank & leggings",
+    "es": "Top de tirantes y leggings"
+  },
+  "8650": {
+    "image": "/images/stock/8650.webp",
+    "en": "Zip jacket & leggings",
+    "es": "Chaqueta y leggings"
+  },
+  "TNT-9+10": {
+    "image": "/images/stock/TNT-9-10.webp",
+    "en": "Bubble tennis skort",
+    "es": "Falda pantalón de tenis"
+  },
+  "LTK6107": {
+    "image": "/images/stock/LTK6107.webp",
+    "en": "Open-back romper",
+    "es": "Mono de espalda abierta"
+  },
+  "BR05": {
+    "image": "/images/stock/BR05.webp",
+    "en": "Mesh-panel jumpsuit",
+    "es": "Mono con paneles de malla"
+  },
+  "SY104": {
+    "image": "",
+    "en": "Zip tennis jacket",
+    "es": "Chaqueta de tenis"
+  }
+};
+const codes = ['8639','CK6188','8656','8650'];
+const featured = codes.flatMap(code => readyStockCatalog.filter(p=>p.styleCode === code));
+const latest = readyStockCatalog.filter(p => !codes.includes(p.styleCode)).slice(0,4);
+const isSpanish = Astro.url.pathname.startsWith('/es/');
+---
+{isSpanish ? (
+<section id="stock-edit" class="fc5-shop" aria-labelledby="fc5-select"><div class="fc5-bound">
+ <div class="fc5-head"><div><div class="fc5-kicker">Ropa de yoga al por mayor · Novedades semanales</div><h2 id="fc5-select">Ropa deportiva en stock</h2></div>
+ <div class="fc5-switch" role="tablist" aria-label="Ver modelos"><button id="fc5-tab-core" type="button" role="tab" aria-selected="true" aria-controls="fc5-core" tabindex="0">Destacados</button><button id="fc5-tab-recent" type="button" role="tab" aria-selected="false" aria-controls="fc5-recent" tabindex="-1">Novedades</button></div></div>
+ <div id="fc5-core" role="tabpanel" aria-labelledby="fc5-tab-core" class="fc5-line">
+  {featured.map((product) => {
+    const art = picks[product.styleCode];
+    return <StockCard product={product} featured photo={art?.image} label={isSpanish ? art?.es : art?.en} />;
+  })}
+</div><div id="fc5-recent" role="tabpanel" aria-labelledby="fc5-tab-recent" class="fc5-line" hidden>
+  {latest.map((product) => {
+    const art = picks[product.styleCode];
+    return <StockCard product={product} featured photo={art?.image} label={isSpanish ? art?.es : art?.en} />;
+  })}
+</div>
+ <div class="fc5-all"><a class="fc5-outline" href="/es/ready-stock-activewear/#ready-stock-catalog">Ver todos los modelos<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="fc5-link" href="/es/inquiry/?request=weekly#new-arrivals">Pedir las novedades de la semana<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+ </div></section>
+) : (
+<section id="stock-edit" class="fc5-shop" aria-labelledby="fc5-select"><div class="fc5-bound">
+ <div class="fc5-head"><div><div class="fc5-kicker">Wholesale yoga wear · New styles weekly</div><h2 id="fc5-select">In-stock activewear</h2></div>
+ <div class="fc5-switch" role="tablist" aria-label="Browse styles"><button id="fc5-tab-core" type="button" role="tab" aria-selected="true" aria-controls="fc5-core" tabindex="0">Featured</button><button id="fc5-tab-recent" type="button" role="tab" aria-selected="false" aria-controls="fc5-recent" tabindex="-1">New arrivals</button></div></div>
+ <div id="fc5-core" role="tabpanel" aria-labelledby="fc5-tab-core" class="fc5-line">
+  {featured.map((product) => {
+    const art = picks[product.styleCode];
+    return <StockCard product={product} featured photo={art?.image} label={isSpanish ? art?.es : art?.en} />;
+  })}
+</div><div id="fc5-recent" role="tabpanel" aria-labelledby="fc5-tab-recent" class="fc5-line" hidden>
+  {latest.map((product) => {
+    const art = picks[product.styleCode];
+    return <StockCard product={product} featured photo={art?.image} label={isSpanish ? art?.es : art?.en} />;
+  })}
+</div>
+ <div class="fc5-all"><a class="fc5-outline" href="/ready-to-ship/#ready-stock-catalog">Browse all in-stock styles<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="fc5-link" href="/inquiry/?request=weekly#new-arrivals">Request this week’s new styles<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+ </div></section>
+)}

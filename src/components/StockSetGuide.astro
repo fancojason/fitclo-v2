@@ -1,0 +1,459 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalogProductByStyleCode } from '../data/productCatalog';
+import { guides, type SetCode } from '../data/stockSetGuides';
+import { productDetailLinks } from '../data/productDetailLinks';
+import { getWhatsAppUrl } from '../lib/whatsapp';
+interface Props {sku:SetCode}
+const {sku}=Astro.props;
+const g=guides[sku];
+const p=getCatalogProductByStyleCode(sku)!;
+const route=productDetailLinks[p.id];
+if(!route||p.moq!=='20 sets'||p.readyStock===false||route!==Astro.url.pathname) throw Error('Check style and stock terms for '+sku);
+const base='https://www.fitcloo.com';
+const url=base+route;
+const dir='/images/products/'+sku+'/';
+const flare=sku==='TZ4208-3';
+const material=g.material;
+const photo=(file:string,w:number,h:number,alt:string,shade='',label=alt)=>({
+  src:dir+file+'.webp',thumb:dir+file+'-sm.webp',w,h,alt,shade,label
+});
+const cover={src:dir+'cover-hd.webp',thumb:dir+'cover-screen.webp',w:g.coverSize,h:g.coverSize,alt:g.coverAlt,shade:'',label:'Front and back views'};
+const colors=g.colors.map(([name])=>{
+ const file=name.toLowerCase().replaceAll(' ','-');
+ const [w,h]=flare?[1500,1500]:[470,1050];
+ return photo(file,w,h,p.name+' in '+name,name,name+' · Front view');
+});
+const details=g.details.map((d,i)=>{
+ const [file,w,h]=flare?([['wrap-neckline',1500,1000],['back-strap',1500,1000],['flared-hem',1500,1000]] as const)[i]:([['halter-neckline',790,621],['back-band',790,621],['wide-leg-hem',716,563]] as const)[i];
+ return photo(file,w,h,d[1]);
+});
+const backstage=flare?[
+ photo('waistband',1500,1000,'High waistband on the Ink Purple flare leggings'),
+ photo('pad-opening',1500,1000,'Interior opening in the Ink Purple halter bra'),
+]:[
+ photo('bra-colors',790,621,'B-XL35 halter bras in a range of light and dark shades'),
+ photo('pad-opening',790,621,'Pad beside the side opening of a Light Blue B-XL35 bra'),
+];
+const faqImage=flare?
+ photo('lilac-street',1020,1454,'A model wearing the lilac TZ4208-3 wrap-front sports bra and flared leggings on a tree-lined street'):
+ photo('pink-back-full',728,1048,'Back view of the Pink B-XL35 halter bra and full-length YK1339 wide-leg pants');
+const services=[
+ {src:'/images/products/shared/private-label-customization-options.png',thumb:'/images/products/shared/customization-options-thumb.webp',w:800,h:800,alt:'Fitclo customization examples for logos, garment labels, hang tags and packaging',shade:'',label:'Private label examples · Methods, minimums and timing are quoted separately.'},
+ {src:'/images/products/shared/ready-stock-warehouse.png',thumb:'/images/products/shared/warehouse-thumb.webp',w:790,h:992,alt:'Fitclo warehouse shelves and packing area',shade:'',label:'Warehouse example · Confirm stock for '+sku+' by color and size.'},
+];
+const rail=[cover,...(flare?[
+ photo('black-side',1220,1722,'Black halter bra and flared leggings viewed from the side','Black','Black · Side view'),
+ photo('misty-blue-back',1220,1747,'Misty Blue open back and flared leggings','Misty Blue','Misty Blue · Back view'),
+ colors[1],
+ photo('lilac-back',1220,1830,'Lilac halter bra and flare leggings from the back','Lilac','Lilac · Back view')
+]:[
+ photo('set-front-and-back',790,1200,'Light Blue front and Cream Yellow back of '+sku,'','Light Blue front · Cream Yellow back'),
+ colors[3],
+ photo('cream-yellow-back',670,1050,'Cream Yellow halter set from behind','Cream Yellow','Cream Yellow · Back view'),
+ photo('pink-back',670,1050,'Pink halter set from behind','Pink','Pink · Back view')
+]),...services];
+const frame=(img:typeof cover)=>'--w:'+img.w+';--h:'+img.h+';aspect-ratio:'+img.w+' / '+img.h;
+
+const lead=g.colors[g.defaultColor][0];
+const example=g.example.map((n,j)=>({name:g.colors[n][0],qty:[10,6,4][j],hex:g.colors[n][1]}));
+const mix=example.map(c=>c.qty+' '+c.name).join(', ');
+const quote='/inquiry/#bulk='+encodeURIComponent(sku);
+const orders=[
+  ['stock','Ready stock','Ready-stock inquiry for '+sku+'. Please quote 20 sets total across available colors and sizes. '+g.stockAsk],
+  ['sample','One sample set','Sample request for '+sku+'. '+g.sampleAsk],
+  ['brand','Logo & labels','Private label inquiry for '+sku+'. Please quote branding on [piece and position], including setup, minimums, a sample and lead time.'],
+  ['custom','Custom development','Development inquiry based on '+sku+'. I would like to change [detail]. Please quote sampling, minimums and production time.'],
+];
+const start=[orders[0][2],'Preferred color: '+lead,'Sizes and quantities: [add your breakdown]','Ship to: [country and postal code]'].join('\n');
+const wa=new URL(getWhatsAppUrl({productCode:sku,productName:p.name,category:p.category}));
+wa.searchParams.set('text',start);
+const crumbs=[['Home','/'],['Products','/products/'],['Matching sets','/products/matching-sets/'],[sku,route]];
+const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:base+path}))};
+const product={'@context':'https://schema.org','@type':'Product','@id':url+'#product',name:p.name,url,sku,brand:{'@type':'Brand',name:'Fitclo'},
+ category:'Women’s yoga sets',description:g.intro,material,image:[...new Set([...rail.slice(0,5),...colors,...details,...backstage,faqImage].map(img=>base+img.src))],color:g.colors.map(c=>c[0]),size:g.sizes.length?g.sizes:undefined,
+ additionalProperty:[
+   ['Ready-stock MOQ','20 sets per style'],['Color and size mix','Mix available colors and sizes within this style.'],
+   ...(flare?[['Bra pads','Included']]:[]),
+   ['Sample','One complete set. Sample price and freight quoted separately.'],
+   ['Unbranded dispatch','Usually 2–3 days after stock confirmation. Transit time is additional.']
+ ].map(([name,value])=>({'@type':'PropertyValue',name,value}))};
+const faq={'@context':'https://schema.org','@type':'FAQPage','@id':url+'#questions',mainEntity:g.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))};
+const comparisons=(Object.keys(guides) as SetCode[]).map(k=>({guide:guides[k],prod:getCatalogProductByStyleCode(k)!}));
+---
+<BaseLayout title={g.title} description={g.meta} canonicalURL={url} image={base+cover.src}
+  structuredData={[product,breadcrumb,faq]} includeBreadcrumbSchema={false} whatsappProductCode={sku} whatsappProductName={p.name}>
+ <article class="set-page" data-inquiry-view-code={sku} data-set-code={sku} data-quote={quote} data-mix={JSON.stringify(example)} style={'--accent:'+g.accent}>
+  <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={p.name}/>
+  <div class="bounds">
+   <nav class="crumbs" aria-label="Breadcrumb">{crumbs.map(([name,path],i)=>i===3?<strong aria-current="page">{name}</strong>:<><a href={path}>{name}</a><span aria-hidden="true">/</span></>)}</nav>
+   <section class="lead" aria-labelledby="product-name">
+    <div class="heading">
+     <p class="eyebrow"><i></i>Ready stock <span>{sku}</span></p>
+     <h1 id="product-name">{p.name}</h1>
+     <p class="mobile-min"><strong>20 sets per style</strong> · Mix available colors and sizes</p>
+    </div>
+    <div class="gallery">
+     <button type="button" class="stage" data-zoom aria-label="Inspect selected image">
+      <span class="frame" style={frame(cover)}><img id="hero-photo" data-large={cover.src} src={cover.thumb} srcset={cover.thumb+' 680w, '+cover.src+' '+cover.w+'w'} sizes="(max-width: 860px) 91vw, (max-width: 1336px) 45vw, 597px" alt={g.coverAlt} width={g.coverSize} height={g.coverSize} fetchpriority="high" /><span class="print-title" aria-hidden="true">CUSTOM LOGO</span></span>
+      <span class="magnify" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6.5 10h7M10 6.5v7"/></svg></span>
+     </button>
+     <div class="rail" role="group" aria-label="Product views and Fitclo services">
+      {rail.map((shot,i)=><button type="button" data-view={i===0?'cover':'view-'+i} data-color={shot.shade} data-label={shot.label} data-service={i>4?i===5?'Private label':'Warehouse':undefined} aria-label={shot.label} aria-pressed={i===0?'true':'false'}>
+       <span class="frame" style={frame(shot)}><img src={shot.thumb} data-large={shot.src} width={shot.w} height={shot.h} alt={shot.alt}/></span>
+      </button>)}
+     </div>
+     <div class="gallery-note"><span id="view-label" aria-live="polite">Front and back views</span><button type="button" data-cover>Show cover ↺</button></div>
+    </div>
+    <div class="facts">
+     <p class="intro">{g.intro}</p>
+     <div class="pick"><div class="row"><p>Color <strong id="picked" aria-live="polite">{lead}</strong></p><a href="#colors">See all {g.colors.length} colors ↓</a></div>
+      <div class="swatches" role="group" aria-label="Select a color for your inquiry">
+       {g.colors.map(([name,hex],n)=><button type="button" aria-label={name} title={name} data-shade={name} aria-pressed={n===g.defaultColor?'true':'false'}><span style={'background:'+hex}></span></button>)}
+      </div>
+     </div>
+     <dl class="spec">
+      <div><dt>Wholesale MOQ</dt><dd><strong>20 sets per style</strong> · Mix available colors and sizes</dd></div>
+      <div><dt>{flare?'Both pieces':'Main fabric'}</dt><dd>{material}</dd></div>
+      <div><dt>Sizes</dt><dd>{g.sizeText}</dd></div>
+      <div><dt>Sample</dt><dd><a href="#brief" data-order="sample">Buy 1 set</a> · Price and shipping quoted separately</dd></div>
+      <div><dt>Dispatch</dt><dd>Usually <strong>2–3 days</strong> after stock confirmation for unbranded orders</dd></div>
+     </dl>
+     <div class="actions"><a class="solid" href={quote} data-english-quote>Check stock &amp; pricing <span aria-hidden="true">↗</span></a>
+      <a class="outline" href={wa.href} data-stock-wa target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
+     </div>
+     <p class="helper"><a href="#brief">Edit your request</a> <span aria-hidden="true">·</span> <a href="#ordering">Logo minimums and timing</a></p>
+    </div>
+   </section>
+   <nav class="jump" aria-label="Buying guide">
+    <a href="#details">Fit &amp; details ↓</a><a href="#colors">Color mix ↓</a><a href="#questions">Buyer FAQ ↓</a><a href="#brief">Your inquiry ↓</a>
+   </nav>
+   <section class="section" id="details" aria-labelledby="fit-heading">
+    <div class="split-head"><div><p class="eyebrow">Product details &amp; sample review</p><h2 id="fit-heading">{g.review}</h2></div>
+    <p>{flare?'The size M leggings measure about 102 cm from waistband to hem. Check the crossover, back strap and hem clearance when you try the pieces together.':'Try the B-XL35 bra and YK1339 pants together. A size M pant measures about 104 cm from waistband to hem. Ask for the inseam separately.'}</p></div>
+    <div class="triptych">{g.details.map(([heading,alt,check],i)=><figure>
+     <button type="button" class="detail" data-zoom aria-label={'Inspect '+alt}>
+      <span class="frame" style={frame(details[i])}><img src={flare?details[i].thumb:details[i].src} srcset={flare?details[i].thumb+' 790w, '+details[i].src+' 1500w':undefined} sizes="(max-width:640px) 90vw, 395px" data-large={details[i].src} width={details[i].w} height={details[i].h} loading="lazy" alt={alt}/></span><span class="magnify" aria-hidden="true">+</span>
+     </button>
+     <figcaption><h3>{heading}</h3><p>{check}</p></figcaption>
+    </figure>)}</div>
+    {backstage.length>0&&<div class="sample-photos">{backstage.map((shot,i)=><figure>
+      <button type="button" class="detail" data-zoom aria-label={'Inspect '+shot.alt}>
+       <span class="frame" style={frame(shot)}><img loading="lazy" src={flare?shot.thumb:shot.src} srcset={flare?shot.thumb+' 790w, '+shot.src+' 1500w':undefined} sizes="(max-width:640px) 90vw, 320px" data-large={shot.src} width={shot.w} height={shot.h} alt={shot.alt}/></span><span class="magnify" aria-hidden="true">+</span>
+      </button>
+      <figcaption><h3>{i===0?(flare?'Try the high waistband':'Match the pair in daylight'):'Check the pad opening'}</h3><p>{flare?(i===0?'Try a seated twist and a forward fold. Check that the waistband stays flat and that the top edge sits where your fit model expects.':'The bra comes with pads. Check the shape, position and interior opening on the sample before writing care instructions.'):(i===0?'Compare the bra and pants in the same light, especially for pale shades. Keep an approved set as your color reference.':'The photo shows a pad beside the opening in the bra. Confirm the insert type and what comes with your chosen size before ordering.')}</p></figcaption>
+     </figure>)}</div>}
+    <div class="section-end"><a href="#brief" data-order="sample">Request a sample of {sku} ↗</a><a href="/activewear-quality-control-inspection/">How Fitclo checks garments ↗</a></div>
+   </section>
+  </div>
+  <section id="colors" class="light section" aria-labelledby="shade-heading">
+   <div class="bounds">
+    <div class="split-head"><div><p class="eyebrow">Color guide &nbsp; / &nbsp; {sku}</p><h2 id="shade-heading">{g.colors.length} colors to choose from</h2></div><p>{g.colorAdvice} Select a color to update your inquiry. We’ll confirm stock by size.</p></div>
+    <div class:list={['palette',{many:g.colors.length>6}]} role="group" aria-label="Color references">
+     {g.colors.map(([name,hex],n)=><button type="button" data-shade={name} data-reference aria-pressed={n===g.defaultColor?'true':'false'}>
+      <span class="frame" style={frame(colors[n])}><img src={colors[n].thumb} srcset={colors[n].thumb+(flare?' 480w, ':' 234w, ')+colors[n].src+' '+colors[n].w+'w'} sizes={flare?'(max-width:640px) 42vw, 210px':'(max-width:640px) 37vw, 160px'} data-large={colors[n].src} width={colors[n].w} height={colors[n].h} alt={colors[n].alt} loading="lazy"/></span>
+      <span class="shade-name"><i style={'background:'+hex}></i>{name}</span></button>)}
+    </div>
+    <div class="mix"><div><h3>One way to split 20 sets</h3><p>Choose any available size mix within each color.</p></div>
+     <div class="mix-list">{example.map(c=><span><i style={'background:'+c.hex}></i><b>{c.qty}</b> {c.name}</span>)}</div>
+     <a href="#brief" data-order="mix">Use this mix ↗</a>
+    </div>
+   </div>
+  </section>
+  <div class="bounds">
+   <section class="section" id="ordering" aria-labelledby="order-heading">
+    <div class="split-head"><div><p class="eyebrow">Ways to order</p><h2 id="order-heading">From stock or with your label?</h2></div><p>For the shortest lead time, start with unbranded stock. Logo minimums and timing depend on the application method.</p></div>
+    <div class="routes">
+     <div><h3>Ready stock</h3><p>Send a size breakdown for each color. Ask for the price per complete set and freight to your postal code.</p><a href="#brief" data-order="stock">Plan a stock order ↗</a></div>
+     <div><h3>Logo &amp; labels</h3><p>{g.brand}</p><a href="/private-label/">See labeling options ↗</a></div>
+     <div><h3>Custom development</h3><p>{g.custom}</p><a href="/activewear-sampling-product-development/">Explore sampling ↗</a></div>
+    </div>
+   </section>
+   <section class="section questions" id="questions" aria-labelledby="faq-heading">
+    <div class="faq-intro">
+     <p class="eyebrow">Buyer FAQ</p><h2 id="faq-heading">Before you order</h2><p>{sku}</p>
+     <img class="faq-photo" src={faqImage.thumb} srcset={faqImage.thumb+' 380w, '+faqImage.src+' '+faqImage.w+'w'} sizes="(max-width:860px) 1px, (max-width:1100px) 30vw, 340px" width={faqImage.w} height={faqImage.h} loading="lazy" decoding="async" alt={faqImage.alt}/>
+    </div>
+    <div>{g.questions.map(([question,answer],i)=><details open={i===0}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+   </section>
+  </div>
+  <section id="brief" class="section" aria-labelledby="brief-title">
+   <div class="bounds compose">
+    <div><p class="eyebrow">{sku}</p><h2 id="brief-title">Get a quote for your mix</h2>
+     <p>Choose an order type, then edit the request. You can review it again before sending.</p>
+     <label for="brief-route">Order type</label>
+     <select id="brief-route">{orders.map(([key,label,body])=><option value={key} data-copy={body} selected={key==='stock'}>{label}</option>)}</select>
+     <label for="brief-color">Color</label>
+     <select id="brief-color">{g.colors.map(([name])=><option selected={name===lead}>{name}</option>)}<option value="mixed">Example mix · {mix}</option></select>
+    </div>
+    <div class="paper">
+     <label for="brief-letter">Your editable request</label>
+     <textarea rows="8" id="brief-letter" maxlength="3000">{start}</textarea>
+     <div class="controls"><a class="solid" href={quote} data-english-quote>Open inquiry form ↗</a><a href={wa.href} data-stock-wa id="brief-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><button id="brief-copy" type="button">Copy request</button></div>
+     <p role="status" id="brief-status">Your style code and color will travel with your request.</p>
+    </div>
+   </div>
+  </section>
+  <section class="section bounds compare" aria-labelledby="compare-title">
+   <p class="eyebrow">Compare sets</p><h2 id="compare-title">Flared or wide through the leg?</h2>
+   <div class="styles">{comparisons.map(({guide,prod})=>
+     <a href={prod.styleCode===sku?'#product-name':productDetailLinks[prod.id]}>
+      <img loading="lazy" src={prod.image} alt={prod.name} width="168" height="168"/>
+      <div><small>{prod.styleCode} {prod.styleCode===sku?' · This set':' ↗'}</small><h3>{guide.compareTitle}</h3><p>{guide.comparison}</p></div>
+     </a>)}</div>
+   <div class="section-end"><a href="/ready-to-ship/#ready-stock-catalog">Browse ready stock ↗</a><a href="/products/matching-sets/#catalog">More matching sets ↗</a><a href="/products/#catalog">All products ↗</a></div>
+  </section>
+  <div class="dock"><a href={quote} class="solid" data-english-quote>Check stock &amp; pricing ↗</a><a href={wa.href} class="outline" data-stock-wa target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+  <dialog aria-label="Enlarged product view" id="zoom"><button type="button" aria-label="Close photo">×</button><div id="zoom-img"></div><p></p></dialog>
+ </article>
+ <script>
+  import { initSetGuide } from '../lib/stock-set-guide';
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSetGuide,{once:true});
+  else initSetGuide();
+ </script>
+</BaseLayout>
+<style>
+.set-page{--ink:#191a1c;--body:#4e5155;--rule:#dededb;--muted:#616469;--gold:#e5c36f;padding-top:76px;background:#fff;color:var(--ink);font-size:16px;line-height:1.55}
+:global(body:has(.set-page) .floating-controls){display:none}
+:global(body:has(#zoom[open])){overflow:hidden}
+.bounds{width:min(91%,1216px);margin-inline:auto}
+section,h1{scroll-margin-top:94px}
+.set-page :focus-visible{outline:3px solid #067092;outline-offset:4px}
+a,button,summary,select{cursor:pointer}
+a{text-underline-offset:4px}
+a:hover{text-decoration:underline}
+.crumbs,.row,.actions,.eyebrow,.gallery-note,.section-end,.mix,.mix-list,.mix-list span,.controls,.shade-name,.jump{display:flex;align-items:center;gap:12px}
+.crumbs{min-height:68px;padding-block:14px;color:var(--muted);font-size:13px;flex-wrap:wrap;gap:6px 12px}
+.crumbs strong{color:var(--ink);font-weight:600}
+.crumbs span{color:#a7a59d}
+.lead{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:5.5%;grid-template-rows:auto 1fr}
+.heading,.facts{grid-column:2;min-width:0}
+.heading{padding-top:7px}
+.mobile-min{display:none}
+.eyebrow{font-size:12px;line-height:1.45;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);gap:9px}
+.eyebrow span{border-left:1px solid #b1b2b4;padding-left:16px;margin-left:6px;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.eyebrow i{display:block;width:8px;height:8px;border-radius:50%;background:#317c5d}
+h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,3.13vw,43px);margin-top:16px}
+h2{font-size:clamp(30px,2.65vw,40px);margin-top:10px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.intro,.split-head>p,figcaption p,.routes p,.questions p,.styles p,.mix p{color:var(--body)}
+.intro{margin-top:14px;font-size:17px}
+.gallery{grid-area:1/1/3/2;align-self:start;min-width:0}
+.frame{position:relative;display:block;width:100%;overflow:hidden}
+.frame img{position:absolute;display:block}
+.stage,.rail button{aspect-ratio:1;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden;background:#f3f3f3;min-width:0}
+.stage,.detail{width:100%;cursor:zoom-in;display:block;position:relative;overflow:hidden;border-radius:6px;background:#f0f0f0}
+.stage .frame,.rail .frame{height:100%;width:auto;margin:auto;flex:none}
+.magnify{position:absolute;right:14px;bottom:14px;border-radius:50%;width:42px;height:42px;background:#fffffff0;display:grid;place-items:center;font-size:24px;box-shadow:0 1px 9px #0001}
+.rail{margin-top:15px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:444px}
+.rail button{border-radius:4px;width:100%;background:#f7f7f6}
+.rail button[aria-pressed=true],.palette button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+.rail button:hover,.palette button:hover{box-shadow:0 0 0 1px var(--accent)}
+.rail button:focus-visible,.palette button:focus-visible{outline:3px solid #066887;outline-offset:4px}
+.gallery-note,.row,.section-end,.mix{justify-content:space-between}
+.gallery-note{font-size:13px;color:var(--muted);margin-top:9px}
+.gallery-note button{padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.gallery:has([data-view=cover][aria-pressed=true]) .gallery-note button{visibility:hidden}
+.pick{margin:22px 0 14px}
+.row{font-size:14px}
+.row strong{margin-left:8px;font-size:16px}
+.row a,.spec a,.helper a,.section-end a,.mix a,.routes a,.controls a:not(.solid),.controls button{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.swatches{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px;margin-left:-5px}
+.swatches button{width:42px;height:42px;display:grid;place-items:center}
+.swatches span{width:29px;height:29px;border-radius:50%;border:1px solid #0002}
+.swatches button[aria-pressed=true] span,.swatches button:hover span{outline:2px solid var(--ink);outline-offset:3px}
+.spec{font-size:15px;border-bottom:1px solid var(--rule)}
+.spec div{display:grid;grid-template-columns:27% 1fr;gap:10px;line-height:1.45;border-top:1px solid var(--rule);padding:13px 0}
+.spec dt{color:var(--muted);font-size:14px}
+.spec a,.helper a{color:var(--accent)}
+.actions{margin-top:23px}
+.solid,.outline{padding:12px 18px;border-radius:4px;min-height:54px;display:flex;justify-content:center;align-items:center;gap:9px;font-size:16px;line-height:1.25;font-weight:800;text-align:center}
+.solid{background:var(--gold);color:#15140d;flex:1}
+.outline{border:1.4px solid #252729;outline-style:none;color:#182c24;background:white;flex:.58}
+.solid:hover,.outline:hover{text-decoration:none;background:#222;color:white}
+.helper{font-size:14px;margin-top:15px;text-align:center}
+.helper span{padding-inline:6px}
+.jump{border-block:1px solid var(--rule);padding:0 2%;justify-content:space-evenly;margin-top:42px}
+.jump a{font-size:15px;font-weight:600;padding:20px 4px}
+.section{padding-block:76px}
+.split-head{display:grid;grid-template-columns:1.1fr .9fr;align-items:end;gap:7%;margin-bottom:32px}
+.triptych,.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+figcaption{margin-top:20px}
+figcaption p,.routes p,.styles p,.mix p{margin-top:8px;font-size:15px}
+.section-end{margin-top:30px;flex-wrap:wrap;font-size:15px}
+.section-end a,.routes a,.mix a{color:var(--accent);padding-block:8px}
+.light{background:#f6f5f2}
+.palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.palette.many{grid-template-columns:repeat(6,minmax(0,1fr))}
+.palette button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;border-radius:5px;background:white;padding:6px}
+.shade-name{font-size:14px;line-height:1.35;font-weight:600;gap:8px;justify-content:center;min-height:46px;padding:9px 2px 4px}
+.shade-name i,.mix-list i{display:inline-block;width:15px;height:15px;flex:none;border-radius:50%;border:1px solid #0002}
+.mix{flex-wrap:wrap;border-top:1px solid #d1cfca;margin-top:38px;padding-top:26px;font-size:15px}
+.mix-list{flex-wrap:wrap;gap:8px 24px}
+.mix-list span{gap:6px}
+.routes>div{border-top:2px solid #abaeb2;padding-top:23px;display:flex;flex-direction:column;align-items:start}
+.routes>div:first-child{border-color:var(--accent)}
+.routes p{flex-grow:1;margin-bottom:12px}
+.questions,.compose{display:grid;grid-template-columns:1fr 1.75fr;gap:7%}
+.questions{border-top:1px solid var(--rule)}
+.faq-intro{min-width:0;align-self:start}
+.faq-photo{display:block;width:min(100%,340px);height:auto;object-fit:contain;border-radius:6px;margin-top:24px}
+.questions h2+p,.compose h2+p{margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+details:first-child{border-top:1px solid var(--rule)}
+summary{font-size:18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px;padding:20px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:22px;line-height:1.2;font-weight:400}
+details[open] summary::after{content:'−'}
+details p{padding-bottom:21px;max-width:65ch}
+#brief{background:#171819;color:white}
+.compose{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+#brief .eyebrow{color:var(--gold)}
+.compose h2+p{color:#d4d4d4}
+.compose label{display:block;font-size:14px;font-weight:600;margin:20px 0 7px}
+.compose select{border:1px solid #727375;background:#202123;color:#fff;width:100%;border-radius:4px;padding:12px 10px;font-size:16px;text-overflow:ellipsis}
+.paper{color:var(--ink);background:#fff;padding:26px 30px;border-radius:6px;align-self:center;min-width:0}
+.paper label{margin:0 0 10px}
+textarea{display:block;font-size:16px;line-height:1.55;width:100%;min-height:195px;padding:15px;background:#fafaf9;border:1px solid #90928f;border-radius:3px;resize:vertical}
+.controls{margin-top:18px;gap:14px 22px;flex-wrap:wrap;font-size:15px}
+#brief-status{margin-top:14px;font-size:13px;color:var(--muted)}
+.styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:30px}
+.styles a{display:flex;align-items:center;gap:22px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;padding-right:18px}
+.styles a:hover{border-color:var(--accent);text-decoration:none}
+.styles img{width:34%;height:auto;flex:none}
+.styles small{font-size:13px;letter-spacing:.04em;font-weight:600;color:var(--accent)}
+.styles h3{margin-top:5px}
+.styles p{font-size:14px}
+.dock{display:none}
+dialog{width:max-content;max-width:96vw;max-height:96dvh;margin:auto;overflow:auto;border-radius:5px;background:#fff;color:#191919}
+dialog::backdrop{background:#0e0e10cc}
+dialog button{position:absolute;z-index:1;right:10px;top:10px;border-radius:50%;font-size:26px;display:grid;place-items:center;background:white;width:44px;height:44px}
+dialog p{padding:13px;max-width:min(92vw,58ch);font-size:14px;margin:auto;text-align:center}
+#zoom-img{display:flex;justify-content:center}
+@media(max-width:1090px){
+  .lead{column-gap:4%;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+  .heading{padding:0}
+  .intro{font-size:16px}
+  .spec div{grid-template-columns:115px 1fr;padding-block:11px}
+  .actions a{font-size:15px;padding:11px}
+  .styles a{flex-direction:column;align-items:flex-start;padding:15px;gap:12px}
+  .styles img{width:100%;max-height:260px;object-fit:contain;background:#fafafa}
+  .palette.many{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .controls{justify-content:space-around}
+  .controls a.solid{flex-basis:100%}
+}
+@media(max-width:860px){
+  .lead{display:block}
+  .bounds{width:min(91%,670px)}
+  .heading{margin-bottom:20px}
+  .mobile-min{display:block;margin-top:10px;color:var(--body);font-size:clamp(12px,3.28vw,15px)}
+  .mobile-min strong{color:var(--accent)}
+  .rail{max-width:410px}
+  .split-head,.compose,.questions{grid-template-columns:minmax(0,1fr);gap:20px}
+  .faq-photo{display:none}
+  .section{padding-block:48px}
+  .triptych,.routes{gap:15px}
+  h3{font-size:19px}
+  .palette,.palette.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .mix{gap:18px}
+  .jump{padding-inline:0}
+  .jump a{font-size:14px}
+}
+@media(max-width:640px){
+  .crumbs{min-height:51px;gap:3px 7px;font-size:12px;padding-block:13px}
+  .heading{margin-bottom:16px}
+  .eyebrow{font-size:11px}
+  h1{font-size:clamp(26px,7.3vw,34px);line-height:1.08;margin-top:11px}
+  .rail{gap:10px;margin-top:12px}
+  .gallery-note{margin-top:6px;font-size:12px}
+  .row{font-size:13px}
+  .spec{font-size:14px}
+  .spec div{grid-template-columns:29% 1fr}
+  .spec dt{font-size:13px}
+  .spec div:first-child dd strong{white-space:nowrap}
+  .solid,.outline,.actions a{min-height:48px;padding:10px 8px;font-size:14px;gap:5px}
+  .actions,.dock{gap:8px}
+  .helper{font-size:13px}
+  .dock{display:flex;position:fixed;inset:auto 0 0;z-index:35;background:#fff;padding:10px 4.5% calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);box-shadow:0 -4px 14px #14141409}
+  :global(body:has(.set-page)){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  :global(html:has(.set-page)){scroll-padding-bottom:94px}
+  .jump{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;text-align:left;padding-block:8px;margin-top:28px}
+  .jump a{padding:10px 3px}
+  .split-head{margin-bottom:22px;gap:14px}
+  .triptych,.routes,.styles{grid-template-columns:minmax(0,1fr);gap:28px}
+  .section-end{margin-top:20px;gap:4px 12px;flex-direction:column;align-items:start}
+  figcaption{margin-top:14px}
+  .palette,.palette.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .shade-name{font-size:13px;min-height:38px}
+  .mix-list{gap:7px 14px;font-size:14px}
+  .mix{margin-top:28px}
+  summary{font-size:16px;padding-block:17px}
+  .paper{padding:18px 14px}
+  textarea{padding:11px;min-height:268px}
+  .controls a.solid{font-size:16px}
+  .styles{gap:15px}
+  .styles a{flex-direction:row;align-items:center;gap:15px;padding:0 12px 0 0}
+  .styles img{width:32%}
+  .styles div{padding-block:14px}
+  .styles h3{font-size:17px}
+  .styles p{font-size:13px}
+  .styles small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){:global(html:has(.set-page)){scroll-behavior:auto}}
+/* Product references and service examples share the controls, but only product views select a color. */
+.stage,.rail button{display:flex;align-items:center;justify-content:center}
+.stage .frame,.rail .frame{width:min(100%,calc(100% * var(--w) / var(--h)),calc(var(--w) * 1px));height:auto;max-height:100%}
+.frame img{width:100%;max-width:100%;height:auto;inset:0}
+.stage{background:#f4f4f3}
+.rail{max-width:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.rail [data-service],.stage.service-view{background:white}
+.rail [data-service] .frame img,.stage.service-view .frame img{height:100%;object-fit:contain}
+.stage.service-view .magnify{display:none}
+/* Original 800 × 800 service graphic has a 400 × 37 white title area.
+   The title follows the rendered image in both the stage and the lightbox. */
+.print-title{display:none}
+.frame:has(>.print-title){container-type:inline-size}
+.frame>img[src$="/private-label-customization-options.png"]+.print-title{
+ position:absolute;inset:0 auto auto 0;width:50%;height:4.6%;display:grid;place-items:center;
+ background:#fff;color:#000;font-size:2.45cqw;line-height:1;font-weight:700;
+ letter-spacing:.045em;white-space:nowrap;overflow:hidden;pointer-events:none
+}
+dialog.service-photo{padding-top:52px}
+dialog.service-photo button{top:4px;right:5px}
+dialog.service-photo .frame img{height:100%;object-fit:contain}
+.gallery-note{min-height:38px}
+.sample-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:36px}
+.sample-photos figure{display:grid;grid-template-columns:46% 1fr;align-items:center;gap:18px}
+.sample-photos figcaption{margin:0}
+.detail .frame{max-width:calc(var(--w) * 1px);margin:auto}
+.detail{background:transparent}
+[data-set-code="TZ4208-3"] .triptych{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-set-code="TZ4208-3"] .detail .magnify{width:32px;height:32px;font-size:20px;bottom:7px;right:7px}
+.palette button .frame{max-width:calc(var(--w) * 1px)}
+.palette.many button{background:#fff}
+.palette.many .frame{width:76%;background:#999}
+.palette.many button::before{content:'';position:absolute;inset:5px 5px 47px;background:#f4f4f4;border-radius:3px}
+.palette.many button{position:relative}
+.palette.many button .shade-name{position:relative}
+.palette button:hover .shade-name{text-decoration:underline;text-underline-offset:3px}
+.spec div{padding-block:11px}
+.spec dt{align-self:center}
+@media(max-width:1080px){
+ .sample-photos figure{display:block}.sample-photos figcaption{margin-top:14px}
+ .rail{gap:7px}
+}
+@media(max-width:640px){
+ .rail{display:flex;gap:8px;overflow-x:auto;padding:5px;margin:7px -5px 0;scroll-snap-type:x proximity}
+ .rail button{width:clamp(56px,16vw,80px);flex:none;scroll-snap-align:center}
+ .gallery-note{gap:7px}
+ .gallery-note button{flex:none}
+ [data-set-code="TZ4208-3"] .triptych{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+ [data-set-code="TZ4208-3"] .triptych figure:last-child{grid-column:1/-1}
+ [data-set-code="TZ4208-3"] .triptych figcaption p{font-size:14px}
+ [data-set-code="TZ4208-3"] .triptych h3{font-size:17px}
+ .sample-photos{grid-template-columns:1fr;gap:25px;margin-top:26px}
+ .palette.many .frame{width:74%}
+ .palette.many button::before{bottom:40px}
+}
+</style>

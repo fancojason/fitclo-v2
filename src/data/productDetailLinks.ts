@@ -1,4 +1,6 @@
 export const productDetailLinks: Record<string, string> = {
+  'open-back-flare-leggings-set-tz4208-3': '/products/tz4208-3/',
+  'cropped-bra-wide-leg-pants-set-b-xl35-yk1339': '/products/b-xl35-yk1339/',
   'bubble-hem-tennis-skort-with-built-in-shorts-tnt-9-10': '/products/tnt-9-10/',
   'open-back-long-sleeve-workout-romper-ltk6107': '/products/ltk6107/',
   'mesh-panel-short-sleeve-workout-jumpsuit-br05': '/products/br05/',

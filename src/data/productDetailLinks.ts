@@ -1,4 +1,7 @@
 export const productDetailLinks: Record<string, string> = {
+  'twist-front-long-sleeve-top-full-length-leggings-set-tz5529-33': '/products/tz5529-33/',
+  'polka-dot-shorts-set-tz4549-1': '/products/tz4549-1/',
+  'zip-jacket-sports-bra-leggings-set-tz6116-19': '/products/tz6116-19/',
   'layered-bolero-tank-wide-leg-pants-set-tz9639-2': '/products/tz9639-2/',
   'contrast-zip-cropped-jacket-fwt5585': '/products/fwt5585/',
   'open-back-flare-leggings-set-tz4208-3': '/products/tz4208-3/',

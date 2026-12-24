@@ -18,7 +18,9 @@ const headingMin=minimum+' per style';
 const section=jacket?'Jackets':'Matching sets';
 const categoryLink=jacket?'/products/jackets/':'/products/matching-sets/';
 const unbranded=profile?'We confirm dispatch after checking colors and sizes. Transit time is additional.':'Usually 2–3 days after stock confirmation. Transit time is additional.';
-const p=getCatalogProductByStyleCode(sku)!;
+const catalogItem=getCatalogProductByStyleCode(sku)!;
+const p=profile && 'detailName' in profile ? {...catalogItem,name:profile.detailName} : catalogItem;
+const included=profile && 'included' in profile ? profile.included : undefined;
 const route=productDetailLinks[p.id];
 if(!route||p.moq!==(jacket?'20 pcs':'20 sets')||p.readyStock===false||route!==Astro.url.pathname) throw Error('Check style and stock terms for '+sku);
 const base='https://www.fitcloo.com';
@@ -94,7 +96,7 @@ const product={'@context':'https://schema.org','@type':'Product','@id':url+'#pro
  category:profile?.category ?? 'Women’s yoga sets',description:g.intro,material,image:[...new Set([...rail.slice(0,5),...colors,...details,...backstage,faqImage].map(img=>base+img.src))],color:g.colors.map(c=>c[0]),size:g.sizes.length?g.sizes:undefined,
  additionalProperty:[
    ['Ready-stock MOQ',headingMin],['Color and size mix','Mix available colors and sizes within this style.'],
-   ...(profile ? (jacket ? [['Included','Jacket only']] : [['Included','Bolero, padded halter tank and wide-leg pants']]) : flare?[['Bra pads','Included']]:[]),
+   ...(included ? [['Included',included]] : profile ? (jacket ? [['Included','Jacket only']] : [['Included','Bolero, padded halter tank and wide-leg pants']]) : flare?[['Bra pads','Included']]:[]),
    ['Sample','One '+(jacket?'jacket':'complete set')+'. Sample price and freight quoted separately.'],
    ['Unbranded dispatch',unbranded]
  ].map(([name,value])=>({'@type':'PropertyValue',name,value}))};
@@ -135,10 +137,11 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
       </div>
      </div>
      <dl class="spec">
+      {included && <div><dt>In each set</dt><dd>{included}</dd></div>}
       <div><dt>Unbranded MOQ</dt><dd><strong>{headingMin}</strong> · Mix available colors and sizes</dd></div>
       <div><dt>{profile?.fabricLabel ?? (flare?'Both pieces':'Main fabric')}</dt><dd>{material}</dd></div>
       <div><dt>Sizes</dt><dd>{g.sizeText}</dd></div>
-      <div><dt>Sample</dt><dd><a href="#brief" data-order="sample">Buy 1 {unit}</a> · Price and shipping quoted separately</dd></div>
+      <div><dt>Sample</dt><dd><a href="#brief" data-order="sample">Buy 1 {unit}</a> · {included ? 'Unbranded. Price and shipping quoted separately.' : 'Price and shipping quoted separately'}</dd></div>
       <div><dt>Dispatch</dt><dd>{profile ? unbranded : <>Usually <strong>2–3 days</strong> after stock confirmation for unbranded orders</>}</dd></div>
      </dl>
      <div class="actions"><a class="solid" href={quote} data-english-quote>Check stock &amp; pricing <span aria-hidden="true">↗</span></a>

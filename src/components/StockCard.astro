@@ -17,7 +17,7 @@ const spanishDetailByCode = new Map(spanishProducts.map((product) => [product.sk
 interface Props { product: ReadyStockCatalogProduct; featured?: boolean; label?: string; photo?: string; }
 const { product, featured = false, label, photo } = Astro.props;
 const code = product.styleCode;
-const englishGuide = isSpanish && ['TZ9639-2','FWT5585'].includes(code) && !spanishDetailByCode.has(code);
+const englishGuide = isSpanish && ['TZ9639-2','FWT5585','TZ5529-33','TZ4549-1','TZ6116-19'].includes(code) && !spanishDetailByCode.has(code);
 const detail = isSpanish && !englishGuide ? spanishDetailByCode.get(code) : productDetailLinks[product.id];
 const quote = isSpanish ? '/es/inquiry/?style='+encodeURIComponent(code)+'#inquiry-form' : '/inquiry/#bulk='+encodeURIComponent(code);
 const sets = product.moq.toLowerCase().includes('sets');

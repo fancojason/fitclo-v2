@@ -1,4 +1,6 @@
 export const productDetailLinks: Record<string, string> = {
+  'layered-bolero-tank-wide-leg-pants-set-tz9639-2': '/products/tz9639-2/',
+  'contrast-zip-cropped-jacket-fwt5585': '/products/fwt5585/',
   'open-back-flare-leggings-set-tz4208-3': '/products/tz4208-3/',
   'cropped-bra-wide-leg-pants-set-b-xl35-yk1339': '/products/b-xl35-yk1339/',
   'bubble-hem-tennis-skort-with-built-in-shorts-tnt-9-10': '/products/tnt-9-10/',

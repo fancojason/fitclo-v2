@@ -59,9 +59,13 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       return {sku:sel.value,unit,quantity:row.querySelector<HTMLInputElement>('[data-qty]')!.value,details:row.querySelector<HTMLInputElement>('[data-split]')!.value};
     });
     const summary=summarizeOrder(lines);
-    if(lines.length===1 && ['TZ4208-3','B-XL35+YK1339'].includes(lines[0].sku) && summary.quantity==='1 sets'){
+    if(lines.length===1 && ['TZ4208-3','B-XL35+YK1339','TZ9639-2'].includes(lines[0].sku) && summary.quantity==='1 sets'){
       summary.quantity='1 set';
       summary.brief=summary.brief.replace('Quote request: 1 sets','Quote request: 1 set').replace(' | 1 sets',' | 1 set');
+    }
+    if(lines.length===1 && lines[0].sku==='FWT5585' && summary.quantity==='1 pcs'){
+      summary.quantity='1 pc';
+      summary.brief=summary.brief.replace('Quote request: 1 pcs','Quote request: 1 pc').replace(' | 1 pcs',' | 1 pc');
     }
     add.disabled=lines.length>=limit;
     box.querySelector('output')!.textContent=lines.length ? (summary.complete?'Total: ':'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
@@ -112,7 +116,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     }
     const key='fitclo:set-brief';
     const sku=rows.querySelector<HTMLSelectElement>('[data-sku]')?.value;
-    if(rows.children.length===1 && sku && ['TZ4208-3','B-XL35+YK1339'].includes(sku)) {
+    if(rows.children.length===1 && sku && ['TZ4208-3','B-XL35+YK1339','TZ9639-2','FWT5585'].includes(sku)) {
       try {
         const draft=JSON.parse(sessionStorage.getItem(key)||'null');
         sessionStorage.removeItem(key);

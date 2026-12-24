@@ -17,7 +17,8 @@ const spanishDetailByCode = new Map(spanishProducts.map((product) => [product.sk
 interface Props { product: ReadyStockCatalogProduct; featured?: boolean; label?: string; photo?: string; }
 const { product, featured = false, label, photo } = Astro.props;
 const code = product.styleCode;
-const detail = isSpanish ? spanishDetailByCode.get(code) : productDetailLinks[product.id];
+const englishGuide = isSpanish && ['TZ9639-2','FWT5585'].includes(code) && !spanishDetailByCode.has(code);
+const detail = isSpanish && !englishGuide ? spanishDetailByCode.get(code) : productDetailLinks[product.id];
 const quote = isSpanish ? '/es/inquiry/?style='+encodeURIComponent(code)+'#inquiry-form' : '/inquiry/#bulk='+encodeURIComponent(code);
 const sets = product.moq.toLowerCase().includes('sets');
 const units = sets ? (isSpanish ? '20 conjuntos' : '20 sets') : (isSpanish ? '20 unidades' : '20 pcs');
@@ -69,6 +70,6 @@ const title = label || displayName;
   </div>
   <template class="fc5-note">
     <p>{displayDescription}</p>
-    {detail && <a class="fc5-link" href={detail}>{isSpanish ? 'Ver producto' : 'Product details'}<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>}
+    {detail && <a class="fc5-link" href={detail}>{englishGuide ? 'Ver producto (EN)' : isSpanish ? 'Ver producto' : 'Product details'}<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>}
   </template>
 </article>

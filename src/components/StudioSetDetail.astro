@@ -1,4 +1,5 @@
 ---
+import StockSample from './StockSample.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCatalogProductByStyleCode } from '../data/productCatalog';
 import { fixedProductGalleryImages } from '../data/productGalleryDefaults';
@@ -88,6 +89,7 @@ const gallery=[
       <a class="primary" data-english-quote href={quote}>Request a quote <span aria-hidden="true">↗</span></a>
       <a class="secondary" href={whatsapp} rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1q-2-1-3-3l1-1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
      </div>
+     <StockSample sku={sku} sets={true} />
      <p class="hint">Style {sku} is included. Add your quantities, size mix and destination.</p>
     </div>
    </section>

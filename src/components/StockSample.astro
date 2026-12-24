@@ -1,0 +1,30 @@
+---
+const {sku,sets,dark=false}=Astro.props;
+const sampleHref='/inquiry/?sample=1#bulk='+encodeURIComponent(sku);
+---
+<div class:list={['sample-help',{dark}]} data-english-quote>
+  <details class="mix-details">
+    <summary>How can I mix 20 {sets?'sets':'pieces'}?</summary>
+    <div>
+      {sets
+        ? 'For example, choose 8 sets in S and 4 in M in one color, plus 8 in M in a second color. Each complete outfit counts as one set.'
+        : 'For example, choose 6 pieces in S and 6 in M in one color, plus 8 in L in another color.'}
+      Use one style only ({sku}). We’ll confirm available colors and sizes before you order.
+    </div>
+  </details>
+  <a href={sampleHref}>Request 1 sample {sets?'set':'piece'} <span aria-hidden="true">↗</span></a>
+  <div class="sample-cost">Sample price and shipping quoted separately for this style.</div>
+</div>
+<style>
+.sample-help{border-top:1px solid #191c2024;margin:16px 0 6px;padding-top:9px;color:#22272b;font-size:15px;line-height:1.52}
+.sample-help.dark{border-color:#ffffff2e;color:#e2c381}
+.sample-help .mix-details{margin:0;border:0;padding:0}
+.sample-help .mix-details summary,.sample-help>a{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:15px;line-height:1.35;min-height:37px;padding:5px 0;font-weight:600}
+.sample-help .mix-details summary::-webkit-details-marker{display:none}
+.sample-help .mix-details summary::after{content:'+';font-size:19px;font-weight:400}
+.sample-help .mix-details[open] summary::after{content:'−'}
+.sample-help .mix-details>div,.sample-cost{font-size:14.5px;color:#555e67;max-width:60ch}
+.sample-help.dark .mix-details>div,.sample-help.dark .sample-cost{color:#babac0}
+.sample-help>a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ab9159}
+.sample-help>a:hover,.sample-help summary:hover{text-decoration:underline;text-underline-offset:4px}
+</style>

@@ -1,0 +1,40 @@
+---
+const {unit='auto',light=false}=Astro.props;
+const es=Astro.url.pathname.startsWith('/es/');
+---
+<div class:list={['price-breaks',{light}]} data-price-breaks data-unit={unit} data-lang={es?'es':'en'} role="group" aria-label={es?'Comparar precios por cantidad':'Compare prices by quantity'}>
+  <div class="prices-title">
+    <span>{es?'Comparar precios':'Compare unit prices'}</span>
+    <small>{es?'Opcional':'Optional'}</small>
+  </div>
+  <div class="prices-note">{es?'Elige cantidades a cotizar':'Select quantities to quote'} · <b data-price-unit>{unit==='sets'?(es?'conjuntos':'sets'):unit==='pcs'?(es?'prendas':'pieces'):(es?'según el modelo':'per style')}</b></div>
+  <div class="prices-picks">
+    {[30,50,100,200].map(n=>
+      <label class="price-chip">
+        <input type="checkbox" data-price value={n} aria-label={(es?'Cotizar ':'Compare at ')+n}/>
+        <span>{n}</span>
+      </label>)}
+    <input type="text" inputmode="numeric" autocomplete="off" pattern="0*[1-9][0-9]*" maxlength="7" title={es?'Cantidad entera mayor que cero':'Enter a positive whole number'} aria-label={es?'Otra cantidad a cotizar':'Other quantity to compare'} data-other placeholder={es?'Otra':'Other'}/>
+  </div>
+  <div class="price-result" data-price-output aria-live="polite"></div>
+</div>
+<style>
+.price-breaks {--ink:#f2f1ee;--sub:#b5b5ba;--edge:#535355;--ground:#18191b;--hot:#e6c478;--focus:#f7ce78;--highlight:#e5c475;--pressed:#151312;text-align:left;color:var(--ink);font-size:15px;line-height:1.45;min-width:0;margin:18px 0}
+.price-breaks.light {--ink:#1b2025;--sub:#575e64;--edge:#bfc2c1;--ground:#fff;--hot:#81703e;--focus:#705322;--highlight:#202421;--pressed:#fff}
+.prices-title {display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:650;color:var(--ink);font-size:17px}
+.prices-title small,.prices-note,.price-result {font-size:14px;font-weight:450;color:var(--sub)}
+.prices-note{margin:3px 0 11px}
+.prices-note b{font-weight:600}
+.prices-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(70px,1.4fr);gap:7px;max-width:500px}
+.price-breaks .prices-picks .price-chip {position:relative;cursor:pointer;margin:0;padding:0;display:block;min-width:0}
+.price-breaks .price-chip input[data-price]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;margin:0}
+.price-breaks .price-chip span,.price-breaks .prices-picks input[data-other]{display:flex;justify-content:center;align-items:center;margin:0;border:1px solid var(--edge);border-radius:7px;background:var(--ground);color:var(--ink);font-size:16px;font-weight:570;height:44px;width:100%;min-width:0;line-height:1;letter-spacing:0;padding:0 2px;text-align:center}
+.price-breaks input[data-price]:checked+span{background:var(--highlight);color:var(--pressed);border-color:var(--highlight);font-weight:700}
+.price-breaks .price-chip:hover span,.price-breaks input[data-other]:hover{border-color:var(--hot)}
+.price-breaks input[data-price]:focus-visible+span,.price-breaks input[data-other]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.price-breaks input[data-other]::placeholder{color:var(--sub);font-size:14px}
+.price-breaks .prices-picks input[data-other]:invalid{border-color:#d76960}
+.price-result:not(:empty){margin-top:11px;padding-left:12px;border-left:2px solid var(--hot);color:var(--ink);line-height:1.5}
+@media(max-width:420px){.prices-picks{gap:5px}.price-breaks .price-chip span{font-size:15px}}
+@media(max-width:350px){.prices-picks{grid-template-columns:repeat(4,1fr)}.price-breaks input[data-other]{grid-column:1/-1}}
+</style>

@@ -1,7 +1,9 @@
 ---
+import PriceBreaks from './PriceBreaks.astro';
 const language = Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
 const isSpanish = language === 'es';
 const { product, guide, marketCountry, program } = Astro.props;
+const isStockPage = ['/ready-to-ship/', '/es/ready-stock-activewear/'].includes(Astro.url.pathname);
 const copy = isSpanish ? {
   eyebrow: 'SOLICITA UNA COTIZACIÓN GRATUITA', title: 'Cotización gratuita +', mockup: 'Diseño de logo', timing: 'en 24 horas',
   intro: 'Sin compromiso y sin spam. Nuestro asesor de ropa deportiva se pondrá en contacto contigo con una propuesta de diseño gratuita y precio directo de fábrica.',
@@ -34,6 +36,13 @@ const copy = isSpanish ? {
   badges: ['Free Design Mockup', 'No Hidden Fees', 'Sample Before Bulk', 'Reply in 24 Hours'],
   sending: 'SENDING...', success: 'SENT! JASON WILL REPLY WITHIN 24 HOURS.', error: "We couldn't send your request right now. Please try again or contact us on WhatsApp.",
 };
+const offerStockOptions = isStockPage || ['/', '/es/'].includes(Astro.url.pathname);
+if (isStockPage) {
+  copy.logoPlacement = isSpanish ? 'UBICACIÓN DEL LOGO O ESTAMPADO' : 'LOGO OR PRINT PLACEMENT';
+  copy.morePlaceholder = isSpanish
+    ? 'Indica la referencia, los colores, las tallas y el destino. Si quieres un logo o estampado, incluye las medidas y la ubicación.'
+    : 'Share the style code, colors, sizes and destination. For a logo or print, include the size and placement.';
+}
 // Guide-only wording: retain the form and submission flow without implying a universal MOQ or timeline.
 if (guide && isSpanish) Object.assign(copy, {
   title: 'Consulta sobre', mockup: 'tu proyecto', timing: 'de ropa deportiva',
@@ -172,6 +181,7 @@ if (guide && isSpanish) Object.assign(copy, {
             <div class="relative">
               {product || guide ? <input id="inquiry-quantity" name="quantity" required type="text" aria-label={guide ? 'Cantidad estimada y unidad de compra' : 'Cantidad estimada en conjuntos'} placeholder={guide ? 'Indica cantidad y si son prendas o conjuntos' : 'Ej.: 20 conjuntos'} class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]" /> : <><select id="inquiry-quantity" name="quantity" required class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
                 <option value="" disabled selected class="bg-[#0A0A0F]">{copy.selectQuantity}</option>
+                {offerStockOptions && <option value="1 sample">{isSpanish?'1 muestra · prenda o conjunto':'1 sample · piece or set'}</option>}
                 <option value="20-49 units, ready-stock styles" class="bg-[#0A0A0F]">{isSpanish ? '20–49 conjuntos o prendas en stock' : '20–49 sets or pieces (ready stock)'}</option>
                 <option value="50-99 units" class="bg-[#0A0A0F]">{isSpanish ? '50–99 unidades (indica modelo y si son sets o piezas)' : '50–99 units (specify style and sets or pieces)'}</option>
                 <option value="100-300 PCS" class="bg-[#0A0A0F]">{copy.lowMoq}</option>
@@ -191,7 +201,7 @@ if (guide && isSpanish) Object.assign(copy, {
             <label for="inquiry-material" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.fabric}</label>
             <div class="relative">
               <select id="inquiry-material" name="material" class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
-                {['/ready-to-ship/', '/es/ready-stock-activewear/'].includes(Astro.url.pathname) && <option value="Original stock fabric" selected>{Astro.url.pathname.startsWith('/es/') ? "Tejido de stock" : "Original stock fabric"}</option>}
+                {isStockPage && <option value="Original stock fabric" selected>{isSpanish ? "Tejido de stock" : "Original stock fabric"}</option>}
                 {product ? <option value={product.fabric}>{product.fabric}</option> : <><option value="Nylon/Spandex (Standard)" class="bg-[#0A0A0F]">{copy.standard}</option>
                 <option value="Recycled Polyester" class="bg-[#0A0A0F]">{copy.recycled}</option>
                 <option value="Cotton Blend" class="bg-[#0A0A0F]">{copy.cotton}</option>
@@ -207,7 +217,11 @@ if (guide && isSpanish) Object.assign(copy, {
             <label for="inquiry-logo-placement" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.logoPlacement}</label>
             <div class="relative">
               <select id="inquiry-logo-placement" name="logo_placement" class="w-full bg-[#15151a] border border-[#3f3f46] rounded-lg px-4 py-3 text-white appearance-none focus:border-[#C9A84C]/50 outline-none transition-all text-[16px]">
-                {['/ready-to-ship/', '/es/ready-stock-activewear/'].includes(Astro.url.pathname) && <option value="No logo" selected>{Astro.url.pathname.startsWith('/es/') ? "Sin logo" : "No logo"}</option>}
+                {isStockPage && <>
+                  <option value="No logo" selected>{isSpanish ? "Sin personalizar" : "Unbranded stock"}</option>
+                  <option data-service="logo" value="Logo - placement to confirm">{isSpanish ? "Logo · ubicación por confirmar" : "Logo · placement to confirm"}</option>
+                  <option data-service="print" value="Custom print - placement to confirm">{isSpanish ? "Estampado · ubicación por confirmar" : "Print · placement to confirm"}</option>
+                </>}
                 <option value="Chest/Left Chest" class="bg-[#0A0A0F]">{copy.chest}</option>
                 <option value="Waistband" class="bg-[#0A0A0F]">{copy.waistband}</option>
                 <option value="Leg (Sides/Back)" class="bg-[#0A0A0F]">{copy.leg}</option>
@@ -221,6 +235,13 @@ if (guide && isSpanish) Object.assign(copy, {
           </div>
         </div>
 
+        {offerStockOptions && <div data-stock-prices>
+          <p class="mb-2 text-[15px] leading-6 text-white/75">{isSpanish?
+            'Puedes combinar colores y tallas del mismo modelo según el stock. Para una muestra, indica la referencia, el color y la talla. Cotizamos la muestra y el envío por separado.':
+            'Mix available colors and sizes within one style. For one sample, include the style, color and size. We quote the sample and shipping separately.'}</p>
+          {guide && <button type="button" data-single-sample class="text-[#dfbd72] underline underline-offset-4 py-1">Pedir 1 muestra</button>}
+          <PriceBreaks />
+        </div>}
         <!-- Full Width Message -->
         <div class="space-y-2">
           {program && <div class="mb-5 grid gap-5">
@@ -230,7 +251,10 @@ if (guide && isSpanish) Object.assign(copy, {
               </label>)}
           </div>}
           <label for="inquiry-message" class="text-[11px] font-bold tracking-[0.15em] text-white/95 uppercase">{copy.more}</label>
-          <textarea 
+          {isStockPage && <p id="stock-artwork-hint" class="text-[15px] leading-6 text-white/75">{isSpanish
+            ? '¿Quieres un logo o estampado? Indica la cantidad deseada. Confirmamos el mínimo y el plazo tras revisar el diseño.'
+            : 'Adding a logo or print? Enter your target quantity. We’ll confirm the minimum and lead time after reviewing your artwork.'}</p>}
+          <textarea aria-describedby={isStockPage ? 'stock-artwork-hint' : undefined}
             id="inquiry-message" name="message"
             rows="4" 
             placeholder={copy.morePlaceholder}
@@ -289,8 +313,39 @@ if (guide && isSpanish) Object.assign(copy, {
 </section>
 
 <script>
+  import { pricePicker } from '../lib/price-breaks.mjs';
   import { submitInquiry } from '../lib/inquiry-client';
   const form = document.getElementById('inquiry-form') as HTMLFormElement;
+  const options=form?.querySelector<HTMLElement>('[data-stock-prices]');
+  if(options){
+    const prices=pricePicker(options);
+    const type=form.querySelector<HTMLSelectElement>('#inquiry-product-type')!;
+    const qty=form.querySelector<HTMLInputElement|HTMLSelectElement>('#inquiry-quantity')!;
+    const unit=()=>type.value==='Yoga Set'?'sets':(!type.value||type.value.startsWith('Multiple'))?'auto':'pcs';
+    const note=form.querySelector<HTMLTextAreaElement>('#inquiry-message')!;
+    const es=form.dataset.language==='es';
+    const describe=()=>prices.text(unit());
+    function refreshPrices(){
+      const priceText=describe();
+      const sample=qty.value==='1 sample'?
+        (unit()==='sets'?(es?'1 conjunto de muestra':'1 sample set'):unit()==='pcs'?(es?'1 prenda de muestra':'1 sample piece'):(es?'1 muestra':'1 sample')):'';
+      const value=[sample,priceText,note.value.trim()].filter(Boolean).join('\n');
+      note.setCustomValidity(value.length>5000?(es?'Acorta el mensaje para no superar los 5000 caracteres.':'Shorten your request to 5,000 characters.'):'');
+      return value;
+    }
+    options.querySelector('[data-single-sample]')?.addEventListener('click',()=>{
+      qty.value=unit()==='sets'?'1 conjunto de muestra':unit()==='pcs'?'1 prenda de muestra':'1 muestra';
+      qty.focus();
+    });
+    form.addEventListener('input',refreshPrices);
+    form.addEventListener('change',refreshPrices);
+    form.addEventListener('reset',()=>queueMicrotask(refreshPrices));
+    form.addEventListener('formdata',e=>{
+      if(prices.values().length || qty.value==='1 sample') e.formData.set('message',refreshPrices());
+      if(qty.value==='1 sample' && unit()!=='auto') e.formData.set('quantity',unit()==='sets'?'1 sample set':'1 sample piece');
+    });
+    refreshPrices();
+  }
   const status = document.getElementById('form-status');
   const fileInput = form?.querySelector('input[type="file"]') as HTMLInputElement;
   const fileNameDisplay = document.getElementById('file-name');

@@ -6,26 +6,40 @@ const icons = [
   "<svg class=\"fc5-i\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5 5 5M4 19l.9-4.4L17.4 2.1a1 1 0 0 1 1.4 0l3.1 3.1a1 1 0 0 1 0 1.4L9.4 19.1 4 20Zm9 2h8M3 3h6M3 3v6\"/></svg>"
 ];
 const routes = es ? [
-  [  "Stock disponible",  "Desde 20 conjuntos o prendas por modelo.",  "/es/ready-stock-activewear/"],
-  [  "Marca privada",  "Añade tu logo, etiquetas de lavado y bolsas.",  "/es/private-label-activewear/"],
-  [  "Fabricación a medida",  "Envíanos tu diseño para un presupuesto OEM.",  "/es/oem-activewear-manufacturer/"],
+  ['Stock disponible', 'Elige un modelo sin personalizar. Desde 20 conjuntos o 20 prendas por modelo.', '/es/ready-stock-activewear/', 'Ver modelos en stock'],
+  ['Marca privada', 'Añade tu logo, etiquetas de lavado o bolsas a un modelo de stock. Mínimo y plazo según la técnica.', '/es/private-label-activewear/', 'Ver opciones de marca'],
+  ['Diseño propio · OEM', 'Para otro corte o tejido, envíanos un boceto o ficha técnica. Cotizamos el desarrollo aparte.', '/es/oem-activewear-manufacturer/', 'Explorar la fabricación OEM'],
 ] : [
-  [  "Ready stock",  "Start at 20 sets or 20 pieces per style.",  "/ready-to-ship/"],
-  [  "Private label",  "Add your logo, care labels and branded bags.",  "/private-label/"],
-  [  "Custom production",  "Send your design for an OEM quote.",  "/manufacturing-quality-evidence/"],
+  ['Ready stock', 'Choose an existing style without branding. Start with 20 sets or 20 pieces per style.', '/ready-to-ship/', 'Browse in-stock styles'],
+  ['Private label', 'Add your logo, care labels or branded bags to a stock style. Minimums and timing vary by method.', '/private-label/', 'Explore branding options'],
+  ['Custom design · OEM', 'Need a different fit or fabric? Send your sketch or tech pack for a separate development quote.', '/oem-activewear-manufacturer/', 'Plan a custom design'],
 ];
 ---
 <section aria-label={es ? 'Opciones de compra' : 'Sourcing options'} id="sourcing" class="r6-options border-y border-white/15 bg-[#101113]">
   <div class="mx-auto grid max-w-[1440px] divide-y divide-white/15 px-6 py-3 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-7">
-    {routes.map(([title,copy,url], index) => (
-      <a href={url} class="group flex items-center gap-4 py-5 md:px-7">
+    {routes.map(([title,copy,url,action], index) => (
+      <a href={url} class="group flex items-start gap-4 py-5 md:px-7">
         <span aria-hidden="true" class="text-sm font-bold text-[#dbb866]"><span class="r6-number">0{index+1}</span><Fragment set:html={icons[index]} /></span>
-        <div class="flex-1">
+        <div class="route-copy flex-1">
           <h2 class="text-lg font-semibold text-white group-hover:text-[#dbb866]">{title}</h2>
           <p class="mt-1 text-sm text-white/75">{copy}</p>
+          <span class="route-action">{action} <span aria-hidden="true">→</span></span>
         </div>
-        <span aria-hidden="true" class="text-xl text-[#dbb866]">↗</span>
       </a>
     ))}
   </div>
 </section>
+
+<style>
+  #sourcing a {align-items:flex-start;border-radius:4px}
+  #sourcing .route-copy {display:flex;flex-direction:column;align-self:stretch;align-items:flex-start}
+  #sourcing .route-copy p {margin:7px 0 14px;text-wrap:pretty}
+  #sourcing .route-action{display:inline-flex;align-items:center;gap:10px;margin-top:auto;color:#d3b887;font-weight:550;font-size:15px;line-height:1.4}
+  #sourcing .route-action span {transition:transform .2s}
+  #sourcing a:first-child .route-action {background:#e1bf76;color:#16130e;font-weight:650;padding:8px 15px;border-radius:5px}
+  #sourcing a:first-child:hover .route-action{background:#efcf8f}
+  #sourcing a:not(:first-child) .route-action{min-height:37px}
+  #sourcing a:focus-visible {outline:2px solid #e1bf76;outline-offset:3px}
+  @media(prefers-reduced-motion:no-preference){#sourcing a:hover .route-action span{transform:translateX(4px)}}
+  @media(max-width:767px){#sourcing .route-copy p{margin:5px 0 8px}#sourcing a:not(:first-child) .route-action{min-height:28px}}
+</style>

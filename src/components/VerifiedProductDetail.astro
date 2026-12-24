@@ -1,4 +1,5 @@
 ---
+import StockSample from './StockSample.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { businessFacts } from '../data/businessFacts';
 import type { CatalogProduct } from '../data/productCatalog';
@@ -62,6 +63,7 @@ const breadcrumbSchema = {
           </dl>
           <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mr-3 mt-8 inline-flex min-h-12 items-center border border-[#d8b456] px-6 font-bold text-[#efcc83]">Request a written quote</a>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex min-h-12 items-center bg-[#d8b456] px-6 font-bold text-[#101010]">Ask about style {product.styleCode}</a>
+          <StockSample sku={product.styleCode} sets={/sets/i.test(product.moq) || product.category==='matching-sets' || product.styleCode==='3335'} dark />
           <p class="mt-4 text-sm leading-6 text-white/55"><span data-english-quote class="font-semibold text-[#efcc83]">Your style code carries over. </span>Share your destination, quantity and preferred color/size mix for a current quotation.</p>
         </div>
       </div>

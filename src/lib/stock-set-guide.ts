@@ -1,8 +1,10 @@
+import { pricePicker } from './price-breaks.mjs';
 // Only imported by the two stock set previews.
 export function initSetGuide() {
   const root = document.querySelector<HTMLElement>('[data-set-code]');
   if (!root) return;
   const sku = root.dataset.setCode!;
+  const prices=pricePicker(root);
   const mix: {name:string;qty:number}[] = JSON.parse(root.dataset.mix!);
   const route = root.querySelector<HTMLSelectElement>('#brief-route')!;
   const color = root.querySelector<HTMLSelectElement>('#brief-color')!;
@@ -35,11 +37,15 @@ export function initSetGuide() {
   const colorLine = ()=> color.value==='mixed'
     ? 'Color mix: '+mix.map(c=>c.qty+' '+c.name).join(', ') : 'Preferred color: '+color.value;
   let previousOrder = firstLine(), previousColor = colorLine();
-  function outgoing() {
+  function outgoing(includePrices=true) {
     const text = letter.value.trim();
     const extra = [];
     if(!text.includes(sku)) extra.push(sku);
     if(!text.includes(colorLine())) extra.push(colorLine());
+    if(includePrices){
+      const request=prices.text();
+      if(request && !text.includes(request))extra.push(request);
+    }
     return [text,...extra].filter(Boolean).join('\n');
   }
   function syncLinks() {
@@ -89,6 +95,7 @@ export function initSetGuide() {
   root.querySelector('[data-cover]')!.addEventListener('click',()=>view('cover'));
   color.addEventListener('change',()=>refresh());
   route.addEventListener('change',()=>refresh(color.value==='mixed'));
+  root.querySelector('[data-price-breaks]')?.addEventListener('input',syncLinks);
   letter.addEventListener('input',syncLinks);
   root.querySelectorAll<HTMLElement>('[data-order]').forEach(a=>a.addEventListener('click',()=>{
     const preset=a.dataset.order==='mix';
@@ -98,7 +105,16 @@ export function initSetGuide() {
   }));
   root.querySelector('#brief-copy')!.addEventListener('click',async()=>{
     try { await navigator.clipboard.writeText(outgoing());status.textContent='Request copied.'; }
-    catch {letter.focus();letter.select();status.textContent='Select Copy on your device.';}
+    catch {
+      const draft=outgoing();
+      if(letter.value!==draft){
+        const backup=document.createElement('textarea');
+        backup.readOnly=true;backup.value=draft;
+        backup.setAttribute('aria-label','Full request to copy');
+        letter.after(backup);backup.select();backup.addEventListener('blur',()=>backup.remove(),{once:true});
+      }else{letter.focus();letter.select();}
+      status.textContent='Select Copy on your device.';
+    }
   });
   for (const a of stockLinks) {
     a.href=root.dataset.quote!;
@@ -109,7 +125,7 @@ export function initSetGuide() {
         color.value==='mixed' ? [{name:'',qty:0}] : [single];
       try {
         sessionStorage.setItem('fitclo:set-brief',JSON.stringify({
-          sku,at:Date.now(),kind:route.value,lines,message:outgoing()
+          sku,at:Date.now(),kind:route.value,lines,message:outgoing(false),prices:prices.values()
         }));
       } catch { /* The URL still preselects the SKU when storage is disabled. */ }
     });

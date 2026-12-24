@@ -3,7 +3,36 @@
 const isSpanish = Astro.url.pathname.startsWith('/es/');
 ---
 {isSpanish ? (
-<dialog id="fc5-inspect" aria-labelledby="fc5-name"><div class="fc5-inside"><button type="button" class="fc5-close" aria-label="Cerrar" autofocus><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img alt="" class="fc5-large"><div class="fc5-data"><div class="fc5-info"></div><h2 id="fc5-name"></h2><div class="fc5-detailed"></div><p class="fc5-help">Pide una muestra o consulta opciones de logo, etiquetas y bolsas. Confirmamos colores y tallas antes de tu pedido.</p><div class="fc5-modal-buy"></div></div></div></dialog>
+<dialog id="fc5-inspect" aria-labelledby="fc5-name"><div class="fc5-inside"><button type="button" class="fc5-close" aria-label="Cerrar" autofocus><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img alt="" class="fc5-large"><div class="fc5-data"><div class="fc5-info"></div><h2 id="fc5-name"></h2><div class="fc5-detailed"></div><p class="fc5-help">Combina colores y tallas del mismo modelo según el stock. Cotizamos la muestra y el envío por separado.</p><div class="fc5-modal-buy"></div><a data-one-sample class="sample-action" hidden></a></div></div></dialog>
 ) : (
-<dialog id="fc5-inspect" aria-labelledby="fc5-name"><div class="fc5-inside"><button type="button" class="fc5-close" aria-label="Close" autofocus><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img alt="" class="fc5-large"><div class="fc5-data"><div class="fc5-info"></div><h2 id="fc5-name"></h2><div class="fc5-detailed"></div><p class="fc5-help">Request a sample or ask about logos, care labels and custom bags. We’ll confirm colors and sizes before you order.</p><div class="fc5-modal-buy"></div></div></div></dialog>
+<dialog id="fc5-inspect" aria-labelledby="fc5-name"><div class="fc5-inside"><button type="button" class="fc5-close" aria-label="Close" autofocus><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img alt="" class="fc5-large"><div class="fc5-data"><div class="fc5-info"></div><h2 id="fc5-name"></h2><div class="fc5-detailed"></div><p class="fc5-help">Mix colors and sizes within one style, subject to stock. Sample price and shipping are confirmed by style.</p><div class="fc5-modal-buy"></div><a data-one-sample class="sample-action" hidden></a></div></div></dialog>
 )}
+
+<script>
+  const modal=document.querySelector<HTMLDialogElement>('#fc5-inspect');
+  const sample=modal?.querySelector<HTMLAnchorElement>('[data-one-sample]');
+  if(modal && sample) {
+    const es=document.documentElement.lang.startsWith('es');
+    const update=()=>{
+      const code=modal.querySelector<HTMLElement>('[data-fc5-copy]')?.dataset.fc5Copy;
+      const unit=modal.querySelector('.fc5-meta > span')?.textContent?.match(/(sets|conjuntos)/i)?'set':'piece';
+      const chat=modal.querySelector<HTMLAnchorElement>('.fc5-modal-buy a[href*="whatsapp.com"]');
+      sample.hidden=!code || (es && !chat);
+      if(sample.hidden || !code)return;
+      if(es && chat){
+        const url=new URL(chat.href);
+        const item=unit==='set'?'1 conjunto':'1 prenda';
+        url.searchParams.set('text','Hola FITCLO, quiero una muestra de '+code+' ('+item+'). ¿Pueden confirmar los colores, las tallas, el precio y el envío por separado?');
+        sample.href=url.href; sample.target='_blank';sample.rel='noopener noreferrer';
+        sample.textContent='Pedir '+item+' de muestra por WhatsApp ↗';
+      }else{
+        sample.href='/inquiry/?sample=1#bulk='+encodeURIComponent(code);
+        sample.textContent='Request 1 sample '+unit+' ↗';
+      }
+    };
+    new MutationObserver(update).observe(modal.querySelector('.fc5-info')!,{childList:true});
+  }
+</script>
+<style>
+  .sample-action:not([hidden]){display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#e2c17b;text-decoration:underline;text-underline-offset:4px;margin-top:6px}
+</style>

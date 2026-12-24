@@ -1,11 +1,13 @@
 ---
+import PriceBreaks from './PriceBreaks.astro';
+import { getWhatsAppUrl } from '../lib/whatsapp';
 import { productCatalog } from '../data/productCatalog';
 const styles = [...productCatalog].sort((a,b) => a.styleCode.localeCompare(b.styleCode));
 if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Duplicate quote style code');
 ---
 <div id="bulk" hidden data-english-quote>
-  <h3>Request pricing for up to 15 style and color combinations</h3>
-  <p>Use one line per style or color. Include the size split if known. Quantities are requests, subject to stock and minimums per style.</p>
+  <h3>Build your wholesale quote</h3>
+  <p>Add up to 15 style and color combinations. Mix available colors and sizes within one style. Use a separate line for each color.</p>
   <p role="status" data-unmatched hidden>One or more styles could not be loaded. Include those codes in your message.</p>
   <div id="quote-lines"></div>
   <template id="quote-row">
@@ -24,18 +26,27 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
         </label>
       </div>
       <p class="reference"></p>
+      <div class="sample-row">
+        <button type="button" data-sample aria-pressed="false" hidden></button>
+        <small data-sample-note hidden>Sample price and shipping are quoted separately for this style.</small>
+      </div>
       <label>Color and sizes (optional)
-        <input data-split type="text" maxlength="110" placeholder="Black · S 4 / M 8 / L 6 / XL 2"/>
+        <input data-split autocomplete="off" type="text" maxlength="110" placeholder="Black · S 4 / M 8 / L 6 / XL 2"/>
       </label>
       <button type="button" data-remove>Remove line</button>
     </fieldset>
   </template>
   <button type="button" id="add-line">+ Add a style</button>
   <output aria-live="polite"></output>
+  <div class="compare-block">
+    <PriceBreaks />
+    <a class="wa-preview" data-quote-wa hidden target="_blank" rel="noopener noreferrer" href={getWhatsAppUrl({path:'/inquiry/'})}>Review this request in WhatsApp ↗</a>
+  </div>
   <p class="reminder" hidden>Your list will be included with the message below. Add your destination and desired delivery date before sending.</p>
 </div>
 <script>
   import { trackInquiryEvent } from '../lib/inquiry-client';
+  import { pricePicker } from '../lib/price-breaks.mjs';
   import { summarizeOrder } from '../lib/quote-lines.mjs';
   const box=document.querySelector<HTMLElement>('#bulk')!;
   if (box) {
@@ -45,38 +56,71 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   const add=box.querySelector<HTMLButtonElement>('#add-line')!;
   const message=form.querySelector<HTMLTextAreaElement>('textarea[name=message]')!;
   const limit=15;
+  const picker=pricePicker(box);
+  const wa=box.querySelector<HTMLAnchorElement>('[data-quote-wa]')!;
+  const waBase=wa.href;
+  const destination=form.querySelector<HTMLInputElement>('#destination');
+  const formatUnit=(unit:string,n:number)=>unit==='sets'?n===1?'set':'sets':n===1?'piece':'pieces';
+  const sampleMode=new URLSearchParams(location.search).get('sample')==='1';
   function update(){
+    const compare=picker.values().length>0;
     const lines=Array.from(rows.querySelectorAll('fieldset')).map((row,i)=>{
       const sel=row.querySelector('select')!;
       const option=sel.selectedOptions[0];
       const img=row.querySelector('img')!;
       const unit=option.dataset.unit;
+      const qty=row.querySelector<HTMLInputElement>('[data-qty]')!;
+      qty.required=!compare;
+      qty.placeholder=compare?'Optional':'';
+      const sample=row.querySelector<HTMLButtonElement>('[data-sample]')!;
+      const split=row.querySelector<HTMLInputElement>('[data-split]')!;
+      const one=Number(qty.value)===1 && qty.dataset.sample==='yes';
       row.querySelector('legend')!.textContent='Line '+(i+1);
       row.querySelector('span')!.textContent=unit==='sets'?'(complete sets)':unit?'(pieces)':'';
       if(option.dataset.image && img.getAttribute('src')!==option.dataset.image) img.src=option.dataset.image;
       img.hidden=!sel.value;
-      row.querySelector('.reference')!.textContent=option.dataset.moq ? 'Catalog reference: '+option.dataset.moq+' · confirm before ordering' : '';
-      return {sku:sel.value,unit,quantity:row.querySelector<HTMLInputElement>('[data-qty]')!.value,details:row.querySelector<HTMLInputElement>('[data-split]')!.value};
+      const label=formatUnit(unit||'pcs',1);
+      sample.hidden=!sel.value;
+      sample.textContent=one?'✓ 1 sample '+label+' · Undo':'Request 1 sample '+label;
+      sample.setAttribute('aria-pressed',String(one));
+      row.querySelector<HTMLElement>('[data-sample-note]')!.hidden=!sel.value || !one;
+      row.querySelector('.reference')!.textContent=!unit?'':one?'Sample only · subject to stock':unit==='sets'?
+        'Unbranded MOQ: 20 sets per style. Example: 12 black + 8 blue, subject to stock.':
+        'Unbranded MOQ: 20 pieces per style. Example: S 6 / M 8 / L 6, subject to stock.';
+      split.placeholder=one?'Sample color and size, e.g. Black · M':'Black · S 4 / M 8 / L 6 / XL 2';
+      return {sku:sel.value,unit,quantity:qty.value,details:split.value,sample:one};
     });
-    const summary=summarizeOrder(lines);
-    if(lines.length===1 && ['TZ4208-3','B-XL35+YK1339','TZ9639-2'].includes(lines[0].sku) && summary.quantity==='1 sets'){
-      summary.quantity='1 set';
-      summary.brief=summary.brief.replace('Quote request: 1 sets','Quote request: 1 set').replace(' | 1 sets',' | 1 set');
+    const units=new Set(lines.map(l=>l.unit).filter(Boolean));
+    const unit=units.size===1?[...units][0]:'auto';
+    const priceText=picker.text(unit);
+    const active=lines.filter(l=>l.quantity || !compare);
+    const summary=summarizeOrder(active);
+    const extras:string[]=[];
+    if(compare){
+      for(const line of lines.filter(l=>l.sku&&!l.quantity)){
+        extras.push([line.sku,formatUnit(line.unit!,2),line.details.trim()].filter(Boolean).join(' | '));
+      }
     }
-    if(lines.length===1 && lines[0].sku==='FWT5585' && summary.quantity==='1 pcs'){
-      summary.quantity='1 pc';
-      summary.brief=summary.brief.replace('Quote request: 1 pcs','Quote request: 1 pc').replace(' | 1 pcs',' | 1 pc');
-    }
+    summary.complete=!!lines.length && lines.every(l=>l.sku) && summary.complete;
+    summary.brief=[summary.brief,...extras,priceText].filter(Boolean).join('\n');
+    if(compare && !summary.quantity && lines.length)summary.quantity='Price comparison only';
     add.disabled=lines.length>=limit;
-    box.querySelector('output')!.textContent=lines.length ? (summary.complete?'Total: ':'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
+    box.querySelector('output')!.textContent=lines.length ? (summary.complete?(active.length?'Requested: ':''):'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
     box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length;
     const detailsProvided = summary.complete && Boolean(summary.brief);
     message.required = !detailsProvided;
     const rule = form.querySelector('label[for="message"]');
     if (rule) rule.textContent = detailsProvided ? 'Tell us what you need (optional with complete style lines)' : 'Tell us what you need *';
-    const length = message.value.length + (summary.brief ? summary.brief.length + 2 : 0);
+    const body=[summary.brief,message.value.trim()].filter(Boolean).join('\n\n');
+    const length = body.length;
     message.setCustomValidity(length>5000?'Shorten the message or remove lines to stay within 5,000 characters.':!detailsProvided && message.value && !message.value.trim() ? 'Enter your request or complete a style line.' : '');
-    return summary;
+    const country=destination?.value.trim();
+    const route=form.querySelector<HTMLInputElement>('[name=inquiry_type]:checked')?.value;
+    const whatsapp=new URL(waBase);
+    whatsapp.searchParams.set('text',['Hello FITCLO, '+(route||'wholesale')+' inquiry',body,country?'Ship to: '+country:''].filter(Boolean).join('\n'));
+    wa.hidden=(!detailsProvided && (!!lines.length || !message.value.trim())) || length>5000 || !box.querySelector<HTMLInputElement>('[data-other]')!.validity.valid;
+    wa.href=wa.hidden?waBase:whatsapp.href;
+    return {...summary,body};
   }
   function insert(code=''){
     if(rows.children.length>=limit)return false;
@@ -89,9 +133,30 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     return true;
   }
   box.hidden=false;
+  update();
   add.addEventListener('click',()=>insert());
-  box.addEventListener('input',update);
-  message.addEventListener('input',update);
+  form.addEventListener('input',event=>{
+    if(event.target instanceof HTMLInputElement && event.target.matches('[data-qty]')){
+      delete event.target.dataset.sample;
+      delete event.target.dataset.previous;
+    }
+    update();
+  });
+  form.addEventListener('change',update);
+  box.addEventListener('click',e=>{
+    if(!(e.target instanceof HTMLButtonElement)||!e.target.matches('[data-sample]'))return;
+    const qty=e.target.closest('fieldset')!.querySelector<HTMLInputElement>('[data-qty]')!;
+    if(qty.dataset.sample==='yes') {
+      delete qty.dataset.sample;
+      qty.value=qty.dataset.previous||'';
+      delete qty.dataset.previous;
+    }else{
+      qty.dataset.previous=qty.value;
+      qty.dataset.sample='yes';
+      qty.value='1';
+    }
+    update();
+  });
   box.addEventListener('click',e=>{
     if(e.target instanceof HTMLElement && e.target.matches('[data-remove]')){
       e.target.closest('fieldset')?.remove();update();add.focus();
@@ -99,12 +164,13 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   });
   form.addEventListener('formdata',e=>{
     const s=update();
+    if(s.brief && (s.complete || !rows.children.length)) e.formData.set('message',s.body);
     if(s.brief && s.complete){
       const codes = Array.from(rows.querySelectorAll<HTMLSelectElement>('[data-sku]'),select=>select.value);
       e.formData.set('product_type','Catalog quote');
       e.formData.set('product_code',Array.from(new Set(codes)).join(', '));
       e.formData.set('quantity',s.quantity);
-      e.formData.set('message',[s.brief,message.value.trim()].filter(Boolean).join('\n\n'));
+
     }
   });
   form.addEventListener('reset',()=>{rows.replaceChildren();queueMicrotask(update)});
@@ -116,7 +182,19 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     }
     const key='fitclo:set-brief';
     const sku=rows.querySelector<HTMLSelectElement>('[data-sku]')?.value;
-    if(rows.children.length===1 && sku && ['TZ4208-3','B-XL35+YK1339','TZ9639-2','FWT5585'].includes(sku)) {
+    if(hash==='#bulk=8639,CK6188' && new URLSearchParams(location.search).get('example')==='first-order' && rows.children.length===2) {
+      // The homepage shows two independent minimums. All values remain editable.
+      for (const [i,row] of Array.from(rows.children).entries()){
+        row.querySelector<HTMLInputElement>('[data-qty]')!.value='20';
+        row.querySelector<HTMLInputElement>('[data-split]')!.value=i===0?'Black: S 8 / M 6 · Blue: M 6':'S 12 / M 8';
+      }
+      if(!message.value) message.value='Please confirm available colors and sizes for this example mix.';
+    }else if(sampleMode && rows.children.length===1 && sku){
+      const qty=rows.querySelector<HTMLInputElement>('[data-qty]')!;
+      qty.value='1';
+      qty.dataset.sample='yes';
+      update();
+    }else if(rows.children.length===1 && sku) {
       try {
         const draft=JSON.parse(sessionStorage.getItem(key)||'null');
         sessionStorage.removeItem(key);
@@ -127,9 +205,12 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
             if (i) insert(sku);
             const row=rows.children[i];
             row.querySelector<HTMLInputElement>('[data-split]')!.value=line.name;
-            row.querySelector<HTMLInputElement>('[data-qty]')!.value=line.qty?String(line.qty):'';
+            const qty=row.querySelector<HTMLInputElement>('[data-qty]')!;
+            qty.value=line.qty?String(line.qty):'';
+            if(draft.kind==='sample' && qty.value==='1') qty.dataset.sample='yes';
           }
           message.value=draft.message.slice(0,4000);
+          if(Array.isArray(draft.prices)) picker.load(draft.prices);
           const custom=draft.kind==='brand'||draft.kind==='custom';
           const radio=form.querySelector<HTMLInputElement>(custom?'[name=inquiry_type][value^=Custom]':'[name=inquiry_type][value^=Ready]');
           if(radio) radio.checked=true;
@@ -137,6 +218,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
         }
       } catch { /* The SKU is already set by the standard link. */ }
     }
+    update();
     if(rows.children.length)trackInquiryEvent('quote_styles_loaded',{style_count:String(rows.children.length)});
     requestAnimationFrame(()=>box.scrollIntoView());
   }
@@ -150,4 +232,16 @@ legend,button,output{color:#e9c681;font-weight:600}legend{padding:0 .4rem}
 label,output{display:block;min-width:0}select,input{display:block;width:100%;max-width:100%;min-width:0;background:#171719;border:1px solid #666;color:#fff;border-radius:4px;padding:.65rem;font-size:16px;margin:.35rem 0}
 .pair{display:flex;gap:1rem;align-items:center;margin-top:.75rem}.pair label{flex:1}img{object-fit:contain;background:white}
 button{padding:.6rem 0;text-decoration:underline;text-underline-offset:4px}button:disabled{opacity:.55}
+</style>
+<style is:inline>
+#bulk .compare-block{margin:8px 0 0;border-top:1px solid #ffffff21}
+#bulk .sample-row{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:0 0 12px}
+#bulk .sample-row small{max-width:39ch;color:#cacace;font-size:14px}
+#bulk button[data-sample]{font-size:15px;line-height:1.3;padding:8px 0}
+#bulk .reference{color:#c7c7cc;margin:10px 0 0;line-height:1.55}
+#bulk a.wa-preview:not([hidden]){display:inline-flex;align-items:center;color:#89d6ac;font-weight:600;font-size:15px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+#bulk [hidden]{display:none!important}
+#bulk output{font-size:16px;margin:4px 0 14px}
+#bulk fieldset{min-inline-size:0}
+#bulk [data-remove]{font-size:14px;color:#b7b9bf;font-weight:500}
 </style>

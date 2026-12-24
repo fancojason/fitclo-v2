@@ -1,4 +1,5 @@
 ---
+import PriceBreaks from './PriceBreaks.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCatalogProductByStyleCode } from '../data/productCatalog';
 import { guides, type SetCode } from '../data/stockSetGuides';
@@ -134,7 +135,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
       </div>
      </div>
      <dl class="spec">
-      <div><dt>Wholesale MOQ</dt><dd><strong>{headingMin}</strong> · Mix available colors and sizes</dd></div>
+      <div><dt>Unbranded MOQ</dt><dd><strong>{headingMin}</strong> · Mix available colors and sizes</dd></div>
       <div><dt>{profile?.fabricLabel ?? (flare?'Both pieces':'Main fabric')}</dt><dd>{material}</dd></div>
       <div><dt>Sizes</dt><dd>{g.sizeText}</dd></div>
       <div><dt>Sample</dt><dd><a href="#brief" data-order="sample">Buy 1 {unit}</a> · Price and shipping quoted separately</dd></div>
@@ -143,7 +144,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
      <div class="actions"><a class="solid" href={quote} data-english-quote>Check stock &amp; pricing <span aria-hidden="true">↗</span></a>
       <a class="outline" href={wa.href} data-stock-wa target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17a9.6 9.6 0 1 1 3.2 3L2 22z"/><path d="M8 7q-3 4 5 9 3 1 4-2l-3-1.5-1 1L9 7z" fill="currentColor" stroke-width=".7"/></svg>WhatsApp</a>
      </div>
-     <p class="helper"><a href="#brief">Edit your request</a> <span aria-hidden="true">·</span> <a href="#ordering">Logo minimums and timing</a></p>
+     <p class="helper"><a href="#brief">Compare prices or edit your request</a> <span aria-hidden="true">·</span> <a href="#ordering">Logo minimums and timing</a></p>
     </div>
    </section>
    <nav class="jump" aria-label="Buying guide">
@@ -175,7 +176,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
       <span class="frame" style={frame(colors[n])}><img src={colors[n].thumb} srcset={colors[n].thumb+(profile||flare?' 480w, ':' 234w, ')+colors[n].src+' '+colors[n].w+'w'} sizes={profile||flare?'(max-width:640px) 42vw, 210px':'(max-width:640px) 37vw, 160px'} data-large={colors[n].src} width={colors[n].w} height={colors[n].h} alt={colors[n].alt} loading="lazy"/></span>
       <span class="shade-name"><i style={'background:'+hex}></i>{name}</span></button>)}
     </div>
-    <div class="mix"><div><h3>One way to split {minimum}</h3><p>Choose any available size mix within each color.</p></div>
+    <div class="mix"><div><h3>One way to split {minimum}</h3><p>Mix sizes within each color, subject to stock. For example, split the 10 {jacket?'pieces':'sets'} into 4 in S and 6 in M.</p></div>
      <div class="mix-list">{example.map(c=><span><i style={'background:'+c.hex}></i><b>{c.qty}</b> {c.name}</span>)}</div>
      <a href="#brief" data-order="mix">Use this mix ↗</a>
     </div>
@@ -206,6 +207,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
      <select id="brief-route">{orders.map(([key,label,body])=><option value={key} data-copy={body} selected={key==='stock'}>{label}</option>)}</select>
      <label for="brief-color">Color</label>
      <select id="brief-color">{g.colors.map(([name])=><option selected={name===lead}>{name}</option>)}<option value="mixed">Example mix · {mix}</option></select>
+     <PriceBreaks unit={jacket ? "pcs" : "sets"} />
     </div>
     <div class="paper">
      <label for="brief-letter">Your editable request</label>

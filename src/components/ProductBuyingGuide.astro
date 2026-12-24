@@ -1,4 +1,5 @@
 ---
+import PriceBreaks from './PriceBreaks.astro';
 type Props={
   sku:string;
   quote:string;
@@ -37,29 +38,35 @@ wa.searchParams.set('text',start);
 <section class="brief" id="brief" data-style-code={sku} aria-labelledby="brief-title">
  <div class="bounds compose">
   <div><p class="eyebrow">Quote request &nbsp; / &nbsp; {sku}</p><h2 id="brief-title">Prepare your buying brief</h2>
-   <p>Choose an order type and edit your request. Copy it into the inquiry form or review it in WhatsApp before sending.</p>
+   <p>Choose an order type and edit your request. Review your draft in the inquiry form or WhatsApp before sending.</p>
    <label for="brief-route">Order type</label>
    <select id="brief-route">
     <option value="stock" data-copy={stockBrief}>Existing colors</option>
+    <option value="sample" data-copy="Please quote one unbranded sample and shipping separately.">One sample</option>
     <option value="brand" data-copy={sampleBrief} selected>Private label</option>
     <option value="custom" data-copy={customBrief}>Custom development</option>
    </select>
    <label for="brief-color">Color</label>
    <select id="brief-color">{colors.map(c=><option selected={c===defaultColor}>{c}</option>)}<option value="mixed">Multiple colors</option></select>
+     <PriceBreaks unit={Astro.props.quantityUnit==='sets'?'sets':'pcs'} />
   </div>
   <div class="paper">
    <label for="brief-letter">Your editable request</label>
    <textarea id="brief-letter" rows="8" spellcheck="true">{start}</textarea>
    <div class="controls"><button type="button" id="brief-copy">Copy request</button><a href={quote} data-english-quote>Open inquiry form ↗</a><a href={wa.href} id="brief-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
-   <p id="brief-status" role="status">Only the style code is prefilled on the inquiry form.</p>
+   <p id="brief-status" role="status">Review your request before sending.</p>
   </div>
  </div>
 </section>
-<script is:inline>
+<script>
+import { pricePicker } from '../lib/price-breaks.mjs';
 (()=>{
- const by=id=>document.getElementById('brief-'+id);
- const route=by('route'),color=by('color'),request=by('letter'),wa=by('wa'),status=by('status');
- const sku=document.getElementById('brief').dataset.styleCode;
+ const scope=document.querySelector<HTMLElement>('#brief[data-style-code]');
+ if(!scope)return;
+ const prices=pricePicker(scope);
+ const by=(id:string)=>document.getElementById('brief-'+id)!;
+ const route=by('route') as HTMLSelectElement,color=by('color') as HTMLSelectElement,request=by('letter') as HTMLTextAreaElement,wa=by('wa') as HTMLAnchorElement,status=by('status');
+ const sku=scope.dataset.styleCode!;
  const base=wa.href;
  const lines=()=>['Please quote '+sku+' in '+(color.value==='mixed'?'[colors]':color.value)+'.',route.selectedOptions[0].dataset.copy];
  let previous=lines();
@@ -67,14 +74,23 @@ wa.searchParams.set('text',start);
   const u=new URL(base);
   let msg=request.value.trim();
   if(!msg.includes(sku))msg='Style '+sku+'\n'+msg;
+  const extra=prices.text();
+  if(extra&&!msg.includes(extra))msg+='\n'+extra;
   u.searchParams.set('text',msg);wa.href=u.href;return msg;
  }
+ scope.querySelector('[data-price-breaks]')?.addEventListener('input',sync);
+ scope.querySelector('a[data-english-quote]')?.addEventListener('click',()=>{
+   const msg=request.value.trim();
+   const message=msg.includes(sku)?msg:'Style '+sku+'\n'+msg;
+   try{sessionStorage.setItem('fitclo:set-brief',JSON.stringify({sku,kind:route.value,at:Date.now(),message,prices:prices.values(),
+     lines:[{name:color.value==='mixed'?'':color.value,qty:route.value==='sample'?1:0}]}))}catch{}
+ });
  function change(){
   const fresh=lines(),parts=request.value.split('\n');
   let safe=true;
   fresh.forEach((line,i)=>{
-   if(line===previous[i])return;
-   const idx=parts.indexOf(previous[i]);
+   if(!line||line===previous[i])return;
+   const idx=parts.indexOf(previous[i]||'');
    if(idx>=0)parts[idx]=line;
    else safe=false;
   });
@@ -83,11 +99,11 @@ wa.searchParams.set('text',start);
  }
  route.addEventListener('change',change);
  color.addEventListener('change',change);
- document.querySelectorAll('[data-shade]').forEach(b=>b.addEventListener('click',()=>{
-  color.value=b.dataset.shade;
+ document.querySelectorAll<HTMLElement>('[data-shade]').forEach(b=>b.addEventListener('click',()=>{
+  color.value=b.dataset.shade!;
   change();
  }));
- request.addEventListener('input',()=>{sync();status.textContent='The form prefills the style code. Paste your request into the message field.'});
+ request.addEventListener('input',()=>{sync();status.textContent='Check your color, size and destination.'});
  by('copy').addEventListener('click',async()=>{
   const msg=sync();
   if(!request.value.trim()){request.focus();status.textContent='Enter a message to copy.';return;}
@@ -97,7 +113,7 @@ wa.searchParams.set('text',start);
    request.focus();request.select();
    if(!document.execCommand('copy')){status.textContent='Your message is selected. Use Copy on your device.';return;}
   }
-  status.textContent='Copied. Paste your request into the message field on the inquiry form.';
+  status.textContent='Request copied.';
  });
  sync();
 })();

@@ -1,0 +1,78 @@
+---
+const es = Astro.url.pathname.startsWith('/es/');
+const options = es ? [
+  ['Stock sin personalizar', '20 prendas o 20 conjuntos por modelo', 'Puedes combinar colores y tallas según disponibilidad. Solemos despachar en 2–3 días tras confirmar el stock.', 'Ver modelos'],
+  ['Logo y etiquetas', 'Mínimo y plazo según la técnica', 'Indica el tamaño y la ubicación del logo. También cotizamos etiquetas de lavado y bolsas con tu marca.', 'Cotizar mi logo'],
+  ['Estampado personalizado', 'Mínimo y plazo según el diseño', 'Envíanos el diseño y la zona que quieres cubrir. Revisamos el tejido y la técnica antes de cotizar.', 'Consultar mi estampado'],
+] : [
+  ['Unbranded stock', '20 pieces or 20 sets per style', 'Mix available colors and sizes within one style. We usually dispatch 2–3 days after we confirm stock.', 'Browse stock'],
+  ['Logo & labels', 'MOQ & lead time by method', 'Share your logo size and placement. Ask about care labels, hang tags and branded bags.', 'Get a logo quote'],
+  ['Custom prints', 'MOQ & lead time by design', 'Send your artwork and the area it should cover. We’ll check the fabric and printing method before quoting.', 'Get a print quote'],
+];
+const icons = [
+  'M12 2 2.5 7.2v9.6L12 22l9.5-5.2V7.2L12 2ZM3 7.5l9 5 9-5M12 12.5V22M7.3 4.6l9.5 5.2',
+  'M3 3h8.5L22 13.5 13.5 22 3 11.5ZM9 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z',
+  'M3 3h18v18H3ZM3 15l5-5 7 7m-3-3 4-4 5 5M15 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+];
+---
+<section id="stock-options" aria-label={es ? 'Pedido mínimo y plazos por tipo de pedido' : 'Minimum orders and lead times by order type'}>
+  <div class="mx-auto grid max-w-[1320px] px-6 md:grid-cols-3 lg:px-10">
+    {options.map(([name, title, description, action], i) => (
+      <div class="option">
+        <h2>
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d={icons[i]} /></svg>
+          {name}
+        </h2>
+        <p class="rule">{title}</p>
+        <p class="explanation">{description}</p>
+        <a data-stock-quote={i === 1 ? "logo" : i === 2 ? "print" : undefined} href={i === 0 ? '#ready-stock-catalog' : '#inquiry'}>
+          {action}
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    ))}
+  </div>
+</section>
+<style>
+  #stock-options { background:#111214; color:#f1f1f2; scroll-margin-top:82px; padding:36px 0 32px; border-block:1px solid #ffffff14; }
+  .option { display:flex; flex-direction:column; align-items:start; min-width:0; }
+  .option + .option { border-left:1px solid #ffffff24; padding-left:clamp(20px, 2.6vw, 42px); }
+  .option:not(:last-child) { padding-right:clamp(20px, 2.6vw, 42px); }
+  #stock-options h2 { display:flex; align-items:center; gap:10px; margin:0; color:#dfbd72; font-size:13px; font-weight:650; letter-spacing:.105em; line-height:1.35; text-transform:uppercase; }
+  svg { flex:none; }
+  #stock-options .rule { color:#f4f3f0; font-size:clamp(19px,1.5vw,22px); line-height:1.28; font-weight:610; margin:14px 0 8px; letter-spacing:-.014em; text-wrap:balance; }
+  #stock-options .explanation { font-size:16px; line-height:1.52; color:#babcc2; text-wrap:pretty; margin-bottom:10px; }
+  #stock-options a { color:#e2c180; font-weight:580; font-size:15.5px; display:inline-flex; align-items:center; gap:9px; margin-top:auto; min-height:36px; }
+  #stock-options a:hover { text-decoration: underline; text-underline-offset:4px; }
+  #stock-options a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+  @supports (grid-template-rows:subgrid) {
+    @media(min-width:768px) {
+      .option { display:grid; grid-template-rows:subgrid; grid-row:span 4; justify-items:start; align-items:start; }
+    }
+  }
+  @media(max-width:767px) {
+    #stock-options { padding:4px 0; }
+    #stock-options .option { padding:20px 0 12px; }
+    .option + .option { border-left:0; border-top:1px solid #ffffff24; }
+    #stock-options .rule { margin:9px 0 5px; }
+    #stock-options .explanation { margin-bottom:2px; }
+    #stock-options a { min-height:44px; }
+  }
+</style>
+
+<script>
+  // Carry the selected service into the quote without replacing a buyer’s choice.
+  const placement = document.querySelector<HTMLSelectElement>('#inquiry-logo-placement');
+  if (placement) {
+    let userSelected = placement.value !== 'No logo';
+    placement.addEventListener('change', () => { userSelected = true; });
+    placement.form?.addEventListener('reset', () => { userSelected = false; });
+    document.querySelectorAll<HTMLAnchorElement>('#stock-options [data-stock-quote]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (userSelected || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const option = Array.from(placement.options).find(o => o.dataset.service === link.dataset.stockQuote);
+        if (option) placement.value = option.value;
+      });
+    });
+  }
+</script>

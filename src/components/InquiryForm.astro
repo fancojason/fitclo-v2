@@ -324,7 +324,7 @@ if (guide && isSpanish) Object.assign(copy, {
     const unit=()=>type.value==='Yoga Set'?'sets':(!type.value||type.value.startsWith('Multiple'))?'auto':'pcs';
     const note=form.querySelector<HTMLTextAreaElement>('#inquiry-message')!;
     const es=form.dataset.language==='es';
-    const describe=()=>prices.text(unit());
+    const describe=()=>prices.text(unit(),{sample:qty.value==='1 sample'||/^1 (?:conjunto de |prenda de )?muestra$/i.test(qty.value)});
     function refreshPrices(){
       const priceText=describe();
       const sample=qty.value==='1 sample'?
@@ -335,6 +335,7 @@ if (guide && isSpanish) Object.assign(copy, {
     }
     options.querySelector('[data-single-sample]')?.addEventListener('click',()=>{
       qty.value=unit()==='sets'?'1 conjunto de muestra':unit()==='pcs'?'1 prenda de muestra':'1 muestra';
+      refreshPrices();
       qty.focus();
     });
     form.addEventListener('input',refreshPrices);

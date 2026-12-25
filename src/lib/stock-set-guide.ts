@@ -43,7 +43,8 @@ export function initSetGuide() {
     if(!text.includes(sku)) extra.push(sku);
     if(!text.includes(colorLine())) extra.push(colorLine());
     if(includePrices){
-      const request=prices.text();
+      const base=route.value==='stock' && text.startsWith(firstLine()) ? 20 : 0;
+      const request=prices.text(undefined,{base,sample:route.value==='sample'});
       if(request && !text.includes(request))extra.push(request);
     }
     return [text,...extra].filter(Boolean).join('\n');
@@ -125,7 +126,9 @@ export function initSetGuide() {
         color.value==='mixed' ? [{name:'',qty:0}] : [single];
       try {
         sessionStorage.setItem('fitclo:set-brief',JSON.stringify({
-          sku,at:Date.now(),kind:route.value,lines,message:outgoing(false),prices:prices.values()
+          sku,at:Date.now(),kind:route.value,lines,message:outgoing(false),prices:prices.values(),
+          // Let the form rebuild only the untouched generated header from the editable rows.
+          generatedHeader:lines.every(l=>l.qty>0) && letter.value.split('\n')[0]===firstLine()?firstLine():''
         }));
       } catch { /* The URL still preselects the SKU when storage is disabled. */ }
     });

@@ -6,7 +6,7 @@ test('wholesale totals stay separate across colors, pieces and sets',()=>{
  const result=summarizeOrder([row,{...row,details:'Blue',quantity:'100'},{...row,sku:'2301',unit:'pcs',quantity:'500'}]);
  assert.equal(result.quantity,'300 sets + 500 pcs');
  assert.ok(result.complete);
- assert.match(result.brief,/NY6189\+LBK6189 \| 100 sets \| Blue/);
+ assert.match(result.brief,/NY6189\+LBK6189\nQuantity: 300 sets[\s\S]+100 sets — Blue/);
 });
 test('normal form stays unchanged and partial orders are flagged',()=>{
  assert.equal(summarizeOrder([]).brief,'');

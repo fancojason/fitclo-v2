@@ -92,20 +92,14 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     });
     const units=new Set(lines.map(l=>l.unit).filter(Boolean));
     const unit=units.size===1?[...units][0]:'auto';
-    const priceText=picker.text(unit);
-    const active=lines.filter(l=>l.quantity || !compare);
-    const summary=summarizeOrder(active);
-    const extras:string[]=[];
-    if(compare){
-      for(const line of lines.filter(l=>l.sku&&!l.quantity)){
-        extras.push([line.sku,formatUnit(line.unit!,2),line.details.trim()].filter(Boolean).join(' | '));
-      }
-    }
-    summary.complete=!!lines.length && lines.every(l=>l.sku) && summary.complete;
-    summary.brief=[summary.brief,...extras,priceText].filter(Boolean).join('\n');
+    const summary=summarizeOrder(lines,picker.values());
+    const priceText=picker.text(unit,summary.context);
+    const requested=!!summary.quantity;
+    summary.complete=!!lines.length && summary.complete;
+    if(!lines.length)summary.brief=priceText;
     if(compare && !summary.quantity && lines.length)summary.quantity='Price comparison only';
     add.disabled=lines.length>=limit;
-    box.querySelector('output')!.textContent=lines.length ? (summary.complete?(active.length?'Requested: ':''):'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
+    box.querySelector('output')!.textContent=lines.length ? (summary.complete?(requested?'Requested: ':''):'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
     box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length;
     const detailsProvided = summary.complete && Boolean(summary.brief);
     message.required = !detailsProvided;
@@ -117,7 +111,8 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     const country=destination?.value.trim();
     const route=form.querySelector<HTMLInputElement>('[name=inquiry_type]:checked')?.value;
     const whatsapp=new URL(waBase);
-    whatsapp.searchParams.set('text',['Hello FITCLO, '+(route||'wholesale')+' inquiry',body,country?'Ship to: '+country:''].filter(Boolean).join('\n'));
+    const greeting=route?.startsWith('Custom')?"Hi FITCLO! I'd like a custom or private label quote.":'Hi FITCLO!';
+    whatsapp.searchParams.set('text',[greeting,body,country?'Ship to: '+country:''].filter(Boolean).join('\n\n'));
     wa.hidden=(!detailsProvided && (!!lines.length || !message.value.trim())) || length>5000 || !box.querySelector<HTMLInputElement>('[data-other]')!.validity.valid;
     wa.href=wa.hidden?waBase:whatsapp.href;
     return {...summary,body};
@@ -209,7 +204,15 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
             qty.value=line.qty?String(line.qty):'';
             if(draft.kind==='sample' && qty.value==='1') qty.dataset.sample='yes';
           }
-          message.value=draft.message.slice(0,4000);
+          const notes=draft.message.split('\n');
+          if(draft.generatedHeader && notes[0]===draft.generatedHeader){
+            const header=notes[0];
+            const start=draft.kind==='sample'?'Sample request for '+sku+'. ':
+              'Ready-stock inquiry for '+sku+'. Please quote 20 '+(rows.querySelector('select')!.selectedOptions[0].dataset.unit==='sets'?'sets':'pieces')+' total across available colors and sizes. ';
+            if(header.startsWith(start))notes[0]=header.slice(start.length).replace(/^Please quote (?:1|one) /,'Please quote the ');
+            if(notes[1]==='Preferred color: '+draft.lines[0].name || (draft.lines.length===3 && notes[1]==='Color mix: '+draft.lines.map((l:{qty:number,name:string})=>l.qty+' '+l.name).join(', ')))notes.splice(1,1);
+          }
+          message.value=notes.join('\n').slice(0,4000);
           if(Array.isArray(draft.prices)) picker.load(draft.prices);
           const custom=draft.kind==='brand'||draft.kind==='custom';
           const radio=form.querySelector<HTMLInputElement>(custom?'[name=inquiry_type][value^=Custom]':'[name=inquiry_type][value^=Ready]');

@@ -40,7 +40,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   <output aria-live="polite"></output>
   <div class="compare-block">
     <PriceBreaks />
-    <a class="wa-preview" data-quote-wa hidden target="_blank" rel="noopener noreferrer" href={getWhatsAppUrl({path:'/inquiry/'})}>Review this request in WhatsApp ↗</a>
+    <a class="wa-preview" data-quote-wa hidden target="_blank" rel="noopener noreferrer" href={getWhatsAppUrl({path:'/inquiry/',catalog:true})}>Review this request in WhatsApp ↗</a>
   </div>
   <p class="reminder" hidden>Your list will be included with the message below. Add your destination and desired delivery date before sending.</p>
 </div>
@@ -59,6 +59,22 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   const picker=pricePicker(box);
   const wa=box.querySelector<HTMLAnchorElement>('[data-quote-wa]')!;
   const waBase=wa.href;
+  // Share the quote only with the English inquiry page's catalog entry points.
+  // Never serialize the contact form or replace help and adviser links.
+  const contacts=Array.from(document.querySelectorAll<HTMLAnchorElement>(
+    'a[data-quote-contact], .r7-contact a[href^="https://api.whatsapp.com/send?"]'
+  ));
+  const trigger=document.getElementById('wa-trigger');
+  let importedNote='';
+  let importedSku='';
+  function clearOldStyle(){
+    const selected=Array.from(rows.querySelectorAll<HTMLSelectElement>('[data-sku]'),s=>s.value).filter(Boolean);
+    if(importedSku && !selected.includes(importedSku)){
+      if(message.value===importedNote)message.value='';
+      importedNote=importedSku='';
+    }
+    if(!selected.length)picker.load([]);
+  }
   const destination=form.querySelector<HTMLInputElement>('#destination');
   const formatUnit=(unit:string,n:number)=>unit==='sets'?n===1?'set':'sets':n===1?'piece':'pieces';
   const sampleMode=new URLSearchParams(location.search).get('sample')==='1';
@@ -115,6 +131,17 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     whatsapp.searchParams.set('text',[greeting,body,country?'Ship to: '+country:''].filter(Boolean).join('\n\n'));
     wa.hidden=(!detailsProvided && (!!lines.length || !message.value.trim())) || length>5000 || !box.querySelector<HTMLInputElement>('[data-other]')!.validity.valid;
     wa.href=wa.hidden?waBase:whatsapp.href;
+    const chat=new URL(waBase);
+    if(route?.startsWith('Custom'))chat.searchParams.set('text',greeting+' Could you share your options, minimums and lead times?');
+    if(!wa.hidden && detailsProvided){
+      chat.href=wa.href;
+    }else if(lines.length && lines.every(line=>line.sku && !line.quantity) && !compare){
+      // A style alone is a request for information, never an implied order.
+      const styles=lines.map(line=>[line.sku,line.details.trim()].filter(Boolean).join(' — '));
+      chat.searchParams.set('text',[greeting,...styles,'Could you confirm availability, wholesale prices and the minimum order per style?'].join('\n'));
+    }
+    for(const link of contacts)link.href=chat.href;
+    if(trigger)trigger.dataset.waUrl=chat.href;
     return {...summary,body};
   }
   function insert(code=''){
@@ -122,6 +149,22 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     const fragment=template.content.cloneNode(true) as DocumentFragment;
     const sel=fragment.querySelector('select')!;
     if(code){sel.value=code;if(!sel.value)return false;}
+    let previous=sel.value;
+    const row=fragment.querySelector('fieldset')!;
+    function onStyle(){
+      const changed=!!previous && previous!==sel.value;
+      previous=sel.value;
+      if(!changed)return;
+      const qty=row.querySelector<HTMLInputElement>('[data-qty]')!;
+      qty.value='';
+      delete qty.dataset.sample;
+      delete qty.dataset.previous;
+      row.querySelector<HTMLInputElement>('[data-split]')!.value='';
+      if(rows.children.length===1)picker.load([]);
+      clearOldStyle();
+    }
+    sel.addEventListener('input',onStyle);
+    sel.addEventListener('change',onStyle);
     rows.append(fragment);
     update();
     if(!code)sel.focus();
@@ -154,7 +197,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   });
   box.addEventListener('click',e=>{
     if(e.target instanceof HTMLElement && e.target.matches('[data-remove]')){
-      e.target.closest('fieldset')?.remove();update();add.focus();
+      e.target.closest('fieldset')?.remove();clearOldStyle();update();add.focus();
     }
   });
   form.addEventListener('formdata',e=>{
@@ -168,7 +211,12 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
 
     }
   });
-  form.addEventListener('reset',()=>{rows.replaceChildren();queueMicrotask(update)});
+  form.addEventListener('reset',()=>{
+    rows.replaceChildren();
+    importedNote=importedSku='';
+    queueMicrotask(update);
+  });
+  window.addEventListener('pageshow',update);
   const hash=location.hash;
   const warn=()=>{box.querySelector<HTMLElement>('[data-unmatched]')!.hidden=false;};
   if(hash==='#bulk'||hash.startsWith('#bulk=')){
@@ -183,7 +231,10 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
         row.querySelector<HTMLInputElement>('[data-qty]')!.value='20';
         row.querySelector<HTMLInputElement>('[data-split]')!.value=i===0?'Black: S 8 / M 6 · Blue: M 6':'S 12 / M 8';
       }
-      if(!message.value) message.value='Please confirm available colors and sizes for this example mix.';
+      if(!message.value){
+        importedSku=sku!;
+        importedNote=message.value='Please confirm available colors and sizes for this example mix.';
+      }
     }else if(sampleMode && rows.children.length===1 && sku){
       const qty=rows.querySelector<HTMLInputElement>('[data-qty]')!;
       qty.value='1';
@@ -212,7 +263,8 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
             if(header.startsWith(start))notes[0]=header.slice(start.length).replace(/^Please quote (?:1|one) /,'Please quote the ');
             if(notes[1]==='Preferred color: '+draft.lines[0].name || (draft.lines.length===3 && notes[1]==='Color mix: '+draft.lines.map((l:{qty:number,name:string})=>l.qty+' '+l.name).join(', ')))notes.splice(1,1);
           }
-          message.value=notes.join('\n').slice(0,4000);
+          importedSku=sku;
+          importedNote=message.value=notes.join('\n').slice(0,4000);
           if(Array.isArray(draft.prices)) picker.load(draft.prices);
           const custom=draft.kind==='brand'||draft.kind==='custom';
           const radio=form.querySelector<HTMLInputElement>(custom?'[name=inquiry_type][value^=Custom]':'[name=inquiry_type][value^=Ready]');

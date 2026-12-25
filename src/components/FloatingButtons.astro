@@ -8,7 +8,7 @@ const language: SiteLanguage = Astro.props.lang in coreLocales ? Astro.props.lan
 const ui = getUi(language);
 const coreCopy = Astro.props.lang in coreLocales ? coreLocales[Astro.props.lang as CoreLanguage] : null;
 const buttonText = coreCopy ? coreCopy.nav.contact : ui.floating.quote;
-const whatsappUrl = getWhatsAppUrl({ path: Astro.props.path, language: Astro.props.lang, productCode: Astro.props.productCode, productName: Astro.props.productName, customMessage: Astro.props.message });
+const whatsappUrl = getWhatsAppUrl({ catalog: true, path: Astro.props.path, language: Astro.props.lang, productCode: Astro.props.productCode, productName: Astro.props.productName, customMessage: Astro.props.message });
 ---
 
 <!-- Floating Controls (WhatsApp Left, Quote Right) -->

@@ -26,6 +26,11 @@ export function initWhatsAppLinks() {
   if (document.documentElement.dataset.whatsappLinks === 'ready') return;
   document.documentElement.dataset.whatsappLinks = 'ready';
   const pageContext: WhatsAppContext = { path: window.location.pathname, language: document.documentElement.lang as WhatsAppContext['language'], ...productOnPage() };
+  // Some localized copies inherit the English HTML. Only replace an exact
+  // English catalog template, never a translated or buyer-authored message.
+  const mirrored = pageContext.language === 'nl' || pageContext.language === 'pt-BR';
+  const englishCatalog = mirrored ? getWhatsAppUrl({ path:pageContext.path, catalog:true }) : '';
+  const catalogUrl = getWhatsAppUrl({ ...pageContext, catalog:true });
   const contextFor = (link: HTMLElement): WhatsAppContext => {
     const product = link.dataset.waProductCode || link.dataset.waProductName ? link : link.closest<HTMLElement>('[data-wa-product-code]');
     if (product) return { path: pageContext.path, language: pageContext.language, productCode: product.dataset.waProductCode, productName: product.dataset.waProductName, category: product.dataset.waCategory };
@@ -36,6 +41,10 @@ export function initWhatsAppLinks() {
     const context = contextFor(link);
     // Product links use the canonical template. Preserve route-specific messages elsewhere.
     if (context.productCode || context.productName) link.href = getWhatsAppUrl(context);
+    // Only the generic English quote strip uses the old static catalog link.
+    else if (link.closest('.r7-contact') && context.language === 'en' &&
+             link.href === getWhatsAppUrl()) link.href = catalogUrl;
+    else if (mirrored && link.hasAttribute('data-quote-contact') && link.href === englishCatalog) link.href = catalogUrl;
     const details = getWhatsAppMessage(context);
     link.dataset.waMessageType = details.messageType;
     link.dataset.waCategory = details.category;
@@ -46,6 +55,7 @@ export function initWhatsAppLinks() {
   const trigger = document.querySelector<HTMLElement>('#wa-trigger');
   if (trigger) {
     if (pageContext.productCode) trigger.dataset.waUrl = getWhatsAppUrl(pageContext);
+    else if (mirrored && trigger.dataset.waUrl === englishCatalog) trigger.dataset.waUrl = catalogUrl;
     const details = getWhatsAppMessage(pageContext);
     trigger.dataset.waMessageType = details.messageType;
     trigger.dataset.waCategory = details.category;

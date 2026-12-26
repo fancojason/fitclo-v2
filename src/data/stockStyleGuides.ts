@@ -1,7 +1,9 @@
 // Ready-stock products with their own components, buying units and fit references.
 import newStockStyles from './stockDecember26';
 import lateStockStyles from './stockDecember26B';
+import winterStockStyles from './stockDecember26C';
 export const stockStyles = {
+ ...winterStockStyles,
  ...lateStockStyles,
  ...newStockStyles,
  '3918': {

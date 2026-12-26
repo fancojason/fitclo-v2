@@ -39,8 +39,9 @@ const reference=(file:string,alt:string,shade='',label=alt)=>{
  return photo(file,w,h,alt,shade,label);
 };
 const cover=profile?reference('cover-hd',g.coverAlt,'',profile.coverLabel):{src:dir+'cover-hd.webp',thumb:dir+'cover-screen.webp',w:g.coverSize,h:g.coverSize,alt:g.coverAlt,shade:'',label:'Front and back views'};
+const batchPhoto=profile && 'detailName' in profile && 'coverLabel' in profile && profile.coverLabel==='Style '+sku;
 const colors=g.colors.map(([name],i)=>{
- if(profile)return reference('color-'+(i+1),p.name+' in '+name,name,name+' · Front view');
+ if(profile)return reference('color-'+(i+1),p.name+' in '+name,name,name+' · '+(batchPhoto?'Color reference':'Front view'));
  const file=name.toLowerCase().replaceAll(' ','-');
  const [w,h]=flare?[1500,1500]:[470,1050];
  return photo(file,w,h,p.name+' in '+name,name,name+' · Front view');
@@ -115,7 +116,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
 ---
 <BaseLayout title={g.title} description={g.meta} canonicalURL={url} image={base+cover.src}
   structuredData={[product,breadcrumb,faq]} includeBreadcrumbSchema={false} whatsappProductCode={sku} whatsappProductName={p.name}>
- <article class="set-page" data-inquiry-view-code={sku} data-set-code={sku} data-garment={garment?'yes':undefined} data-stock-style={profile?'yes':undefined} data-quote={quote} data-mix={JSON.stringify(example)} style={'--accent:'+g.accent+(garment?';--colors:'+g.colors.length:'')}>
+ <article class="set-page" data-inquiry-view-code={sku} data-set-code={sku} data-garment={garment?'yes':undefined} data-new-style={batchPhoto?true:undefined} data-stock-style={profile?'yes':undefined} data-quote={quote} data-mix={JSON.stringify(example)} style={'--accent:'+g.accent+(garment?';--colors:'+g.colors.length:'')}>
   <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={p.name}/>
   <div class="bounds">
    <nav class="crumbs" aria-label="Breadcrumb">{crumbs.map(([name,path],i)=>i===3?<strong aria-current="page">{name}</strong>:<><a href={path}>{name}</a><span aria-hidden="true">/</span></>)}</nav>
@@ -499,4 +500,7 @@ dialog.service-photo .frame img{height:100%;object-fit:contain}
  [data-garment] .triptych .detail{aspect-ratio:1.22;display:flex;align-items:center;background:#f6f6f5}
  [data-garment] .triptych .frame{width:min(100%,calc(100% / 1.22 * var(--w) / var(--h)))}
 }
+[data-new-style] .palette img,[data-new-style] .faq-photo{object-fit:contain}
+[data-new-style] .row{flex-wrap:wrap}
+[data-new-style] .faq-intro p,[data-new-style] h1,[data-new-style] .eyebrow,[data-new-style] .mix-list span,[data-new-style] .styles small,[data-new-style] .crumbs strong{overflow-wrap:anywhere}
 </style>

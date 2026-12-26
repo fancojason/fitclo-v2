@@ -17,7 +17,7 @@ const spanishDetailByCode = new Map(spanishProducts.map((product) => [product.sk
 interface Props { product: ReadyStockCatalogProduct; featured?: boolean; label?: string; photo?: string; }
 const { product, featured = false, label, photo } = Astro.props;
 const code = product.styleCode;
-const englishGuide = isSpanish && ['TZ9639-2','FWT5585','TZ5529-33','TZ4549-1','TZ6116-19','3918','LD2682','FZK5129','FDK9656-1','YY479'].includes(code) && !spanishDetailByCode.has(code);
+const englishGuide = isSpanish && ['TZ9639-2','FWT5585','TZ5529-33','TZ4549-1','TZ6116-19','3918','LD2682','FZK5129','FDK9656-1','YY479','TZ5588-1','TZ5588-2','CX6061+YK1339','CX6287+CK6291','FWT4255','TZ5529-31','BX6147+CK6181','CX6278+YK1364','LTK6277','YB1340+YK1339+YK1364','7378','NY6188+CK6188','0197','0258','0558','3231','8659','NY6089+YK1339+YK1364','0568','8615','TZ6116-21','TZ5529-26'].includes(code) && !spanishDetailByCode.has(code);
 const detail = isSpanish && !englishGuide ? spanishDetailByCode.get(code) : productDetailLinks[product.id];
 const quote = isSpanish ? '/es/inquiry/?style='+encodeURIComponent(code)+'#inquiry-form' : '/inquiry/#bulk='+encodeURIComponent(code);
 const sets = product.moq.toLowerCase().includes('sets');

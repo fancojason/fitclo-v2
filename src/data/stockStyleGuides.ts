@@ -1,5 +1,7 @@
 // Ready-stock products with their own components, buying units and fit references.
+import newStockStyles from './stockDecember26';
 export const stockStyles = {
+ ...newStockStyles,
  '3918': {
    title:'Wholesale Polka Dot Tennis Skort with Phone Pockets | 3918 | Fitclo',
    meta:'See both thigh pockets and the built-in shorts on the 3918 V-waist tennis skort. Compare four colors in S–XL, mix 20 pieces or order one unbranded sample.',

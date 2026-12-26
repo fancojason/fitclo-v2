@@ -2,6 +2,7 @@ import { stockLayout, stockAssets } from './stock-layout.mjs';
 import { buyerNavigation } from './buyer-navigation.mjs';
 import { localizedInquiry, choices } from './localized-inquiry.mjs';
 import { setLocales } from './set-locales/index.mjs';
+import { finishBuyerPages } from './localized-inquiry/weekly.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -74,8 +75,9 @@ export function linkLocales(root) {
   const assets = stockAssets(root);
   const buyerForms = localizedInquiry(root, productCatalog);
   const read = file => readFileSync(join(root, file), 'utf8');
-  const paths = new Set([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+  const mappedPaths = () => new Set([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(m => new URL(m[1])).filter(url => url.origin === site && url.pathname.endsWith('/')).map(url => url.pathname));
+  const paths = mappedPaths();
   const groups = new Map();
   for (const path of paths) {
     if (locale(path) !== 'en') continue;
@@ -141,6 +143,7 @@ export function linkLocales(root) {
     if (updated !== page) writeFileSync(file, updated);
   }
   setLocales(root, productCatalog, choices);
+  finishBuyerPages(root, mappedPaths());
   return changed;
 }
 

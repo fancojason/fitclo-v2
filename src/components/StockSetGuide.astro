@@ -87,7 +87,7 @@ const detailSources=(img:typeof cover)=>{
 const frame=(img:typeof cover)=>'--w:'+img.w+';--h:'+img.h+';aspect-ratio:'+img.w+' / '+img.h;
 
 const lead=g.colors[g.defaultColor][0];
-const example=g.example.map((n,j)=>({name:g.colors[n][0],qty:[10,6,4][j],hex:g.colors[n][1]}));
+const example=g.example.map((n,j)=>({name:g.colors[n][0],qty:g.example.length===2?10:[10,6,4][j],hex:g.colors[n][1]}));
 const mix=example.map(c=>c.qty+' '+c.name).join(', ');
 const quote='/inquiry/#bulk='+encodeURIComponent(sku);
 const orders=[
@@ -102,7 +102,7 @@ wa.searchParams.set('text',start);
 const crumbs=[['Home','/'],['Products','/products/'],[section,categoryLink],[sku,route]];
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:base+path}))};
 const product={'@context':'https://schema.org','@type':'Product','@id':url+'#product',name:p.name,url,sku,brand:{'@type':'Brand',name:'Fitclo'},
- category:profile?.category ?? 'Women’s yoga sets',description:g.intro,material,image:[...new Set([...rail.slice(0,5),...colors,...details,...backstage,faqImage].map(img=>base+img.src))],color:g.colors.map(c=>c[0]),size:g.sizes.length?g.sizes:undefined,
+ category:profile?.category ?? 'Women’s yoga sets',description:g.intro,material,image:[...new Set([...rail.slice(0,-services.length),...colors,...details,...backstage,faqImage].map(img=>base+img.src))],color:g.colors.map(c=>c[0]),size:g.sizes.length?g.sizes:undefined,
  additionalProperty:[
    ['Ready-stock MOQ',headingMin],['Color and size mix','Mix available colors and sizes within this style.'],
    ...(included ? [['Included',included]] : profile ? (jacket ? [['Included','Jacket only']] : [['Included','Bolero, padded halter tank and wide-leg pants']]) : flare?[['Bra pads','Included']]:[]),
@@ -132,7 +132,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
       <span class="magnify" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6.5 10h7M10 6.5v7"/></svg></span>
      </button>
      <div class="rail" role="group" aria-label="Product views and Fitclo services">
-      {rail.map((shot,i)=><button type="button" data-view={i===0?'cover':'view-'+i} data-color={shot.shade} data-label={shot.label} data-service={i>4?i===5?'Private label':'Warehouse':undefined} aria-label={shot.label} aria-pressed={i===0?'true':'false'}>
+      {rail.map((shot,i)=><button type="button" data-view={i===0?'cover':'view-'+i} data-color={shot.shade} data-label={shot.label} data-service={shot===services[0]?'Private label':shot===services[1]?'Warehouse':undefined} aria-label={shot.label} aria-pressed={i===0?'true':'false'}>
        <span class="frame" style={frame(shot)}><img src={shot.thumb} data-large={shot.src} width={shot.w} height={shot.h} alt={shot.alt}/></span>
       </button>)}
      </div>
@@ -185,10 +185,10 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
     <div class="split-head"><div><p class="eyebrow">Color guide &nbsp; / &nbsp; {sku}</p><h2 id="shade-heading">{g.colors.length} colors to choose from</h2></div><p>{g.colorAdvice} Select a color to update your inquiry. We’ll confirm stock by size.</p></div>
     <div class:list={['palette',{many:g.colors.length>6}]} role="group" aria-label="Color references">
      {g.colors.map(([name,hex],n)=><button type="button" data-shade={name} data-reference aria-pressed={n===g.defaultColor?'true':'false'}>
-      <span class="frame" style={frame(colors[n])}><img src={colors[n].thumb} srcset={colors[n].thumb+(profile||flare?' 480w, ':' 234w, ')+colors[n].src+' '+colors[n].w+'w'} sizes={garment && g.colors.length < 5 ? "(max-width:640px) 42vw, (max-width:860px) 30vw, (max-width:1336px) 31vw, 395px" : profile||flare?'(max-width:640px) 42vw, 210px':'(max-width:640px) 37vw, 160px'} data-large={colors[n].src} width={colors[n].w} height={colors[n].h} alt={colors[n].alt} loading="lazy"/></span>
+      <span class="frame" style={frame(colors[n])}><img src={colors[n].thumb} srcset={profile && colors[n].w<=480?undefined:colors[n].thumb+(profile||flare?' 480w, ':' 234w, ')+colors[n].src+' '+colors[n].w+'w'} sizes={garment && g.colors.length < 5 ? "(max-width:640px) 42vw, (max-width:860px) 30vw, (max-width:1336px) 31vw, 395px" : profile||flare?'(max-width:640px) 42vw, 210px':'(max-width:640px) 37vw, 160px'} data-large={colors[n].src} width={colors[n].w} height={colors[n].h} alt={colors[n].alt} loading="lazy"/></span>
       <span class="shade-name"><i style={'background:'+hex}></i>{name}</span></button>)}
     </div>
-    <div class="mix"><div><h3>One way to split {minimum}</h3><p>Mix sizes within each color, subject to stock. For example, split the 10 {single?'pieces':'sets'} into 4 in S and 6 in M.</p></div>
+    <div class="mix"><div><h3>One way to split {minimum}</h3><p>Mix sizes within each color, subject to stock. {g.sizes.length?<>For example, split the 10 {single?'pieces':'sets'} into 4 in S and 6 in M.</>:'Ask for the size range before allocating units.'}</p></div>
      <div class="mix-list">{example.map(c=><span><i style={'background:'+c.hex}></i><b>{c.qty}</b> {c.name}</span>)}</div>
      <a href="#brief" data-order="mix">Use this mix ↗</a>
     </div>
@@ -206,7 +206,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
    <section class="section questions" id="questions" aria-labelledby="faq-heading">
     <div class="faq-intro">
      <p class="eyebrow">Buyer FAQ</p><h2 id="faq-heading">Before you order</h2><p>{sku}</p>
-     <img class="faq-photo" src={faqImage.thumb} srcset={faqImage.thumb+' 380w, '+faqImage.src+' '+faqImage.w+'w'} sizes="(max-width:860px) 1px, (max-width:1100px) 30vw, 340px" width={faqImage.w} height={faqImage.h} loading="lazy" decoding="async" alt={faqImage.alt}/>
+     <img class="faq-photo" style={faqImage.w<340?`max-width:${faqImage.w}px`:undefined} src={faqImage.thumb} srcset={faqImage.w<=380?undefined:faqImage.thumb+' 380w, '+faqImage.src+' '+faqImage.w+'w'} sizes="(max-width:860px) 1px, (max-width:1100px) 30vw, 340px" width={faqImage.w} height={faqImage.h} loading="lazy" decoding="async" alt={faqImage.alt}/>
     </div>
     <div>{g.questions.map(([question,answer],i)=><details open={i===0}><summary>{question}</summary><p>{answer}</p></details>)}</div>
    </section>

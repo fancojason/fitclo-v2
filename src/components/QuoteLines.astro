@@ -255,7 +255,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
         sessionStorage.removeItem(key);
         if(draft?.sku===sku && Date.now()-draft.at>=0 && Date.now()-draft.at<120000 &&
             typeof draft.message==='string' && draft.message.includes(sku) && !message.value &&
-            Array.isArray(draft.lines) && [1,3].includes(draft.lines.length)) {
+            Array.isArray(draft.lines) && [1,2,3].includes(draft.lines.length)) {
           for (const [i,line] of draft.lines.entries()) {
             if (i) insert(sku);
             const row=rows.children[i];
@@ -270,7 +270,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
             const start=draft.kind==='sample'?'Sample request for '+sku+'. ':
               'Ready-stock inquiry for '+sku+'. Please quote 20 '+(rows.querySelector('select')!.selectedOptions[0].dataset.unit==='sets'?'sets':'pieces')+' total across available colors and sizes. ';
             if(header.startsWith(start))notes[0]=header.slice(start.length).replace(/^Please quote (?:1|one) /,'Please quote the ');
-            if(notes[1]==='Preferred color: '+draft.lines[0].name || (draft.lines.length===3 && notes[1]==='Color mix: '+draft.lines.map((l:{qty:number,name:string})=>l.qty+' '+l.name).join(', ')))notes.splice(1,1);
+            if(notes[1]==='Preferred color: '+draft.lines[0].name || (draft.lines.length>1 && notes[1]==='Color mix: '+draft.lines.map((l:{qty:number,name:string})=>l.qty+' '+l.name).join(', ')))notes.splice(1,1);
           }
           importedSku=sku;
           importedNote=message.value=notes.join('\n').slice(0,4000);

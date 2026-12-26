@@ -1,6 +1,8 @@
 // Ready-stock products with their own components, buying units and fit references.
 import newStockStyles from './stockDecember26';
+import lateStockStyles from './stockDecember26B';
 export const stockStyles = {
+ ...lateStockStyles,
  ...newStockStyles,
  '3918': {
    title:'Wholesale Polka Dot Tennis Skort with Phone Pockets | 3918 | Fitclo',

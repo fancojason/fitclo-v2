@@ -6,6 +6,7 @@ import { finishBuyerPages } from './localized-inquiry/weekly.mjs';
 import { brazilianGuides } from './localized-inquiry/pt-br-guides.mjs';
 import { brazilianNavigation } from './localized-inquiry/pt-br-navigation.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
+import { productDetailLinks } from '../src/data/productDetailLinks.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,6 +35,26 @@ function localizeFooter(html, path) {
 }
 
 const catalogByCode = new Map(productCatalog.map(product => [product.styleCode, product]));
+
+// Only the Russian inquiry page needs this draft. Accept a detail referrer
+// only if the Russian detail is actually published for that catalog item.
+function russianInquiry(page, paths) {
+  const details = [];
+  for (const [code,product] of catalogByCode) {
+    const detail = productDetailLinks[product.id];
+    if (detail && paths.has('/ru'+detail)) details.push(['/ru'+detail,code]);
+  }
+  const data = JSON.stringify({codes:[...catalogByCode.keys()],details}).replaceAll('<','\\u003c');
+  const client = readFileSync(new URL('./localized-inquiry/ru-quote.js',import.meta.url),'utf8');
+  // The mirror labels the English destination as a second RU and links to
+  // the homepage. Restore the form destination before the language menu runs.
+  return page.replace(/<header\b[^>]*>[\s\S]*?<\/header>/,header => header
+    .replaceAll('<option value="/" selected="">RU</option>','<option value="/inquiry/" data-language="en">English</option>')
+    .replaceAll('<option value="/es/inquiry/">ES</option>','<option value="/es/inquiry/" data-language="es">Español</option>')+
+    '<script type="application/json" id="ru-quote-models">'+data+'</script>'+
+    '<script data-ru-quote>'+client+'</script>');
+}
+
 const actionStyles = readFileSync(new URL('../src/styles/catalog-actions.css', import.meta.url), 'utf8');
 
 // ES and DE include archived markup. Other mirrors inherit the English card
@@ -142,7 +163,8 @@ export function linkLocales(root) {
     const page = readFileSync(file, 'utf8');
     const localized = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths, assets);
     const guided = brazilianGuides(localizeFooter(buyerForms(localized, path), path), path);
-    const updated = brazilianNavigation(guided, path, groups.get(path), catalogByCode);
+    const updated = path === '/ru/inquiry/' ? russianInquiry(guided, paths)
+      : brazilianNavigation(guided, path, groups.get(path), catalogByCode);
     if (updated !== page) writeFileSync(file, updated);
   }
   setLocales(root, productCatalog, choices);

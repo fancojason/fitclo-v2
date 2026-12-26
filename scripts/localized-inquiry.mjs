@@ -20,7 +20,7 @@ const colorNames = {
   'Brown & Blue': ['brown-blue', 'Marrón y azul', 'Bruin en blauw'],
   'Navy & Sky Blue': ['navy-sky', 'Azul marino y celeste', 'Marineblauw en lichtblauw'],
 };
-const choices = guide.colors.map(([name, fill]) => {
+export const choices = guide.colors.map(([name, fill]) => {
   if (!colorNames[name]) throw Error('Missing localized color for '+style+' '+name);
   const [key, es, nl] = colorNames[name];
   return {key, es, nl, fill};

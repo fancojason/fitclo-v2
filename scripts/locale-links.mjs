@@ -1,6 +1,7 @@
 import { stockLayout, stockAssets } from './stock-layout.mjs';
 import { buyerNavigation } from './buyer-navigation.mjs';
-import { localizedInquiry } from './localized-inquiry.mjs';
+import { localizedInquiry, choices } from './localized-inquiry.mjs';
+import { setLocales } from './set-locales/index.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -122,6 +123,7 @@ export function linkLocales(root) {
     const updated = buyerForms(localized, path);
     if (updated !== page) writeFileSync(file, updated);
   }
+  setLocales(root, productCatalog, choices);
   return changed;
 }
 

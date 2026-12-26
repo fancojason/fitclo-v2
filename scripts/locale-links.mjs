@@ -5,6 +5,8 @@ import { setLocales } from './set-locales/index.mjs';
 import { finishBuyerPages } from './localized-inquiry/weekly.mjs';
 import { brazilianGuides } from './localized-inquiry/pt-br-guides.mjs';
 import { brazilianNavigation } from './localized-inquiry/pt-br-navigation.mjs';
+import { russianSetCopy } from './localized-inquiry/ru-stock-sets.mjs';
+import { alignMarketGuides } from './localized-inquiry/market-guide-links.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { productDetailLinks } from '../src/data/productDetailLinks.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
@@ -245,11 +247,20 @@ export function linkLocales(root) {
     const navigated = path.startsWith('/ru/')
       ? russianNavigation(guided, path, groups.get(path), paths, russianOriginals.has(path))
       : brazilianNavigation(guided, path, groups.get(path), catalogByCode);
-    const updated = path === '/ru/inquiry/' ? russianInquiry(navigated, paths) : navigated;
+    const updated = path === '/ru/inquiry/' ? russianInquiry(navigated, paths) : russianSetCopy(navigated, path);
     if (updated !== page) writeFileSync(file, updated);
   }
   setLocales(root, productCatalog, choices);
   finishBuyerPages(root, mappedPaths());
+  // Dutch and Brazilian guides finish their menus in earlier passes.
+  for (const ru of russianOriginals) {
+    const group = groups.get(ru);
+    for (const path of group.values()) {
+      const original = read(path+'index.html');
+      const aligned = alignMarketGuides(original, path, group, paths);
+      if (aligned !== original) writeFileSync(join(root, path,'index.html'), aligned);
+    }
+  }
   return changed;
 }
 

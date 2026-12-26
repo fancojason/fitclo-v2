@@ -25,12 +25,5 @@ const languages: { code: SiteLanguage; label: string }[] = [
   </div>
 </header>
 <script>
-  document.querySelectorAll<HTMLSelectElement>('[data-language-selector]').forEach((selector) => {
-    selector.addEventListener('change', () => {
-      const toLanguage = selector.selectedOptions[0]?.dataset.language || 'en';
-      const analytics = window as Window & { gtag?: (...args: unknown[]) => void };
-      analytics.gtag?.('event', 'language_switch', { from_language: document.documentElement.lang, to_language: toLanguage, page_path: location.pathname });
-      location.assign(selector.value);
-    });
-  });
+  import '../lib/language-switch';
 </script>

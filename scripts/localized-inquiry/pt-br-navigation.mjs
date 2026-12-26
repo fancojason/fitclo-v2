@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { productDetailLinks } from '../../src/data/productDetailLinks.ts';
+
 // Legacy pt-BR mirrors inherited an English entry labelled PT. The shared
 // selector rejects the unknown code "pt" and leaves a wide native select over
 // the mobile menu. Only repair that signature, not the core or L11 templates.
@@ -43,22 +46,18 @@ function options(part,path,group) {
   return {menu,homeStyles};
 }
 
-// Preserve a recognized catalog SKU across an explicit language change.
-// Never copy free-form text, identity fields, tracking strings or the full URL.
-// Run before language-menu.js reads the option values on DOM ready.
+// Keep the catalog and client scoped to the Brazilian inquiry page. A detail
+// URL is eligible only through its exact catalog mapping, never a guessed slug.
 function inquiryLinks(catalog) {
-  const codes=JSON.stringify([...catalog.keys()]).replaceAll('<','\\u003c');
-  return `<script>
-  (() => {
-    const sku = new URLSearchParams(location.search).get('style');
-    if (!sku || !${codes}.includes(sku)) return;
-    const encoded = encodeURIComponent(sku);
-    for (const option of document.querySelectorAll('header[data-pt-nav] select[data-language-selector] option[data-language]')) {
-      if (!option.value.endsWith('/inquiry/')) continue;
-      option.value += option.dataset.language === 'en' ? '#bulk='+encoded : '?style='+encoded+'#inquiry-form';
-    }
-  })();
-  </script>`;
+  const details = [];
+  for (const [sku,item] of catalog) {
+    const path = productDetailLinks[item.id];
+    if (path) details.push(['/pt-br'+path,sku]);
+  }
+  const data = JSON.stringify({codes:[...catalog.keys()],details}).replaceAll('<','\\u003c');
+  const client = readFileSync(new URL('./pt-br-quote.js',import.meta.url),'utf8');
+  return '<script type="application/json" id="pt-quote-models">'+data+'</script>'+
+    '<script data-pt-quote>'+client+'</script>';
 }
 
 export function brazilianNavigation(page,path,group,catalog) {

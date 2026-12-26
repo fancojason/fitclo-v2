@@ -90,7 +90,7 @@ const copy = isSpanish ? {
   document.querySelectorAll<HTMLElement>('[data-ready-stock-root]').forEach((root) => {
     const search = root.querySelector<HTMLInputElement>('[data-ready-search]');
     const requested = new URLSearchParams(location.search).get('q');
-    if (search && root.hasAttribute('data-ready-enhanced') && requested && ['TZ4208-3','B-XL35+YK1339','TZ9639-2','FWT5585','TZ5529-33','TZ4549-1','TZ6116-19'].includes(requested) &&
+    if (search && root.hasAttribute('data-ready-enhanced') && requested && ['TZ4208-3','B-XL35+YK1339','TZ9639-2','FWT5585','TZ5529-33','TZ4549-1','TZ6116-19','3918','LD2682','FZK5129','FDK9656-1','YY479'].includes(requested) &&
         Array.from(root.querySelectorAll<HTMLElement>('[data-ready-card]')).some(c => c.dataset.waProductCode === requested)) {
       search.value = requested;
     }

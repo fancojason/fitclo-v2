@@ -1,4 +1,9 @@
 export const productDetailLinks: Record<string, string> = {
+  'polka-dot-v-waist-tennis-skort-3918': '/products/3918/',
+  'zebra-print-open-back-workout-tee-ld2682': '/products/ld2682/',
+  'drawstring-wide-leg-yoga-capris-fzk5129': '/products/fzk5129/',
+  'gingham-fold-over-waist-shorts-fdk9656-1': '/products/fdk9656-1/',
+  'foldover-straight-leg-yoga-pants-yy479': '/products/yy479/',
   'twist-front-long-sleeve-top-full-length-leggings-set-tz5529-33': '/products/tz5529-33/',
   'polka-dot-shorts-set-tz4549-1': '/products/tz4549-1/',
   'zip-jacket-sports-bra-leggings-set-tz6116-19': '/products/tz6116-19/',

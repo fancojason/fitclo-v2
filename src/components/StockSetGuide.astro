@@ -12,22 +12,24 @@ const {sku}=Astro.props;
 const profile=sku in stockStyles ? stockStyles[sku as StockStyleCode] : undefined;
 const g=profile ?? guides[sku as SetCode];
 const jacket=sku==='FWT5585';
-const unit=jacket?'jacket':'set';
-const minimum=jacket?'20 pieces':'20 sets';
+const garment=profile && 'section' in profile ? profile : undefined;
+const single=jacket || !!garment;
+const unit=jacket?'jacket':single?'piece':'set';
+const minimum=single?'20 pieces':'20 sets';
 const headingMin=minimum+' per style';
-const section=jacket?'Jackets':'Matching sets';
-const categoryLink=jacket?'/products/jackets/':'/products/matching-sets/';
-const unbranded=profile?'We confirm dispatch after checking colors and sizes. Transit time is additional.':'Usually 2–3 days after stock confirmation. Transit time is additional.';
+const section=garment?.section ?? (jacket?'Jackets':'Matching sets');
 const catalogItem=getCatalogProductByStyleCode(sku)!;
+const categoryLink=garment?'/products/'+catalogItem.category+'/':jacket?'/products/jackets/':'/products/matching-sets/';
+const unbranded=profile?'We confirm dispatch after checking colors and sizes. Transit time is additional.':'Usually 2–3 days after stock confirmation. Transit time is additional.';
 const p=profile && 'detailName' in profile ? {...catalogItem,name:profile.detailName} : catalogItem;
 const included=profile && 'included' in profile ? profile.included : undefined;
 const route=productDetailLinks[p.id];
-if(!route||p.moq!==(jacket?'20 pcs':'20 sets')||p.readyStock===false||route!==Astro.url.pathname) throw Error('Check style and stock terms for '+sku);
+if(!route||p.moq!==(single?'20 pcs':'20 sets')||p.readyStock===false||route!==Astro.url.pathname) throw Error('Check style and stock terms for '+sku);
 const base='https://www.fitcloo.com';
 const url=base+route;
 const dir='/images/products/'+sku+'/';
 const flare=sku==='TZ4208-3';
-const material=g.material;
+const material=g.material || undefined;
 const photo=(file:string,w:number,h:number,alt:string,shade='',label=alt)=>({
   src:dir+file+'.webp',thumb:dir+file+'-sm.webp',w,h,alt,shade,label
 });
@@ -75,6 +77,12 @@ const rail=[cover,...(profile?profile.gallery.map(([n,angle,alt],i)=>{
  photo('cream-yellow-back',670,1050,'Cream Yellow halter set from behind','Cream Yellow','Cream Yellow · Back view'),
  photo('pink-back',670,1050,'Pink halter set from behind','Pink','Pink · Back view')
 ]),...services];
+const detailSources=(img:typeof cover)=>{
+ const small=profile?imageIndex[sku as StockStyleCode] as Record<string,number[]>:undefined;
+ const name=img.src.split('/').pop()!.replace('.webp','');
+ const width=small?.[name]?.[2] ?? 790;
+ return width<img.w ? img.thumb+' '+width+'w, '+img.src+' '+img.w+'w' : undefined;
+};
 const frame=(img:typeof cover)=>'--w:'+img.w+';--h:'+img.h+';aspect-ratio:'+img.w+' / '+img.h;
 
 const lead=g.colors[g.defaultColor][0];
@@ -83,7 +91,7 @@ const mix=example.map(c=>c.qty+' '+c.name).join(', ');
 const quote='/inquiry/#bulk='+encodeURIComponent(sku);
 const orders=[
   ['stock','Ready stock','Ready-stock inquiry for '+sku+'. Please quote '+minimum+' total across available colors and sizes. '+g.stockAsk],
-  ['sample',jacket?'One sample jacket':'One sample set','Sample request for '+sku+'. '+g.sampleAsk],
+  ['sample',single?'One sample '+unit:'One sample set','Sample request for '+sku+'. '+g.sampleAsk],
   ['brand','Logo & labels','Private label inquiry for '+sku+'. Please quote branding on [piece and position], including setup, minimums, a sample and lead time.'],
   ['custom','Custom development','Development inquiry based on '+sku+'. I would like to change [detail]. Please quote sampling, minimums and production time.'],
 ];
@@ -97,7 +105,7 @@ const product={'@context':'https://schema.org','@type':'Product','@id':url+'#pro
  additionalProperty:[
    ['Ready-stock MOQ',headingMin],['Color and size mix','Mix available colors and sizes within this style.'],
    ...(included ? [['Included',included]] : profile ? (jacket ? [['Included','Jacket only']] : [['Included','Bolero, padded halter tank and wide-leg pants']]) : flare?[['Bra pads','Included']]:[]),
-   ['Sample','One '+(jacket?'jacket':'complete set')+'. Sample price and freight quoted separately.'],
+   ['Sample','One '+(single?unit:'complete set')+'. Sample price and freight quoted separately.'],
    ['Unbranded dispatch',unbranded]
  ].map(([name,value])=>({'@type':'PropertyValue',name,value}))};
 const faq={'@context':'https://schema.org','@type':'FAQPage','@id':url+'#questions',mainEntity:g.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))};
@@ -107,14 +115,14 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
 ---
 <BaseLayout title={g.title} description={g.meta} canonicalURL={url} image={base+cover.src}
   structuredData={[product,breadcrumb,faq]} includeBreadcrumbSchema={false} whatsappProductCode={sku} whatsappProductName={p.name}>
- <article class="set-page" data-inquiry-view-code={sku} data-set-code={sku} data-stock-style={profile?'yes':undefined} data-quote={quote} data-mix={JSON.stringify(example)} style={'--accent:'+g.accent}>
+ <article class="set-page" data-inquiry-view-code={sku} data-set-code={sku} data-garment={garment?'yes':undefined} data-stock-style={profile?'yes':undefined} data-quote={quote} data-mix={JSON.stringify(example)} style={'--accent:'+g.accent+(garment?';--colors:'+g.colors.length:'')}>
   <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={p.name}/>
   <div class="bounds">
    <nav class="crumbs" aria-label="Breadcrumb">{crumbs.map(([name,path],i)=>i===3?<strong aria-current="page">{name}</strong>:<><a href={path}>{name}</a><span aria-hidden="true">/</span></>)}</nav>
    <section class="lead" aria-labelledby="product-name">
     <div class="heading">
      <p class="eyebrow"><i></i>Ready stock <span>{sku}</span></p>
-     <h1 id="product-name">{p.name}</h1>
+     <h1 id="product-name">{garment ? p.name.split(" ").map((word,i)=><>{i>0?" ":""}<span class="term">{word}</span></>) : p.name}</h1>
      <p class="mobile-min"><strong>{headingMin}</strong> · Mix available colors and sizes</p>
     </div>
     <div class="gallery">
@@ -137,9 +145,9 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
       </div>
      </div>
      <dl class="spec">
-      {included && <div><dt>In each set</dt><dd>{included}</dd></div>}
+      {included && <div><dt>{single?'Included':'In each set'}</dt><dd>{included}</dd></div>}
       <div><dt>Unbranded MOQ</dt><dd><strong>{headingMin}</strong> · Mix available colors and sizes</dd></div>
-      <div><dt>{profile?.fabricLabel ?? (flare?'Both pieces':'Main fabric')}</dt><dd>{material}</dd></div>
+      {material && <div><dt>{profile?.fabricLabel ?? (flare?'Both pieces':'Main fabric')}</dt><dd>{material}</dd></div>}
       <div><dt>Sizes</dt><dd>{g.sizeText}</dd></div>
       <div><dt>Sample</dt><dd><a href="#brief" data-order="sample">Buy 1 {unit}</a> · {included ? 'Unbranded. Price and shipping quoted separately.' : 'Price and shipping quoted separately'}</dd></div>
       <div><dt>Dispatch</dt><dd>{profile ? unbranded : <>Usually <strong>2–3 days</strong> after stock confirmation for unbranded orders</>}</dd></div>
@@ -158,13 +166,13 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
     <p>{profile ? profile.fit : flare?'The size M leggings measure about 102 cm from waistband to hem. Check the crossover, back strap and hem clearance when you try the pieces together.':'Try the B-XL35 bra and YK1339 pants together. A size M pant measures about 104 cm from waistband to hem. Ask for the inseam separately.'}</p></div>
     <div class="triptych">{g.details.map(([heading,alt,check],i)=><figure>
      <button type="button" class="detail" data-zoom aria-label={'Inspect '+alt}>
-      <span class="frame" style={frame(details[i])}><img src={profile||flare?details[i].thumb:details[i].src} srcset={profile||flare?details[i].thumb+' 790w, '+details[i].src+' '+details[i].w+'w':undefined} sizes="(max-width:640px) 90vw, 395px" data-large={details[i].src} width={details[i].w} height={details[i].h} loading="lazy" alt={alt}/></span><span class="magnify" aria-hidden="true">+</span>
+      <span class="frame" style={frame(details[i])}><img src={profile||flare?details[i].thumb:details[i].src} srcset={profile||flare?detailSources(details[i]):undefined} sizes="(max-width:640px) 90vw, 395px" data-large={details[i].src} width={details[i].w} height={details[i].h} loading="lazy" alt={alt}/></span><span class="magnify" aria-hidden="true">+</span>
      </button>
      <figcaption><h3>{heading}</h3><p>{check}</p></figcaption>
     </figure>)}</div>
     {backstage.length>0&&<div class="sample-photos">{backstage.map((shot,i)=><figure>
       <button type="button" class="detail" data-zoom aria-label={'Inspect '+shot.alt}>
-       <span class="frame" style={frame(shot)}><img loading="lazy" src={profile||flare?shot.thumb:shot.src} srcset={profile||flare?shot.thumb+' 790w, '+shot.src+' '+shot.w+'w':undefined} sizes="(max-width:640px) 90vw, 320px" data-large={shot.src} width={shot.w} height={shot.h} alt={shot.alt}/></span><span class="magnify" aria-hidden="true">+</span>
+       <span class="frame" style={frame(shot)}><img loading="lazy" src={profile||flare?shot.thumb:shot.src} srcset={profile||flare?detailSources(shot):undefined} sizes="(max-width:640px) 90vw, 320px" data-large={shot.src} width={shot.w} height={shot.h} alt={shot.alt}/></span><span class="magnify" aria-hidden="true">+</span>
       </button>
       <figcaption><h3>{profile?profile.extra[i][0]:i===0?(flare?'Try the high waistband':'Match the pair in daylight'):'Check the pad opening'}</h3><p>{profile?profile.extra[i][2]:flare?(i===0?'Try a seated twist and a forward fold. Check that the waistband stays flat and that the top edge sits where your fit model expects.':'The bra comes with pads. Check the shape, position and interior opening on the sample before writing care instructions.'):(i===0?'Compare the bra and pants in the same light, especially for pale shades. Keep an approved set as your color reference.':'The photo shows a pad beside the opening in the bra. Confirm the insert type and what comes with your chosen size before ordering.')}</p></figcaption>
      </figure>)}</div>}
@@ -176,10 +184,10 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
     <div class="split-head"><div><p class="eyebrow">Color guide &nbsp; / &nbsp; {sku}</p><h2 id="shade-heading">{g.colors.length} colors to choose from</h2></div><p>{g.colorAdvice} Select a color to update your inquiry. We’ll confirm stock by size.</p></div>
     <div class:list={['palette',{many:g.colors.length>6}]} role="group" aria-label="Color references">
      {g.colors.map(([name,hex],n)=><button type="button" data-shade={name} data-reference aria-pressed={n===g.defaultColor?'true':'false'}>
-      <span class="frame" style={frame(colors[n])}><img src={colors[n].thumb} srcset={colors[n].thumb+(profile||flare?' 480w, ':' 234w, ')+colors[n].src+' '+colors[n].w+'w'} sizes={profile||flare?'(max-width:640px) 42vw, 210px':'(max-width:640px) 37vw, 160px'} data-large={colors[n].src} width={colors[n].w} height={colors[n].h} alt={colors[n].alt} loading="lazy"/></span>
+      <span class="frame" style={frame(colors[n])}><img src={colors[n].thumb} srcset={colors[n].thumb+(profile||flare?' 480w, ':' 234w, ')+colors[n].src+' '+colors[n].w+'w'} sizes={garment && g.colors.length < 5 ? "(max-width:640px) 42vw, (max-width:860px) 30vw, (max-width:1336px) 31vw, 395px" : profile||flare?'(max-width:640px) 42vw, 210px':'(max-width:640px) 37vw, 160px'} data-large={colors[n].src} width={colors[n].w} height={colors[n].h} alt={colors[n].alt} loading="lazy"/></span>
       <span class="shade-name"><i style={'background:'+hex}></i>{name}</span></button>)}
     </div>
-    <div class="mix"><div><h3>One way to split {minimum}</h3><p>Mix sizes within each color, subject to stock. For example, split the 10 {jacket?'pieces':'sets'} into 4 in S and 6 in M.</p></div>
+    <div class="mix"><div><h3>One way to split {minimum}</h3><p>Mix sizes within each color, subject to stock. For example, split the 10 {single?'pieces':'sets'} into 4 in S and 6 in M.</p></div>
      <div class="mix-list">{example.map(c=><span><i style={'background:'+c.hex}></i><b>{c.qty}</b> {c.name}</span>)}</div>
      <a href="#brief" data-order="mix">Use this mix ↗</a>
     </div>
@@ -210,7 +218,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
      <select id="brief-route">{orders.map(([key,label,body])=><option value={key} data-copy={body} selected={key==='stock'}>{label}</option>)}</select>
      <label for="brief-color">Color</label>
      <select id="brief-color">{g.colors.map(([name])=><option selected={name===lead}>{name}</option>)}<option value="mixed">Example mix · {mix}</option></select>
-     <PriceBreaks unit={jacket ? "pcs" : "sets"} />
+     <PriceBreaks unit={single ? "pcs" : "sets"} />
     </div>
     <div class="paper">
      <label for="brief-letter">Your editable request</label>
@@ -225,9 +233,9 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
    <div class="styles">{comparisons.map(({guide,prod})=>
      <a href={prod.styleCode===sku?'#product-name':productDetailLinks[prod.id] ?? '/products/?q='+encodeURIComponent(prod.styleCode)+'#catalog'}>
       <img loading="lazy" src={prod.image} alt={prod.name} width="168" height="168"/>
-      <div><small>{prod.styleCode} {prod.styleCode===sku?(jacket?' · This jacket':' · This set'):' ↗'}</small><h3>{guide.compareTitle}</h3><p>{guide.comparison}</p></div>
+      <div><small>{prod.styleCode} {prod.styleCode===sku?(garment?' · This style':jacket?' · This jacket':' · This set'):' ↗'}</small><h3>{guide.compareTitle}</h3><p>{guide.comparison}</p></div>
      </a>)}</div>
-   <div class="section-end"><a href="/ready-to-ship/#ready-stock-catalog">Browse ready stock ↗</a><a href={categoryLink+'#catalog'}>{jacket?'More jackets':'More matching sets'} ↗</a><a href="/products/#catalog">All products ↗</a></div>
+   <div class="section-end"><a href="/ready-to-ship/#ready-stock-catalog">Browse ready stock ↗</a><a href={categoryLink+'#catalog'}>{garment?'More '+section.toLowerCase():jacket?'More jackets':'More matching sets'} ↗</a><a href="/products/#catalog">All products ↗</a></div>
   </section>
   <div class="dock"><a href={quote} class="solid" data-english-quote>Check stock &amp; pricing ↗</a><a href={wa.href} class="outline" data-stock-wa target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
   <dialog aria-label="Enlarged product view" id="zoom"><button type="button" aria-label="Close photo">×</button><div id="zoom-img"></div><p></p></dialog>
@@ -485,4 +493,10 @@ dialog.service-photo .frame img{height:100%;object-fit:contain}
 [data-stock-style] .shade-name{font-size:clamp(12px,1.1vw,14px);line-height:1.4;gap:5px}
 [data-stock-style] .swatches button span{display:block}
 @media(max-width:420px){[data-stock-style] .shade-name i{display:none}}
+.term{white-space:nowrap}
+@media(min-width:861px){
+ [data-garment] .palette{grid-template-columns:repeat(var(--colors),minmax(0,1fr))}
+ [data-garment] .triptych .detail{aspect-ratio:1.22;display:flex;align-items:center;background:#f6f6f5}
+ [data-garment] .triptych .frame{width:min(100%,calc(100% / 1.22 * var(--w) / var(--h)))}
+}
 </style>

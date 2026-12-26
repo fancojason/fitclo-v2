@@ -32,6 +32,20 @@ function styleBrief({sku,unit,rows},tiers,multiple) {
   return [lines.filter(Boolean).join('\n'),questions.join('\n')].filter(Boolean).join('\n\n');
 }
 
+// Only classify explicit choices. A duplicate break at the same style total
+// is already covered by the quote, including quantities split across colors.
+function orderIntent(styles,tiers){
+  const kinds=new Set();
+  if(!styles.length && tiers.length)kinds.add('price_only');
+  for(const {rows} of styles){
+    const total=rows.reduce((n,r)=>r.sample?n:n+r.qty,0);
+    if(total)kinds.add('style_quote');
+    if(rows.some(r=>r.sample))kinds.add('sample');
+    if(tiers.some(n=>n!==total))kinds.add('price_only');
+  }
+  return kinds.size>1?'mixed':kinds.values().next().value||'general';
+}
+
 export function summarizeOrder(lines,values=[]) {
   const tiers=normalizedBreaks(values);
   const totals = {sets:0,pcs:0};
@@ -55,5 +69,6 @@ export function summarizeOrder(lines,values=[]) {
     base:styles[0].rows.reduce((sum,row)=>sum+(row.sample?0:row.qty),0),
     sample:styles[0].rows.every(row=>row.sample)
   } : {perStyle:true};
-  return {quantity,complete,brief,context};
+  const intent=complete?orderIntent(styles,tiers):'general';
+  return {quantity,complete,brief,context,intent};
 }

@@ -22,6 +22,8 @@ function productOnPage(): Pick<WhatsAppContext, 'productCode' | 'productName'> {
   return code ? { productCode: code, productName: name || '' } : {};
 }
 
+const quoteIntents=new Set(['general','style_quote','price_only','sample','branding','mixed']);
+
 export function initWhatsAppLinks() {
   if (document.documentElement.dataset.whatsappLinks === 'ready') return;
   document.documentElement.dataset.whatsappLinks = 'ready';
@@ -67,7 +69,13 @@ export function initWhatsAppLinks() {
     if (!element || (element instanceof HTMLAnchorElement && !isWhatsAppLink(element.href))) return;
     const context = contextFor(element);
     const details = getWhatsAppMessage(context);
+    // Keep the existing event, placement and legacy dimensions intact.
+    // Never infer intent from the WhatsApp URL, message, or contact fields.
+    const intent=element.dataset.waQuoteIntent;
+    const quoteClick=pageContext.language==='en' && /^\/inquiry\/?$/.test(pageContext.path||'') &&
+      intent && quoteIntents.has(intent);
     trackInquiryEvent('whatsapp_click', {
+      ...(quoteClick ? {quote_intent:intent} : {}),
       page_type: details.messageType === 'custom' ? 'article' : details.messageType,
       product_name: context.productName || '', style_code: context.productCode || '',
       ...inquiryPlacement(element),

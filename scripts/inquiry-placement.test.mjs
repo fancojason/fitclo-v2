@@ -87,3 +87,29 @@ test('legacy views stay opt-in and explicit overrides take precedence',()=>{
   const link=new Link('/inquiry/',{header:true},{waSourceComponent:'WholesaleSolutions',waCtaLocation:'homepage_featured_product'});
   assert.deepEqual(inquiryPlacement(link),{source_component:'WholesaleSolutions',cta_location:'homepage_featured_product'});
 });
+for(const mode of ['gtag','dataLayer']){
+  test(mode+' - A08 adds only an allowlisted intent to the existing English quote click',()=>{
+    const {events,click}=setup('/inquiry/?private=test#bulk=8650',null,mode);
+    const link=new Link('https://wa.me/123?text=private-note', {'.whatsapp-float, .quote-float':true});
+    click(link);
+    const legacy=events.pop();
+    for(const value of ['general','style_quote','price_only','sample','branding','mixed']){
+      link.dataset.waQuoteIntent=value;
+      click(link);
+      assert.deepEqual(events.splice(0),[{...legacy,quote_intent:value}]);
+    }
+    assert.equal(legacy.event,'whatsapp_click');
+    assert.equal(legacy.page_path,'/inquiry/');
+    assert.equal(legacy.cta_location,'floating');
+    assert.doesNotMatch(JSON.stringify(legacy),/private|8650/);
+    link.dataset.waQuoteIntent='private-note';
+    click(link);
+    assert.deepEqual(events,[legacy]);
+    for(const path of ['/','/es/inquiry/','/ready-to-ship/']){
+      const other=setup(path,null,mode);
+      link.dataset.waQuoteIntent='sample';
+      other.click(link);
+      assert.ok(!('quote_intent' in other.events[0]));
+    }
+  });
+}

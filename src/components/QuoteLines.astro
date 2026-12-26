@@ -133,15 +133,24 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     wa.href=wa.hidden?waBase:whatsapp.href;
     const chat=new URL(waBase);
     if(route?.startsWith('Custom'))chat.searchParams.set('text',greeting+' Could you share your options, minimums and lead times?');
+    const styleOnly=lines.length>0 && lines.every(line=>line.sku && !line.quantity) && !compare;
     if(!wa.hidden && detailsProvided){
       chat.href=wa.href;
-    }else if(lines.length && lines.every(line=>line.sku && !line.quantity) && !compare){
+    }else if(styleOnly){
       // A style alone is a request for information, never an implied order.
       const styles=lines.map(line=>[line.sku,line.details.trim()].filter(Boolean).join(' — '));
       chat.searchParams.set('text',[greeting,...styles,'Could you confirm availability, wholesale prices and the minimum order per style?'].join('\n'));
     }
     for(const link of contacts)link.href=chat.href;
     if(trigger)trigger.dataset.waUrl=chat.href;
+    // Tag only A07's quote controls. Do not read the buyer's text for analytics.
+    const branding=route?.startsWith('Custom') || !!form.querySelector('.fv-brand-row input:checked');
+    const validBreak=box.querySelector<HTMLInputElement>('[data-other]')!.validity.valid;
+    const selected=styleOnly?'style_quote':validBreak?summary.intent:'general';
+    const intent=branding?(selected==='general'?'branding':'mixed'):selected;
+    for(const control of [wa,...contacts,trigger]){
+      if(control)control.dataset.waQuoteIntent=intent;
+    }
     return {...summary,body};
   }
   function insert(code=''){

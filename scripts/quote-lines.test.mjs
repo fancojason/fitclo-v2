@@ -12,3 +12,19 @@ test('normal form stays unchanged and partial orders are flagged',()=>{
  assert.equal(summarizeOrder([]).brief,'');
  for(const quantity of ['','-2','0','1.5','10000000'])assert.ok(!summarizeOrder([{quantity,sku:'3366',unit:'sets',details:''}]).complete);
 });
+test('A08 uses distinct intents per style, not row count or words in notes',()=>{
+  const line={sku:'8650',unit:'sets',quantity:'5',details:'sample, logo, price'};
+  const sample={...line,quantity:'1',sample:true};
+  const intent=(lines,tiers=[])=>summarizeOrder(lines,tiers).intent;
+  assert.equal(intent([]),'general');
+  assert.equal(intent([line],[5]),'style_quote');
+  assert.equal(intent([{...line,quantity:'1'}]),'style_quote');
+  assert.equal(intent([sample]),'sample');
+  assert.equal(intent([sample],[50]),'mixed');
+  assert.equal(intent([sample,line]),'mixed');
+  assert.equal(intent([line],[20]),'mixed');
+  assert.equal(intent([{...line,quantity:''}],[30,50]),'price_only');
+  assert.equal(intent([line,{...line,quantity:'15'}],[20]),'style_quote');
+  assert.equal(intent([line,{...line,quantity:'15',sku:'CK6188',unit:'pcs'}],[20]),'mixed');
+  assert.equal(intent([line,{...line,quantity:'-1'}]),'general');
+});

@@ -4,7 +4,9 @@ import lateStockStyles from './stockDecember26B';
 import winterStockStyles from './stockDecember26C';
 import nightStyles1 from './stockDec27Wave1';
 import nightStyles2 from './stockDec27Wave2';
+import nightStyles3 from './stockDec27Wave3';
 export const stockStyles = {
+ ...nightStyles3,
  ...nightStyles2,
  ...nightStyles1,
  ...winterStockStyles,

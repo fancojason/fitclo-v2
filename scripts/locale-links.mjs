@@ -4,6 +4,7 @@ import { localizedInquiry, choices } from './localized-inquiry.mjs';
 import { setLocales } from './set-locales/index.mjs';
 import { finishBuyerPages } from './localized-inquiry/weekly.mjs';
 import { brazilianGuides } from './localized-inquiry/pt-br-guides.mjs';
+import { brazilianNavigation } from './localized-inquiry/pt-br-navigation.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -140,7 +141,8 @@ export function linkLocales(root) {
     const file = join(root, path, 'index.html');
     const page = readFileSync(file, 'utf8');
     const localized = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths, assets);
-    const updated = brazilianGuides(localizeFooter(buyerForms(localized, path), path), path);
+    const guided = brazilianGuides(localizeFooter(buyerForms(localized, path), path), path);
+    const updated = brazilianNavigation(guided, path, groups.get(path), catalogByCode);
     if (updated !== page) writeFileSync(file, updated);
   }
   setLocales(root, productCatalog, choices);

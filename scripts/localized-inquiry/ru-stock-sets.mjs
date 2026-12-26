@@ -24,6 +24,29 @@ const sets = new Map([
   ['YW572+KW441', ['Комплект с карманами на легинсах', 'Топ с открытой спиной и легинсы с карманами', 'Укороченный топ с перекрёстными бретелями дополняют легинсы с высокой посадкой, боковыми карманами и V-образным поясом.']]
 ]);
 
+// Keep the desktop quote link in the gutter beside the 1240px product layout.
+// Preserve the original destination and use the full label on mobile.
+function clearOrderMinimum(html) {
+  const link = /(<a class="quote-float" href="#product-inquiry">\s*<span>[^<]+<\/span>)(\s*<\/a>)/;
+  if (!link.test(html)) return html;
+  const css = `<style data-ru-stock-quote>
+    .quote-float .ru-price-short{display:none}
+    @media (min-width:1024px) and (max-width:1979px){
+      html:root:lang(ru) body .floating-controls{right:12px}
+      html:root:lang(ru) body .floating-controls .quote-float{min-width:0;width:clamp(76px,50vw - 604px,172px);height:50px;padding:0 7px;text-align:center;line-height:1.2}
+      .quote-float span:first-child{display:none}
+      html:root:lang(ru) body .floating-controls .quote-float .ru-price-short{display:block;font-size:13px;letter-spacing:normal;white-space:normal}
+    }
+    @media (min-width:1024px) and (max-width:1499px){
+      html:root:lang(ru) body .floating-controls .quote-float::after{display:none}
+    }
+    @media (min-width:1024px) and (max-width:1359px){
+      main > :is(main,.product-detail-page) > section:first-child > div.mx-auto{padding-right:clamp(40px,720px - 50vw,100px)}
+    }
+  </style>`;
+  return html.replace(link,'$1<span class="ru-price-short">Узнать цену</span>$2').replace('</head>',css+'</head>');
+}
+
 export function russianSetCopy(html, path) {
   if (!path.startsWith('/ru/products/') || !html.includes('ГОТОВЫЙ АКЦИЯ')) return html;
   const ld = /(<script\b[^>]*type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/gi;
@@ -37,7 +60,7 @@ export function russianSetCopy(html, path) {
   const lead = 'Модель '+sku+'. '+intro+' Оптовый заказ со склада — от 20 комплектов одной модели. Цвета и размеры можно сочетать при наличии. Тираж, стоимость и сроки нанесения логотипа и изготовления упаковки рассчитаем отдельно.';
   const hero = /(<p\b[^>]*>)ГОТОВЫЙ АКЦИЯ [•·] ЧАСТНАЯ МАРКА [•·] OEM(<\/p>\s*<h1\b[^>]*>)([^<]+)(<\/h1>\s*<p\b[^>]*>)[^<]+(<\/p>)/;
   if (!hero.test(html)) throw Error('Review stock set hero for '+sku);
-  return html.replace(hero, (_,tag,h1,old,p,end) =>
+  return clearOrderMinimum(html).replace(hero, (_,tag,h1,old,p,end) =>
       tag+'ОПТОМ СО СКЛАДА · ПОД ВАШИМ БРЕНДОМ · OEM'+h1+heading+p+lead+end)
     .replace(/<nav\b[^>]*aria-label="хлебные крошки"[^>]*>[\s\S]*?<\/nav>/i, nav =>
       nav.replace(/(<span\b[^>]*>)[^<]+(<\/span>\s*<\/nav>)$/,(_,start,end)=>start+heading+end))

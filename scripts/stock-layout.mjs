@@ -68,7 +68,8 @@ export function stockLayout(html,path,paths,assets) {
       .replace('E.g. 200 ready-stock yoga sets','E.g. 20 ready-stock yoga sets').replace('P.ej. 200 conjuntos de yoga','P.ej. 20 conjuntos de yoga');
     if(!html.includes('id="new-arrivals"'))html=html.replace('class="fv-hint"','class="fv-hint" id="new-arrivals"');
   }
-  if(home[language] && ['/','/ready-stock-activewear/','/inquiry/'].includes(route)){
+  // The Dutch stock page maintains its own wholesale copy, including the separate branding terms.
+  if(home[language] && !(language==='nl' && route==='/ready-stock-activewear/') && ['/','/ready-stock-activewear/','/inquiry/'].includes(route)){
     const info=home[language];
     const description=route==='/ready-stock-activewear/'?info.stock:info.about;
     html=html.replace(/(<\/h1>\s*<p\b[^>]*>)[^<]*<\/p>/,(_,start)=>start+description+'</p>');

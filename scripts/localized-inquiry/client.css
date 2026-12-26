@@ -1,0 +1,71 @@
+/* Only linked from ES/NL buying pages. Respect the existing Urbanist scale. */
+.lq-catalog{display:inline-flex;align-items:center;gap:.8rem;padding:.75rem 1.25rem;min-height:48px;color:#f0d48f;border:1px solid #c9a84c88;font-weight:650;line-height:1.35}
+.lq-catalog:hover,.lq-catalog:focus-visible{border-color:#ebc872;background:#ebc87212}
+html[lang=es] .lq-catalog{margin:1.4rem 1rem 0 0;vertical-align:bottom;min-height:50px}
+html[lang=nl] #inquiry{scroll-margin-top:52px}
+html[lang=nl] #inquiry h2{line-height:1.16}
+html[lang=nl] h1{overflow-wrap:anywhere;text-wrap:balance}
+.lq-color{color-scheme:light;border:1px solid #cccac4;background:#fff;color:#32302c;border-radius:7px;max-width:50%;padding:4px;font:inherit;font-size:13px;min-height:36px;min-width:0;text-overflow:ellipsis;cursor:pointer}
+.lq-color:focus-visible{outline:2px solid #c9a84c;outline-offset:2px}
+.catalog-product [data-copy-style-code="TZ9639-2"]{white-space:nowrap;flex:none;padding-inline:5px}
+.catalog-product div:has(>.lq-color){gap:3px;flex-wrap:wrap;padding-inline:8px}
+.catalog-product .lq-color{flex:1 1 68px;max-width:12rem}
+.catalog-product .lq-color:has(option:checked:not([value=""])){flex-basis:155px}
+.lq-stock-color{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;color:#d0d0d4;font-size:14px}
+.lq-stock-color .lq-color{background:#1a1b20;color:#fff;color-scheme:dark;min-height:42px;max-width:100%;border-color:#ffffff40;padding-inline:8px;font-size:16px}
+[data-lq-form]{--muted:#c1c2c8;--accent:#e5c479;--edge:#ffffff38;--field:#16171a;scroll-margin-top:98px;color-scheme:dark}
+[data-lq-form] [hidden]{display:none!important}
+[data-lq-form] :is(input,select,textarea){min-width:0;font-size:16px}
+[data-lq-form] :is(input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-lq-form] :is(input,textarea)::placeholder{color:#9a9ba1}
+[data-lq-form] :is(.lq-model,.lq-terms,.lq-interest){min-width:0}
+[data-lq-form] :is(.lq-model label,.lq-interest,.lq-line label,.lq-terms legend){display:block;font-size:14px;font-weight:600;line-height:1.45;color:#f2f2f3}
+[data-lq-form] :is(.lq-model label,.lq-line label,.lq-terms legend){margin-bottom:7px}
+[data-lq-form] .lq-model label span{color:var(--muted);font-weight:500}
+[data-lq-form] .lq-model>div{position:relative}
+[data-lq-form] :is(.lq-model input,.lq-interest select,.lq-line input,.lq-line select){display:block;width:100%;min-height:48px;padding:10px 12px;line-height:1.4;border-radius:6px;background:var(--field);color:#f6f6f8;border:1px solid var(--edge);font-size:16px;font-weight:500}
+[data-lq-form] .lq-model input{padding-right:48px;font-weight:650}
+[data-lq-form] .lq-model input:not(:placeholder-shown){color:var(--accent);border-color:#e5c47985}
+.lq-model button{position:absolute;right:1px;top:1px;width:44px;height:calc(100% - 2px);font-size:22px;color:var(--muted)}
+.lq-model small{display:block;color:var(--accent);margin-top:6px}
+[data-lq-form=quote] .lq-model{margin-bottom:18px}
+[data-lq-form=quote] .lq-interest{margin-top:16px}
+[data-lq-form=quote] .lq-interest select{margin-top:7px}
+[data-lq-form=quote] :is(label[for],legend,.destination-label){font-size:14px}
+[data-lq-form=quote] .choice-control{height:auto;min-height:46px;line-height:1.3}
+[data-lq-form=quote] .choice-control>span:first-child{font-size:14px;white-space:normal}
+[data-lq-form=contact] :is(input,select,textarea){border-radius:6px}
+[data-lq-form=contact] .lq-model label{line-height:24px;margin-bottom:8px;font-size:16px;font-weight:500}
+[data-lq-form=contact] .lq-model input{min-height:50px}
+[data-lq-form=quote] input:is([name=name],[name=company],[name=email],[name=country]),[data-lq-form=quote] textarea{border:1px solid #ffffff38;border-radius:6px;background:#16171a}
+.lq-terms{grid-column:1/-1}
+[data-lq-form=quote] .lq-terms{margin-top:18px}
+.lq-lines{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.lq-line>div{display:grid;gap:8px;grid-template-columns:minmax(0,1.3fr) minmax(7.25rem,1fr)}
+[data-lq-form] .lq-line select:disabled{opacity:1;color:var(--accent);appearance:none;background:#c9a84c0c;border-color:#c9a84c55}
+[data-lq-form] .lq-terms p{color:var(--muted);font-size:14px;line-height:1.55;margin:10px 0 0;max-width:70ch}
+[data-lq-fit]{border-block:1px solid #ffffff24;margin-top:18px;padding:16px 0}
+[data-lq-fit] fieldset{padding:0;border:0;min-width:0}
+[data-lq-fit] fieldset+fieldset{margin-top:16px}
+[data-lq-fit] fieldset>div{display:flex;gap:8px;flex-wrap:wrap}
+[data-lq-fit] label{position:relative;cursor:pointer}
+[data-lq-fit] input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+[data-lq-fit] span{display:flex;align-items:center;justify-content:center;min-width:46px;min-height:42px;padding:8px 12px;gap:9px;border:1px solid #ffffff40;border-radius:8px;color:#ddd;font-size:14px;line-height:1.2;font-weight:550}
+[data-lq-fit] i{width:19px;height:19px;box-shadow:inset 0 0 0 1px #fff5;border-radius:50%}
+[data-lq-fit] input:checked+span{background:#e8c4781c;border-color:var(--accent);color:#ffdf96}
+[data-lq-fit] input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){
+  #fc5-inspect:has(.lq-color) .fc5-modal-buy{position:sticky;bottom:0;z-index:2;margin-inline:-6px;padding:8px 6px 14px;background:#101216}
+  #fc5-inspect:has(.lq-color) .fc5-data{padding-top:14px}
+  #fc5-inspect:has(.lq-color) .fc5-large{max-height:32svh;object-fit:contain;background:#e2dfdd}
+  html[lang=nl] #inquiry{scroll-margin-top:80px}
+  html[lang=nl] div:has(>.lq-catalog){display:grid;grid-template-columns:1.38fr 1fr;gap:10px}
+  html[lang=nl] div:has(>.lq-catalog)>a{border-radius:6px;text-align:center;font-size:15px;display:flex;align-items:center;justify-content:center;padding:10px 5px}
+  html[lang=nl] div:has(>.lq-catalog)>a:first-child{grid-column:1/-1;min-height:50px}
+  html[lang=nl] .lq-catalog{gap:.25rem}
+  html[lang=nl] h1{font-size:clamp(1.9rem,8.4vw,2.5rem);hyphens:auto}
+  html[lang=es] .lq-catalog{margin-right:0}
+  [data-lq-form] .lq-line>div{grid-template-columns:minmax(0,1fr) minmax(7rem,1.25fr)}
+  [data-lq-fit] span{font-size:13px;min-height:44px;padding:7px 9px;gap:6px}
+  .lq-color{min-height:40px}
+}

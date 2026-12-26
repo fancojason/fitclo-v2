@@ -36,6 +36,87 @@ function localizeFooter(html, path) {
 
 const catalogByCode = new Map(productCatalog.map(product => [product.styleCode, product]));
 
+// On tablets a wrapped language slot puts the left edge of the menu off
+// screen. Keep it with the wordmark and let the nav wrap below. The other
+// header has a desktop logo next to a longer, translated row of links.
+const ruCoreMenu = `
+@media(min-width:768px) and (max-width:1023px){
+  header .language-menu-slot{margin-inline-start:auto;order:2}
+  header nav.order-3{width:100%;order:3}
+}
+`;
+const ruArticleMenu = `
+@media(max-width:1023px){
+  header>div:has(.language-menu-slot){padding-block:10px;row-gap:8px}
+  header nav.order-3{column-gap:12px;row-gap:4px}
+}
+@media(max-width:767px){main>article:first-child{padding-block-start:24px}}
+@media(max-width:374px){main>article:first-child{padding-block-start:40px}}
+`;
+const ruDesktopMenu = `
+@media(min-width:1024px) and (max-width:1399px){
+  header nav[class*="lg:flex"]{margin-inline-start:22px;column-gap:clamp(12px,calc(8vw - 72px),32px)}
+  header>div:nth-child(2){padding-inline:22px}
+  header nav[class*="lg:flex"]>a.quote-nav-button{padding-inline:14px}
+}
+`;
+
+// The Russian mirror can translate EN to a second, selected RU, or keep
+// a home shortcut even though the matching article has been published.
+// Repair both header selects from the verified alternate group. Never
+// derive a translated product or article URL by stripping the prefix.
+function russianNavigation(page, path, group, paths, russianOriginal) {
+  const mark = 'Подходит<span class="text-[#C9A84C]">Кло</span>';
+  const logo = 'FIT<span class="text-[#C9A84C]">CLO</span>';
+  const blog = path.startsWith('/ru/blogs/') && paths.has('/blogs/');
+  const fallback = blog ? ' · Блог' : ' · Главная';
+  const shortcuts = new Set();
+  let css = '';
+  const html = page.replace(/<(header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, (part, tag) => {
+    const fixed = part.replace(mark, logo);
+    // Some Russian originals live at unprefixed /blogs/ URLs. Their
+    // English menu entry must not send buyers back to a Russian article.
+    if (tag === 'footer' && russianOriginal && blog) {
+      return fixed.replace('<a href="'+group.get('en')+'" lang="en" hreflang="en" ',
+        '<a href="/blogs/" lang="en" ').replace(/(<a href="\/blogs\/" lang="en" [^>]*>English)<\/a>/,
+          '$1<span lang="ru"> · Блог</span></a>');
+    }
+    if (tag !== 'header' || !fixed.includes('data-language-selector')) return fixed;
+    if (fixed.includes('language-menu-slot')) {
+      css = ruCoreMenu;
+      if (russianOriginal || !group) css += ruArticleMenu;
+    } else if (fixed.includes('lg:flex')) css = ruDesktopMenu;
+    if (path === '/ru/') return fixed;
+    return fixed.replace(/(<select\b[^>]*\bdata-language-selector\b[^>]*>)([\s\S]*?)<\/select>/g, (all, open, body) => {
+      if (!body.includes('selected="">RU</option>') && !body.includes('value="/" data-language="en"')) return all;
+      if (group && (group.get('ru') !== path || !group.get('en'))) throw Error('Check Russian alternates for '+path);
+      const options = [];
+      for (const lang of ['en','es','de','nl','pt-br','ru']) {
+        const code = lang === 'pt-br' ? 'pt-BR' : lang;
+        const current = lang === 'ru';
+        const target = current ? path : lang === 'en' && russianOriginal ? null : group?.get(lang);
+        const home = lang === 'en' ? '/' : '/'+lang+'/';
+        // Keep the reader in the article archive when a translation is
+        // missing. The standalone Russian landing page has only home links.
+        const destination = target || (blog ? home+'blogs/' : home);
+        if (!paths.has(destination)) throw Error('Missing Russian menu destination '+destination);
+        if (!target) shortcuts.add(code);
+        options.push('<option value="'+destination+'" data-language="'+code+'"'+
+          (current ? ' selected' : '')+'>'+names[lang]+(target ? '' : fallback)+'</option>');
+      }
+      return open+options.join('')+'</select>';
+    });
+  });
+  // The enhanced menu supplies language names itself. Scope these labels
+  // to just this Russian page, leaving the shared menu asset unchanged.
+  if (shortcuts.size) {
+    const selectors = [...shortcuts].map(code =>
+      'header .language-menu__item[data-language="'+code+'"] .language-menu__item-name::after');
+    css += selectors.join(',')+'{content:"'+fallback+'"}';
+  }
+  return css ? html.replace('</head>', '<style data-ru-navigation>'+css+'</style></head>') : html;
+}
+
 // Only the Russian inquiry page needs this draft. Accept a detail referrer
 // only if the Russian detail is actually published for that catalog item.
 function russianInquiry(page, paths) {
@@ -46,11 +127,7 @@ function russianInquiry(page, paths) {
   }
   const data = JSON.stringify({codes:[...catalogByCode.keys()],details}).replaceAll('<','\\u003c');
   const client = readFileSync(new URL('./localized-inquiry/ru-quote.js',import.meta.url),'utf8');
-  // The mirror labels the English destination as a second RU and links to
-  // the homepage. Restore the form destination before the language menu runs.
-  return page.replace(/<header\b[^>]*>[\s\S]*?<\/header>/,header => header
-    .replaceAll('<option value="/" selected="">RU</option>','<option value="/inquiry/" data-language="en">English</option>')
-    .replaceAll('<option value="/es/inquiry/">ES</option>','<option value="/es/inquiry/" data-language="es">Español</option>')+
+  return page.replace('</header>', () => '</header>'+
     '<script type="application/json" id="ru-quote-models">'+data+'</script>'+
     '<script data-ru-quote>'+client+'</script>');
 }
@@ -102,6 +179,7 @@ export function linkLocales(root) {
     .map(m => new URL(m[1])).filter(url => url.origin === site && url.pathname.endsWith('/')).map(url => url.pathname));
   const paths = mappedPaths();
   const groups = new Map();
+  const russianOriginals = new Set();
   for (const path of paths) {
     if (locale(path) !== 'en') continue;
     const head = read(path+'index.html').split('</head>')[0];
@@ -114,6 +192,7 @@ export function linkLocales(root) {
       if (lang !== 'en' && lang === locale(target) && paths.has(target)) group.set(lang, target);
     }
     if (group.size < 2) continue;
+    if (group.has('ru') && /<html\b[^>]*\blang="ru"/i.test(head)) russianOriginals.add(group.get('ru'));
     for (const target of group.values()) {
       if (groups.has(target)) throw Error('Ambiguous translation: '+target);
       groups.set(target, group);
@@ -163,8 +242,10 @@ export function linkLocales(root) {
     const page = readFileSync(file, 'utf8');
     const localized = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths, assets);
     const guided = brazilianGuides(localizeFooter(buyerForms(localized, path), path), path);
-    const updated = path === '/ru/inquiry/' ? russianInquiry(guided, paths)
+    const navigated = path.startsWith('/ru/')
+      ? russianNavigation(guided, path, groups.get(path), paths, russianOriginals.has(path))
       : brazilianNavigation(guided, path, groups.get(path), catalogByCode);
+    const updated = path === '/ru/inquiry/' ? russianInquiry(navigated, paths) : navigated;
     if (updated !== page) writeFileSync(file, updated);
   }
   setLocales(root, productCatalog, choices);

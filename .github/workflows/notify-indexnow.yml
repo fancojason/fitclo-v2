@@ -1,13 +1,34 @@
 name: Notify IndexNow of changed pages
+# A single push builds both versions and checks production for both channels.
 on:
   push:
     branches: [main]
     paths:
       - 'src/**'
       - 'public/**'
+      - 'astro.config.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/locale-links.mjs'
+      - 'scripts/localized-inquiry.mjs'
+      - 'scripts/localized-inquiry/**'
+      - 'scripts/set-locales/**'
+      - 'scripts/russian-mirrors.mjs'
+      - 'scripts/spanish-product-assets.mjs'
+      - 'scripts/stock-layout.mjs'
+      - 'scripts/stock-layout.json'
+      - 'scripts/buyer-navigation.mjs'
+      - 'scripts/header-category-links.mjs'
+      - 'scripts/product-data.mjs'
+      - 'scripts/typography-assets.mjs'
       - 'functions/indexnow-key.txt.js'
       - 'scripts/submit-indexnow.mjs'
+      - 'scripts/search-sitemap.mjs'
+      - 'scripts/search-metadata.mjs'
+      - 'scripts/normalize-cloudflare-email.mjs'
+      - 'scripts/submit-search-console-sitemap.mjs'
       - '.github/workflows/notify-indexnow.yml'
+      - '.github/workflows/submit-google-sitemap.yml'
   workflow_dispatch:
     inputs:
       reviewed_paths:
@@ -28,6 +49,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      sitemap_digest: ${{ steps.verify.outputs.sitemap_digest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,13 +59,30 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      # A push can contain several commits, including work from different authors.
+      - name: Select the previous build
+        if: github.event_name == 'push' || (!inputs.reviewed_paths && !inputs.verify_site)
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=HEAD^
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ ! "$BEFORE" =~ ^[0-9a-f]{40}$ || "$BEFORE" =~ ^0+$ ]]; then
+              echo "::error::No previous main revision. Review the release manually."
+              exit 1
+            fi
+            base="$BEFORE"
+            git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base"
+          fi
+          git worktree add --detach /tmp/fitclo-previous "$base"
       - run: npm ci
+      - name: Check the submission rules offline
+        run: node --test scripts/search-metadata.test.mjs scripts/search-release.test.mjs
       - name: Build current version
         run: npm run build && mv dist /tmp/fitclo-current-dist
       - name: Build previous version
         if: github.event_name == 'push' || (!inputs.reviewed_paths && !inputs.verify_site)
         run: |
-          git worktree add --detach /tmp/fitclo-previous HEAD^
           cd /tmp/fitclo-previous
           npm ci
           npm run build
@@ -50,6 +90,7 @@ jobs:
         if: github.event_name == 'push'
         run: sleep 120
       - name: Verify live pages and notify
+        id: verify
         if: github.event_name == 'push' || inputs.reviewed_paths || !inputs.verify_site
         env:
           REVIEWED_INDEXNOW_PATHS: ${{ inputs.reviewed_paths }}
@@ -58,3 +99,12 @@ jobs:
       - name: Verify the production sitemap and canonical pages
         if: always() && !cancelled() && inputs.verify_site
         run: node scripts/verify-live-sitemap.mjs /tmp/fitclo-current-dist
+  google:
+    needs: notify
+    # This output is set after all live checks, before the independent Bing request.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.notify.outputs.sitemap_digest != '' }}
+    uses: ./.github/workflows/submit-google-sitemap.yml
+    with:
+      sitemap_digest: ${{ needs.notify.outputs.sitemap_digest }}
+    secrets:
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}

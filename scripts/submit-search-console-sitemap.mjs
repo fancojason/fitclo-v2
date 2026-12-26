@@ -1,10 +1,20 @@
 import { createSign } from 'node:crypto';
+import { origin, verifyLiveSitemap } from './search-sitemap.mjs';
 
 const serviceAccountJson = process.env.GSC_SERVICE_ACCOUNT_JSON;
 const siteUrl = process.env.GSC_SITE_URL ?? 'https://www.fitcloo.com/';
 const sitemapUrl = process.env.GSC_SITEMAP_URL ?? `${siteUrl}sitemap-index.xml`;
+const expected = process.env.VERIFIED_SITEMAP_DIGEST || undefined;
+
+if (siteUrl !== origin + '/' || sitemapUrl !== origin + '/sitemap-index.xml') {
+  throw new Error('Unexpected FITCLO Search Console target');
+}
+if (process.env.GITHUB_EVENT_NAME === 'push' && !/^[0-9a-f]{64}$/.test(expected ?? '')) {
+  throw new Error('Missing verified sitemap from this push');
+}
 
 if (!serviceAccountJson) {
+  if (expected) throw new Error('Google submission requires GSC_SERVICE_ACCOUNT_JSON');
   console.log('GSC_SERVICE_ACCOUNT_JSON is not configured; sitemap submission skipped.');
   process.exit(0);
 }
@@ -49,11 +59,8 @@ if (!tokenResponse.ok) {
 }
 
 const { access_token: accessToken } = await tokenResponse.json();
-const sitemapResponse = await fetch(sitemapUrl, { redirect: 'follow' });
-
-if (!sitemapResponse.ok) {
-  throw new Error(`Live sitemap is unavailable: ${sitemapResponse.status} ${sitemapUrl}`);
-}
+// The deployment can change between jobs. Recheck immediately before the PUT.
+await verifyLiveSitemap(expected);
 
 const submitEndpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
 const submitResponse = await fetch(submitEndpoint, {

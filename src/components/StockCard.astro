@@ -37,22 +37,41 @@ const message = isSpanish
   ? `Hola Fitclo, me interesa el modelo ${product.styleCode} - ${product.name} del programa de stock disponible. Confirmen colores, tallas, muestras y opciones de logo.`
   : undefined;
 const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category, language: isSpanish ? 'es' : 'en', customMessage: message });
-const title = label || displayName;
+// Only these new-arrival tiles use square catalog photos and a short localized title.
+const arrivals: Record<string, { title: string; badge: string; options: string }> = isSpanish ? {
+  '3918': { title: 'Falda de tenis de lunares', badge: 'Bolsillos para móvil', options: 'Logo, etiqueta colgante y bolsa' },
+  'LD2682': { title: 'Camiseta de cebra', badge: 'Espalda abierta', options: 'Color, talla y diseño' },
+  'FZK5129': { title: 'Capri de pernera ancha', badge: 'Cintura ajustable', options: 'Logo, etiqueta de cuidado y caja de color' },
+  'FDK9656-1': { title: 'Shorts de cintura vichy', badge: 'Cintura plegable', options: 'Etiqueta colgante, etiqueta de cuidado y bolsa' },
+} : {
+  '3918': { title: 'Polka dot tennis skort', badge: 'Phone pockets', options: 'Logo, hang tag and packaging bag' },
+  'LD2682': { title: 'Zebra print tee', badge: 'Open back', options: 'Color, size and design' },
+  'FZK5129': { title: 'Wide-leg capris', badge: 'Drawstring waist', options: 'Logo, care label and color box' },
+  'FDK9656-1': { title: 'Gingham waist shorts', badge: 'Fold-over waist', options: 'Hang tag, care label and packaging bag' },
+};
+const arrival = featured && !photo ? arrivals[code] : undefined;
+const preparation = arrival && (isSpanish
+  ? 'Preparación estimada de stock sin marca confirmado · 2–7 días*. No incluye el transporte. ' + arrival.options + ' se cotizan aparte, con mínimos y plazos propios.'
+  : 'Estimated preparation for confirmed unbranded stock · 2–7 days*. Delivery time is separate. ' + arrival.options + ' have separate minimums, costs and lead times.');
+const title = label || arrival?.title || displayName;
+// A dynamic tag prevents Astro from emitting stray anchors for styles without a detail URL.
+const NoteTemplate = 'template';
 ---
 <article class:list={["fc5-product",featured ? "fc5-feature" : "ready-stock-card"]}
   data-wa-product-code={code} data-wa-product-name={product.name} data-wa-category={product.category}
   data-ready-card={featured ? undefined : true} data-category={featured ? undefined : product.category}
   data-moq={featured ? undefined : sets ? 'sets' : 'pcs'}
   data-search={featured ? undefined : [product.name, product.description, ...product.keywords, displayName, displayDescription, categoryLabel, code].join(' ').toLowerCase()}>
-  <button class="fc5-photo" type="button" data-fc5-open data-cover={product.image} aria-label={(isSpanish ? 'Vista rápida · ' : 'Quick view · ')+code} aria-haspopup="dialog">
-    <img src={photo || product.image} width="800" height={featured && photo ? 1000 : 800} loading="lazy" decoding="async" alt={title} />
-    <span><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></span>
+  <button class="fc5-photo" type="button" data-fc5-open data-cover={product.image} aria-label={(isSpanish ? 'Vista rápida · ' : 'Quick view · ')+code} aria-haspopup="dialog" style={arrival ? 'aspect-ratio:1' : undefined}>
+    <img src={photo || product.image} width="800" height={featured && photo ? 1000 : 800} loading="lazy" decoding="async" alt={title} style={arrival ? 'object-fit:contain' : undefined} />
+    <span style={arrivals[code] ? 'top:8px;bottom:auto' : undefined}><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></span>
   </button>
   <div class="fc5-caption">
     <div class="fc5-meta">
       <button type="button" title={copyLabel} data-fc5-copy={code} aria-label={copyLabel+' '+code}>{code}<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h11v13H9zM15 4V3H4v13h1"/></svg></button><span>MOQ {units}</span>
     </div>
     <h3>{detail ? <a href={detail}>{title}</a> : <button type="button" data-fc5-open>{title}</button>}</h3>
+    {arrival && <span class="arrival-badge">{arrival.badge}</span>}
     {!featured && (isSpanish || extra[code] ?
       <details class:list={['r7-inline', !isSpanish && 'r7-feature']}>
         <summary><span>{isSpanish ? 'Datos del modelo' : extra[code]}</span><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary>
@@ -68,8 +87,12 @@ const title = label || displayName;
       <a class="fc5-check" href={whatsappUrl} rel="noopener noreferrer" target="_blank" aria-label={(isSpanish ? 'Stock por WhatsApp · ' : 'Check stock via WhatsApp · ')+code}><svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 17.4A9.4 9.4 0 1 1 8 20.6L2.8 22l1.9-4.6z M9 7.3 7.7 8c-.7.5-.3 2.7 1.9 5.1 2.4 2.6 5.5 3.9 6.8 2.9l.8-1.7-3-1.6-.9 1c-1.5-.5-2.7-1.7-3.4-3.2l.8-1-1.1-2.3z"/></svg>{isSpanish ? 'Ver stock' : 'Check stock'}</a>
     </div>
   </div>
-  <template class="fc5-note">
+  <NoteTemplate class="fc5-note">
     <p>{displayDescription}</p>
+    {arrival && <p>{preparation}</p>}
     {detail && <a class="fc5-link" href={detail}>{englishGuide ? 'Ver producto (EN)' : isSpanish ? 'Ver producto' : 'Product details'}<svg class="fc5-i" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>}
-  </template>
+  </NoteTemplate>
 </article>
+<style is:global>
+  .arrival-badge { align-self: flex-start; padding: 2px 7px; font-size: 12px; line-height: 1.5; background: #eee9e1; color: #302a24; border-radius: 4px; }
+</style>

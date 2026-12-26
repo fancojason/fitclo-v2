@@ -13,6 +13,23 @@ const names = { en: 'English', es: 'Español', de: 'Deutsch', ru: 'Русски�
 const alternate = /<link\b[^>]*\bhreflang="[^"]+"[^>]*>/gi;
 const locale = path => path.match(/^\/(es|de|nl|ru|pt-br)\//)?.[1] ?? 'en';
 
+// Archived articles can have an author footer before the actual site footer.
+// Match the split wordmark only. "Pasvorm" is also a valid Dutch product term.
+function localizeFooter(html, path) {
+  const lang = locale(path);
+  if (lang !== 'es' && lang !== 'nl') return html;
+  const mark = lang === 'es'
+    ? 'Encajar<span class="text-[#C9A84C]">clo</span>'
+    : 'Pasvorm<span class="text-[#C9A84C]">kl</span>';
+  return html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, footer => {
+    if (!footer.includes('bg-[#06060a]')) return footer;
+    const fixed = footer.replace(mark, 'FIT<span class="text-[#C9A84C]">CLO</span>');
+    if (lang !== 'es') return fixed;
+    // Only translated layout notes that leaked into standalone text nodes.
+    return fixed.replace(/(>\s*)(?:Borde degradado sutil|Sección de marca y boletín|Boletín mínimo|Cuadrícula de enlaces|Barra inferior)(?=\s*<)/g, '$1');
+  });
+}
+
 const catalogByCode = new Map(productCatalog.map(product => [product.styleCode, product]));
 const actionStyles = readFileSync(new URL('../src/styles/catalog-actions.css', import.meta.url), 'utf8');
 
@@ -120,7 +137,7 @@ export function linkLocales(root) {
     const file = join(root, path, 'index.html');
     const page = readFileSync(file, 'utf8');
     const localized = stockLayout(buyerNavigation(localizeCatalog(page, path), path, paths, groups), path, paths, assets);
-    const updated = buyerForms(localized, path);
+    const updated = localizeFooter(buyerForms(localized, path), path);
     if (updated !== page) writeFileSync(file, updated);
   }
   setLocales(root, productCatalog, choices);

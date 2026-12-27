@@ -1,0 +1,104 @@
+---
+import PriceBreaks from './PriceBreaks.astro';
+
+interface Props {
+  sku: string;
+}
+const { sku } = Astro.props;
+const bulk = '#bulk=' + encodeURIComponent(sku);
+---
+<div class="set-actions" data-set-actions={sku}>
+  <div class="choice">
+    <a class="order" href={'/inquiry/' + bulk} data-product-track="click_quote_cta">Get a wholesale quote <span aria-hidden="true">↗</span></a>
+    <a class="sample" href={'/inquiry/?sample=1' + bulk} data-product-track="click_sample_cta">Request 1 sample set</a>
+  </div>
+  <p>Mix available colors and sizes within this style. We quote the sample and shipping separately.</p>
+  <div class="options">
+    <details data-english-quote>
+      <summary>Compare quantity breaks</summary>
+      <div class="tiers">
+        <p>Start with 20 unbranded sets or one sample. Add other quantities for separate quotes, then choose a button above. You can edit your order before sending.</p>
+        <PriceBreaks unit="sets" />
+      </div>
+    </details>
+    <a href="#customization">Logo &amp; label options <span aria-hidden="true">↓</span></a>
+  </div>
+</div>
+<script>
+  import { pricePicker } from '../lib/price-breaks.mjs';
+
+  document.querySelectorAll<HTMLElement>('[data-set-actions]').forEach(panel => {
+    const sku = panel.dataset.setActions!;
+    const sample = panel.querySelector<HTMLAnchorElement>('.sample')!;
+    const sampleHref = sample.getAttribute('href')!;
+    const stock = panel.querySelector<HTMLAnchorElement>('.order')!;
+    const custom = panel.querySelector<HTMLInputElement>('[data-other]');
+    if (!custom) {
+      // Mirrors have their own embedded product form, without the English quote builder.
+      for (const link of [stock, sample]) {
+        link.addEventListener('click', () => {
+          const field = document.querySelector<HTMLSelectElement>('#product-inquiry [name=inquiry_type]');
+          if (!field) return;
+          field.value = link === sample ? 'Sample' : 'Ready Stock';
+          field.dispatchEvent(new Event('change', {bubbles: true}));
+        });
+      }
+      return;
+    }
+    const picker = pricePicker(panel);
+    const sync = () => picker.text('sets');
+    panel.addEventListener('input', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+    for (const link of [stock, sample]) {
+      link.addEventListener('click', event => {
+        if (!custom.validity.valid) {
+          event.preventDefault();
+          panel.querySelector('details')!.open = true;
+          custom.reportValidity();
+          return;
+        }
+        const isSample = link === sample;
+        const prices = picker.values();
+        const key = 'fitclo:set-brief';
+        if (isSample) link.href = sampleHref;
+        try {
+          sessionStorage.removeItem(key);
+          if (isSample && !prices.length) return;
+          const generatedHeader = isSample
+            ? 'Sample request for ' + sku + '. Please confirm the sample price and shipping separately.'
+            : 'Ready-stock inquiry for ' + sku + '. Please quote 20 sets total across available colors and sizes. Please confirm availability and dispatch timing.';
+          sessionStorage.setItem(key, JSON.stringify({
+            sku, at: Date.now(), kind: isSample ? 'sample' : 'stock',
+            lines: [{name: '', qty: isSample ? 1 : 20}], prices,
+            message: generatedHeader, generatedHeader,
+          }));
+          // Only a successfully saved draft can carry both sample intent and price breaks.
+          if (isSample) {
+            link.href = stock.href;
+            setTimeout(() => { link.href = sampleHref; }, 0);
+          }
+        } catch {
+          if (isSample) link.href = sampleHref;
+        }
+      });
+    }
+  });
+</script>
+<style>
+  .set-actions {margin-top:22px;color:#f9f7f2;font:15px/1.5 'Century Gothic',Arial,sans-serif}
+  .choice,.options {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .choice a {display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:46px;border-radius:30px;padding:10px 19px;font-weight:700;text-decoration:none}
+  .order {background:#deb960;color:#121315}
+  .order:hover {background:#f4d98a}
+  .sample {border:1px solid #aaa;color:#fff}
+  .sample:hover {border-color:#deb960;color:#f3d17e}
+  .set-actions p {font-size:14px;color:#c7c9ce;margin:12px 0 2px;max-width:65ch}
+  .options {align-items:baseline;gap:0 22px;font-size:14px;color:#e8c575}
+  .options summary,.options a {min-height:40px;line-height:1.4;padding:10px 0;cursor:pointer}
+  .options details[open] {flex:1 0 100%;min-width:0}
+  .options summary:hover,.options a:hover {text-decoration:underline;text-underline-offset:4px}
+  .set-actions :focus-visible {outline:2px solid #f4d98a;outline-offset:4px}
+  .tiers {padding:1px 15px;border-left:2px solid #deb960;background:#18191b}
+  @media(max-width:520px){.choice a{width:100%}.choice{gap:8px}.tiers{padding:1px 9px}.options{gap:0 12px}}
+</style>

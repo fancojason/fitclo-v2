@@ -1,9 +1,10 @@
 ---
 import { productThumbnail } from '../../lib/product-thumbnail';
+import StockSetActions from '../../components/StockSetActions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getWhatsAppUrl } from '../../lib/whatsapp';
 
-const productName = 'Capri Workout Set';
+const productName = "Layered Tank & Capri Workout Set";
 const productCode = 'TZ4549-6';
 const productUrl = 'https://www.fitcloo.com/products/capri-workout-set/';
 const productImage = 'https://www.fitcloo.com/images/products/capri-workout-set/capri-workout-set-main.webp';
@@ -39,65 +40,60 @@ const galleryImages = [
   },
 ];
 
+const description = "TZ4549-6 includes a layered-look tank and fold-over capri leggings that end just below the knee. The unbranded minimum is 20 complete sets across available colors and sizes.";
+const colors = ["Coffee Brown","Ivory","Navy"];
+const sizes = ['S', 'M', 'L', 'XL'];
+const fabric = "Brushed 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)";
+const components = "Layered-look tank + capri leggings";
+const design = "Contrast halter neckline and fold-over waist";
+const minimum = '20 sets per style';
+const sample = '1 unbranded set, sample and shipping quoted separately';
 const quickFacts = [
-  ['Set includes', 'Layered top + mid-calf capri leggings'],
-  ['Colors shown', 'Coffee Brown / Ivory / Navy + more, etc.'],
-  ['Fabric', 'Brushed 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)'],
-  ['Sizes', 'S, M, L, XL + or Customization'],
-  ['Branding', 'Logo, labels, hang tags, packaging, etc.'],
-  ['MOQ', '20 Sets'],
+  ['Set includes', components],
+  ['Unbranded MOQ', minimum],
+  ['Sample', '1 unbranded set'],
+  ['Colors shown', colors.join(' / ')],
+  ['Sizes', sizes.join(', ')],
+  ['Fabric', fabric],
 ];
 
 const specificationRows = [
-  ['Product Type', '2 Piece Capri Workout Set', 'Sample', 'Available before bulk production'],
-  ['Fabric', 'Brushed 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)', 'Private Label', 'Logo, labels, hang tags, packaging, etc.'],
-  ['Design', 'Layered-look top + fold-over waist capri leggings', 'Logo & Labels', 'Heat transfer, silicone, embroidery or woven label'],
-  ['Sizes', 'S, M, L, XL + or Customization', 'OEM / ODM', 'Custom fabric, colors, fit, sizing, pattern, packaging, etc.'],
-  ['Colors', 'Coffee Brown, Ivory, Navy + custom colors, etc.', 'Shipping', 'Express, air freight or sea freight'],
-  ['Applications', 'Yoga, Pilates, studio, light gym, dance and athleisure', 'Features', 'Brushed soft feel, breathable, moisture management, four-way stretch'],
-  ['Logo Position', 'Front, back, waistband, legs, etc.', 'Payment', 'T/T, Credit Card, PayPal'],
+  ['Set includes', components, 'Sample', sample],
+  ['Design', design, 'Unbranded MOQ', minimum],
+  ['Fabric', fabric, 'Private label', 'Logo, labels and packaging quoted by method'],
+  ['Sizes', sizes.join(', '), 'Size mix', 'Mix available sizes within this style'],
+  ['Colors shown', colors.join(', '), 'Color mix', 'Subject to stock confirmation'],
+  ['Shipping', 'Quoted by destination and quantity', 'OEM', 'Separate quote for fabric or pattern changes'],
 ];
 
 const faqs = [
   {
-    question: 'What is the MOQ for this Capri Workout Set?',
-    answer: 'The MOQ depends on the sourcing route. Ready-stock and private label quantities are confirmed according to current stock, color, size mix and branding method. Full OEM production typically starts from 200 pcs per style/color within 4 sizes.',
+    question: "Does TZ4549-6 include a separate sports bra?",
+    answer: "This two-piece set includes one layered-look tank and one pair of capri leggings. The contrast halter detail is part of the look. A separate bra is not included.",
   },
   {
-    question: 'Can I order a sample before bulk production?',
-    answer: 'Yes. Samples are available so you can evaluate the product, fit, stitching and branding direction before placing a bulk order.',
+    question: "Is the 20-set minimum per color or per style?",
+    answer: "The minimum for unbranded stock is 20 sets of TZ4549-6 across available colors and sizes. List each color, size and quantity so we can confirm the full mix.",
   },
   {
-    question: 'Can I mix colors and sizes?',
-    answer: 'Size and color mixing depends on current stock and the selected order type. Send the quantity and size breakdown you need for confirmation.',
+    question: "How do I specify the waistband print?",
+    answer: "Send the color name and a reference photo showing the stripe or polka-dot trim. Ask us to confirm the exact neckline and waistband pairing in your chosen size.",
   },
   {
-    question: 'Can you add my logo to this set?',
-    answer: 'Yes. Logo options may include heat transfer, silicone and embroidery on the front, back, waistband or leg, depending on the artwork, placement and order route.',
+    question: "What should I check on a capri sample?",
+    answer: "Request one unbranded set. Fold the waistband to the height you want and bend the knee to check where the cuff sits. For Ivory, also check coverage under your studio lighting. We quote the sample and shipping separately.",
   },
   {
-    question: 'Can you add custom labels and packaging?',
-    answer: 'Yes. Fitclo can support inside labels, sewn care labels, woven labels, hang tags, custom polybags and custom zipper bags.',
+    question: "How can I get a wholesale price for this set?",
+    answer: "Send your planned quantity, color and size split, and destination. Add other quantities under Compare quantity breaks to request separate unit prices. The quote covers the tank and leggings together.",
   },
   {
-    question: 'Can I customize the fabric or color?',
-    answer: 'Yes. Custom fabric, GSM, finish, Pantone color, pattern and fit are available through full OEM development after the project requirements are reviewed.',
+    question: "Can you add a logo to the folded waistband?",
+    answer: "Mark the position on a photo with the waistband folded as you intend to wear it. We will check the artwork against the print and quote the minimum, cost and timing for the selected method.",
   },
   {
-    question: 'How fast can ready-stock orders ship?',
-    answer: 'Ready-stock orders can be prepared in as little as 7 days, subject to stock availability, branding requirements and order confirmation.',
-  },
-  {
-    question: 'How long does full OEM development take?',
-    answer: 'The timeline depends on fabric sourcing, pattern development, sample revisions and quantity. Share your tech pack or reference so Fitclo can map the appropriate production path.',
-  },
-  {
-    question: 'Can you manufacture from my tech pack?',
-    answer: 'Yes. Send the tech pack, measurements, grading, fabric requirements, color references, logo artwork and construction details for review.',
-  },
-  {
-    question: 'Can you ship worldwide?',
-    answer: 'Yes. Shipping can be arranged by express, air or sea after the order, destination and required delivery window are confirmed.',
+    question: "How do I check the shipping schedule?",
+    answer: "Include the destination postal code and target delivery date. We confirm the dispatch window after checking stock, then estimate shipping time for that destination.",
   },
 ];
 
@@ -106,37 +102,31 @@ const productSchema = {
   '@type': 'Product',
   '@id': `${productUrl}#product`,
   name: productName,
-  description:
-    'A two-piece capri activewear set with a layered-look top, fold-over contrast waistband and mid-calf leggings. Available for ready-stock wholesale, private label branding and OEM development.',
+  description,
   url: productUrl,
-  image: galleryImages.map((image) => `https://www.fitcloo.com${image.src}`),
+  image: [productImage,
+    'https://www.fitcloo.com/images/products/capri-workout-set/capri-workout-set-detail-brown-front.webp',
+    'https://www.fitcloo.com/images/products/capri-workout-set/capri-workout-set-detail-brown-side.webp',
+    'https://www.fitcloo.com/images/products/capri-workout-set/capri-workout-set-detail-navy-back.webp',
+    'https://www.fitcloo.com/images/products/capri-workout-set/capri-workout-set-detail-neckline.webp',
+    'https://www.fitcloo.com/images/products/capri-workout-set/capri-workout-set-detail-waist-cuffs.webp',
+  ],
   sku: productCode,
   mpn: productCode,
-  material: 'Brushed 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)',
-  size: 'S, M, L, XL + or Customization',
-  brand: {
-    '@type': 'Brand',
-    name: 'Fitclo',
-  },
-  manufacturer: {
-    '@id': 'https://www.fitcloo.com/#organization',
-  },
+  material: fabric,
+  size: sizes,
+  color: colors,
+  brand: { '@type': 'Brand', name: 'Fitclo' },
+  manufacturer: { '@id': 'https://www.fitcloo.com/#organization' },
   category: 'Matching Sets / Capri Workout Sets / Yoga Sets',
-  countryOfOrigin: {
-    '@type': 'Country',
-    name: 'China',
-  },
+  countryOfOrigin: { '@type': 'Country', name: 'China' },
   additionalProperty: [
-    { '@type': 'PropertyValue', name: 'Components', value: 'Layered-look top + mid-calf capri leggings' },
-    { '@type': 'PropertyValue', name: 'Design', value: 'Contrast halter neckline, fold-over waistband and capri silhouette' },
-    { '@type': 'PropertyValue', name: 'Fabric', value: 'Brushed 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)' },
-    { '@type': 'PropertyValue', name: 'Sizes', value: 'S, M, L, XL + or Customization' },
-    { '@type': 'PropertyValue', name: 'Sample', value: 'Available' },
-    { '@type': 'PropertyValue', name: 'Private label', value: 'Logo, labels, hang tags, packaging, etc.' },
-    { '@type': 'PropertyValue', name: 'Logo position', value: 'Front, back, waist, legs, etc.' },
-    { '@type': 'PropertyValue', name: 'Payment', value: 'T/T, Credit Card, PayPal' },
-    { '@type': 'PropertyValue', name: 'OEM development', value: 'Custom fabric, color, pattern, fit and grading available' },
-  ],
+    ['Set includes', components],
+    ['Design', design],
+    ['Unbranded MOQ', minimum],
+    ['Sample', sample],
+    ['Color mix', 'Subject to stock confirmation'],
+  ].map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
 };
 
 const productBreadcrumbSchema = {
@@ -162,8 +152,8 @@ const faqSchema = {
 ---
 
 <BaseLayout whatsappProductCode={productCode} whatsappProductName={productName}
-  title="Capri Workout Set TZ4549-6 | Wholesale & Private Label"
-  description="Wholesale brushed nylon-spandex Capri Workout Set TZ4549-6 with layered top and mid-calf leggings. Samples, custom logos, labels and OEM options available."
+  title={"Wholesale Capri Workout Set | Layered Tank & Leggings TZ4549-6"}
+  description={"Order TZ4549-6 with a layered-look tank and fold-over capri leggings. Mix available colors and sizes from 20 unbranded sets per style. Ask for one sample set."}
   canonicalURL={productUrl}
   image={productImage}
   structuredData={[productSchema, productBreadcrumbSchema, faqSchema]}
@@ -213,8 +203,8 @@ const faqSchema = {
 
         <div class="pt-1">
           <p class="text-[11px] font-bold tracking-[0.2em] text-[#d8b456] font-['Century_Gothic',sans-serif]">READY STOCK · PRIVATE LABEL · OEM</p>
-          <h1 class="mt-5 max-w-[740px] text-[38px] font-bold leading-[1.06] text-white sm:text-[50px] font-['Century_Gothic',sans-serif]">Capri Workout Set</h1>
-          <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75 md:text-[17px] font-['Century_Gothic',sans-serif]">A coordinated capri activewear set with a layered-look top, contrast halter detail and mid-calf leggings with a fold-over waistband. Source selected stock colors, add your private label, or customize the fabric, color, fit and packaging for your collection.</p>
+          <h1 class="mt-5 max-w-[740px] text-[38px] font-bold leading-[1.06] text-white sm:text-[50px] font-['Century_Gothic',sans-serif]">{productName}</h1>
+          <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75 md:text-[17px] font-['Century_Gothic',sans-serif]">{description}</p>
 
           <dl class="mt-8 grid gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2 lg:grid-cols-3">
             {quickFacts.map(([label, value]) => (
@@ -225,11 +215,7 @@ const faqSchema = {
             ))}
           </dl>
 
-          <div class="mt-8 flex flex-wrap items-center gap-3 font-['Century_Gothic',sans-serif]">
-            <a href="#product-inquiry" class="inline-flex min-h-12 items-center justify-center rounded-full bg-[#d8b456] px-6 py-3 text-[13px] font-bold text-[#101010] transition-colors hover:bg-[#efd078]" data-product-track="click_quote_cta">Request Wholesale Quote</a>
-            <a href="#product-inquiry" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/35 px-6 py-3 text-[13px] font-bold text-white transition-colors hover:border-[#d8b456] hover:text-[#d8b456]" data-product-track="click_sample_cta">Order a TZ4549-6 Sample</a>
-            <a href="#customization" class="inline-flex min-h-12 items-center text-[13px] font-bold text-[#d8b456] transition-colors hover:text-white">View Customization Options <span class="ml-2" aria-hidden="true">→</span></a>
-          </div>
+          <StockSetActions sku={productCode} />
         </div>
       </div>
     </div>
@@ -239,11 +225,11 @@ const faqSchema = {
     <div class="mx-auto grid max-w-[1240px] gap-10 px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-10">
       <div>
         <p class="text-[11px] font-bold tracking-[0.19em] text-[#a77e25] font-['Century_Gothic',sans-serif]">BUYER SUMMARY</p>
-        <h2 id="buyer-summary-heading" class="mt-4 max-w-[420px] text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">Capri Workout Set for activewear brands and wholesale buyers.</h2>
+        <h2 id="buyer-summary-heading" class="mt-4 max-w-[420px] text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">Can I mix colors in my first order?</h2>
       </div>
       <div class="border-l-2 border-[#d8b456] pl-6">
-        <p class="text-[16px] leading-[1.8] text-[#3f4248] font-['Century_Gothic',sans-serif]">Fitclo's Capri Workout Set combines a fitted layered-look top with mid-calf leggings and a wide fold-over contrast waistband. The striped and polka-dot trims give buyers a recognizable retro studio direction while the brushed nylon-spandex base supports yoga, Pilates, dance and athleisure collections. Buyers may source selected ready-stock colors, add private label branding, or develop a customized version around their own fabric, color, print, fit and packaging requirements.</p>
-        <p class="mt-4 text-[16px] leading-[1.8] text-[#3f4248] font-['Century_Gothic',sans-serif]">Samples are available before bulk production, and worldwide shipping can be arranged by express, air or sea.</p>
+        <p class="text-[16px] leading-[1.8] text-[#3f4248] font-['Century_Gothic',sans-serif]">Yes. For example, you could request 8 Coffee Brown, 6 Ivory and 6 Navy sets. Include the S–XL breakdown for each color so we can check all 20 sets together. The minimum applies to the whole style, not each color.</p>
+        <p class="mt-4 text-[16px] leading-[1.8] text-[#3f4248] font-['Century_Gothic',sans-serif]">The photos show both stripes and polka dots. Send the photo of the trim you want with your inquiry. We will confirm the neckline and waistband combination for that color before you order. For a longer cut, see the <a href="/products/wide-leg-workout-set/" class="underline underline-offset-4">full-length wide-leg set</a>.</p>
       </div>
     </div>
   </section>
@@ -255,7 +241,7 @@ const faqSchema = {
           <p class="text-[11px] font-bold tracking-[0.19em] text-[#d8b456] font-['Century_Gothic',sans-serif]">PRODUCT SPECIFICATIONS</p>
           <h2 id="specifications-heading" class="mt-4 text-[30px] font-bold sm:text-[38px] font-['Century_Gothic',sans-serif]">Product specifications</h2>
         </div>
-        <p class="max-w-[420px] text-[14px] leading-[1.65] text-white/60 font-['Century_Gothic',sans-serif]">Confirmed fabric, GSM, size range and customization information for style {productCode}.</p>
+        <p class="max-w-[420px] text-[14px] leading-[1.65] text-white/60 font-['Century_Gothic',sans-serif]">Fabric, sizes and ordering options for style {productCode}.</p>
       </div>
       <div class="mt-9 overflow-x-auto border border-white/25 bg-[#0d0f13]">
         <table class="min-w-[920px] w-full border-collapse text-left font-['Century_Gothic',sans-serif]">
@@ -321,7 +307,7 @@ const faqSchema = {
         </div>
         <div class="border-t-2 border-[#d8b456] pt-5">
           <p class="text-[12px] font-bold tracking-[0.12em] text-[#a77e25] font-['Century_Gothic',sans-serif]">03</p>
-          <h3 class="mt-4 text-[19px] font-bold font-['Century_Gothic',sans-serif]">Mid-calf capri length</h3>
+          <h3 class="mt-4 text-[19px] font-bold font-['Century_Gothic',sans-serif]">Below-knee capri length</h3>
           <p class="mt-3 text-[14px] leading-[1.7] text-[#5b6068] font-['Century_Gothic',sans-serif]">The below-knee silhouette offers a lighter alternative to full-length leggings for warm-weather, studio, dance and trend-led activewear capsules.</p>
         </div>
       </div>
@@ -335,18 +321,18 @@ const faqSchema = {
       <div class="mt-10 grid gap-px overflow-hidden border border-white/15 bg-white/15 lg:grid-cols-3">
         <article class="bg-[#111218] p-7">
           <p class="text-[11px] font-bold tracking-[0.15em] text-[#d8b456] font-['Century_Gothic',sans-serif]">01 · READY STOCK WHOLESALE</p>
-          <h3 class="mt-4 text-[20px] font-bold font-['Century_Gothic',sans-serif]">For faster delivery and market testing</h3>
-          <p class="mt-4 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Use confirmed existing colors and sizes without branding. MOQ depends on current stock; timing can be as fast as 7 days after confirmation.</p>
+          <h3 class="mt-4 text-[20px] font-bold font-['Century_Gothic',sans-serif]">For an unbranded order</h3>
+          <p class="mt-4 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Order 20 unbranded sets of one style across available colors and sizes. We check stock before confirming dispatch. Transit time depends on the destination.</p>
         </article>
         <article class="bg-[#111218] p-7">
           <p class="text-[11px] font-bold tracking-[0.15em] text-[#d8b456] font-['Century_Gothic',sans-serif]">02 · STOCK STYLE + PRIVATE LABEL</p>
-          <h3 class="mt-4 text-[20px] font-bold font-['Century_Gothic',sans-serif]">For a faster branded launch</h3>
-          <p class="mt-4 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Add a logo, inside label, care label, woven label, hang tag or packaging to an existing style. Quantity and timing depend on the branding method.</p>
+          <h3 class="mt-4 text-[20px] font-bold font-['Century_Gothic',sans-serif]">For branded stock</h3>
+          <p class="mt-4 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Send your artwork and placement for a logo, label or packaging quote. Minimums, cost and lead time depend on the method.</p>
         </article>
         <article class="bg-[#111218] p-7">
           <p class="text-[11px] font-bold tracking-[0.15em] text-[#d8b456] font-['Century_Gothic',sans-serif]">03 · FULL OEM DEVELOPMENT</p>
           <h3 class="mt-4 text-[20px] font-bold font-['Century_Gothic',sans-serif]">For a fully custom product</h3>
-          <p class="mt-4 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Develop the fabric, GSM, Pantone color, pattern, fit, grading and packaging. A typical starting point is 200 pcs per style/color within 4 sizes after review.</p>
+          <p class="mt-4 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">For a new pattern, fit or fabric, send a design brief. We quote OEM sampling, production minimums and timelines separately.</p>
         </article>
       </div>
     </div>
@@ -529,7 +515,7 @@ const faqSchema = {
           <label for="product-inquiry-type" class="block text-[11px] font-bold tracking-[0.12em] text-white/85 font-['Century_Gothic',sans-serif]">INQUIRY TYPE</label>
           <select id="product-inquiry-type" name="inquiry_type" class="mt-2 w-full border border-white/20 bg-[#0b0c0f] px-4 py-3 text-[14px] text-white outline-none transition-colors focus:border-[#d8b456] font-['Century_Gothic',sans-serif]">
             <option value="Sample">Sample</option>
-            <option value="Ready Stock">Ready Stock</option>
+            <option value="Ready Stock" selected>Ready Stock</option>
             <option value="Private Label">Private Label</option>
             <option value="Full OEM">Full OEM</option>
           </select>

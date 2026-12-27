@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, serialize } from 'parse5';
+import { stockSetCopy } from './localized-inquiry/stock-set-copy.mjs';
 
 const site = 'https://www.fitcloo.com';
 const skipped = new Set(['script', 'style', 'noscript', 'svg', 'code', 'pre', 'template']);
@@ -54,13 +55,14 @@ export default function russianMirrors({prefix='ru', language='ru', ogLocale='ru
         url.searchParams.set('text', `Здравствуйте, Fitclo! ${subject} Уточните наличие, минимальный заказ и цену.`);
         return url.href;
       };
-      const translate = value => value.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_,before,body,after) => before+(Object.hasOwn(translations,body) ? translations[body] : body)+after);
+      const setCopy = stockSetCopy(prefix, source, original);
+      const translate = value => value.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_,before,body,after) => before+(setCopy?.get(body) ?? (Object.hasOwn(translations,body) ? translations[body] : body))+after);
       const localizeSchema = (value, key = '') => {
         if (Array.isArray(value)) return value.map(item => localizeSchema(item, key));
         if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([field,item]) => [field,localizeSchema(item,field)]));
         if (typeof value !== 'string') return value;
         if (key === 'inLanguage') return language;
-        if (['name','headline','description','text'].includes(key)) return translate(value);
+        if (['name','headline','description','text'].includes(key) || (setCopy && key === 'value' && setCopy.has(value))) return translate(value);
         if (['@id','url','mainEntityOfPage','item'].includes(key)) return targetFor(value);
         return value;
       };
@@ -84,7 +86,8 @@ export default function russianMirrors({prefix='ru', language='ru', ogLocale='ru
             if (node.tagName==='a' && a.name==='href') {
               // English catalog controls and guided prompts have no localized equivalent yet.
               const href = a.value.startsWith('/inquiry/#brief-') ? '/inquiry/#quote-form' : a.value;
-              a.value=whatsapp(targetFor(href),attrs['data-wa-product-code']);
+              a.value=setCopy && attrs['data-product-track'] && /^\/inquiry\/(?:\?sample=1)?#bulk=/.test(href)
+                ? '#product-inquiry' : whatsapp(targetFor(href),attrs['data-wa-product-code']);
             }
             if (a.name==='data-wa-url') a.value=whatsapp(a.value,attrs['data-wa-product-code']);
             if (a.name==='data-language' && node.tagName!=='option') a.value=language;

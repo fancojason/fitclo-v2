@@ -11,6 +11,83 @@ type Review = {
 };
 
 const reviews: Record<string, Review> = {
+  "2301": {
+    "path": "/products/2301/",
+    "check": "Measure the inside leg to the hem and the relaxed leg opening. Check where the curved waistband seam falls when seated. Order the shorts on their own.",
+    "colors": [
+      "Brown"
+    ]
+  },
+  "3366": {
+    "path": "/products/3366/",
+    "check": "Compare the depth of the scoop at the front and back. Record the relaxed underband and waistband widths separately so the two fits can be checked against your size range.",
+    "colors": [
+      "Charcoal",
+      "Dusty Pink"
+    ],
+    "sizes": [
+      "4",
+      "6",
+      "8",
+      "10"
+    ],
+    "fabric": "68% Nylon / 32% Spandex (68% Polyamide / 32% Elastane)"
+  },
+  "3370": {
+    "path": "/products/3370/",
+    "check": "Zip the jacket fully and raise both arms. Compare sleeve length and hem movement with the rise of the leggings. Specify the jacket and legging sizes on the same request.",
+    "colors": [
+      "Black",
+      "Coffee Brown",
+      "Raven Grey",
+      "Fuchsia",
+      "Navy Blue",
+      "Crushed Limestone",
+      "Pomegranate Red",
+      "Fawn",
+      "Lemon Yellow",
+      "Blossom Pink",
+      "Caramel Brown",
+      "Bluebird",
+      "Van Dyke Brown",
+      "Magic Forest Green"
+    ],
+    "sizes": [
+      "4/S",
+      "6/M",
+      "8/L",
+      "10/XL"
+    ],
+    "fabric": "68% Nylon / 32% Spandex (68% Polyamide / 32% Elastane)"
+  },
+  "3378": {
+    "path": "/products/3378/",
+    "check": "Check the straight neckline with the arms lifted and the straps under light tension. Pair that check with a seated waist measurement on the leggings.",
+    "colors": [
+      "Black",
+      "Coffee Brown",
+      "Raven Grey",
+      "Fuchsia",
+      "Navy Blue",
+      "Pomegranate Red",
+      "Crushed Limestone",
+      "Rose Pink",
+      "Fawn",
+      "Lemon Yellow",
+      "Blossom Pink",
+      "Caramel Brown",
+      "Bluebird",
+      "Van Dyke Brown",
+      "Magic Forest Green"
+    ],
+    "sizes": [
+      "4/S",
+      "6/M",
+      "8/L",
+      "10/XL"
+    ],
+    "fabric": "68% Nylon / 32% Spandex (68% Polyamide / 32% Elastane)"
+  },
   "3708": {
     "path": "/products/3708/",
     "check": "Check the length of the inner short separately from the loose outer layer. Ask for the fabric label for each layer and compare both hems during a long stride.",
@@ -35,6 +112,153 @@ const reviews: Record<string, Review> = {
   "3918": {
     "path": "/products/3918/",
     "check": "Compare the print alignment at the waist and side seams. Place the intended phone size in each inner pocket and check movement during a lunge. Ask for separate shell and shorts fiber labels."
+  },
+  "4073": {
+    "path": "/products/4073/",
+    "check": "Check the distance from the waist seam to the hem at the side and the inseam down the inner leg. Compare hem pressure on the thigh when seated.",
+    "colors": [
+      "Beige"
+    ]
+  },
+  "4160": {
+    "path": "/products/4160/",
+    "check": "Check armhole coverage and skirt length at the side during a reach. Ask for an inside view to confirm whether shorts are supplied and how they attach before describing the dress to customers.",
+    "colors": [
+      "Dark Grey",
+      "Red"
+    ],
+    "sizes": [
+      "4",
+      "6",
+      "8",
+      "10"
+    ],
+    "fabric": "68% Nylon / 32% Spandex (68% Polyamide / 32% Elastane)"
+  },
+  "5296": {
+    "path": "/products/5296/",
+    "check": "Ask for the front rise from the crotch to the top of the ribbed band. Check how the low waist and leg openings sit after a squat, using the same sample size for each measurement.",
+    "colors": [
+      "Bright Blue",
+      "Muted Red"
+    ]
+  },
+  "5496": {
+    "path": "/products/5496/",
+    "check": "Measure the waist depth and inseam on a flat sample. Check whether the hem sits at the ankle on your fit model and whether the band rolls after bending.",
+    "colors": [
+      "Blue Green"
+    ]
+  },
+  "sm2606-bra": {
+    "path": "/products/sm2606-bra/",
+    "check": "Check the binding at the base of the V for puckering. Compare the band length at rest and on the body. Request the bra separately from the leggings in the photo.",
+    "colors": [
+      "Green",
+      "Black"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "75% Nylon / 25% Spandex (75% Polyamide / 25% Elastane)",
+    "chart": "/images/products/reference/sm2606-bra/colors.webp"
+  },
+  "TZ5529-19": {
+    "path": "/products/tz5529-19/",
+    "check": "Fit the halter and pants separately. Record the tank length from the shoulder and the inseam to the hem, then check how much of the waist is exposed with arms raised.",
+    "colors": [
+      "Ink Blue",
+      "Goose Yellow",
+      "Linen",
+      "Cherry Blossom Pink",
+      "Dream Blue",
+      "Black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "chart": "/images/products/reference/tz5529-19/colors.webp"
+  },
+  "EBX7028": {
+    "path": "/products/ebx7028/",
+    "check": "Compare the length from shoulder to hem with your regular tank. Check that the contrast trim lies flat at the neckline and lower edge. The bottoms are for styling.",
+    "colors": [
+      "Black",
+      "Cherry Red",
+      "Lime Green",
+      "Badge Blue",
+      "Deep Chocolate Brown",
+      "Oat Beige",
+      "Peach Pink",
+      "Moss Green",
+      "Bright Blue",
+      "Slate Blue",
+      "Fig Purple"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)",
+    "chart": "/images/products/reference/ebx7028/colors.webp"
+  },
+  "B3086": {
+    "path": "/products/b3086/",
+    "check": "Check the strap spacing and the width of the underband on the bra alone. For a coordinated capri outfit, request B3086+K7013 as a separate style.",
+    "colors": [
+      "Brown with white dots",
+      "Navy with white dots",
+      "Black with white dots",
+      "White with black dots"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "77% Polyester / 23% Spandex"
+  },
+  "B3086+K7013": {
+    "path": "/products/b3086-k7013/",
+    "check": "Compare the print scale and base shade of both pieces in daylight. Confirm that the lower piece is K7013 and check where the capri hem falls on the calf.",
+    "colors": [
+      "Brown with white dots",
+      "Navy with white dots",
+      "Black with white dots"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "77% Polyester / 23% Spandex"
+  },
+  "NY6231+CK6090": {
+    "path": "/products/ny6231-ck6090/",
+    "check": "Ask for a front view with the waist folded and unfolded. Compare the folded depth with the bra band and measure the leg opening across the flat hem.",
+    "colors": [
+      "Light Blue with Dark Trim",
+      "Burgundy with Light Blue",
+      "Dark Blue with Yellow"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "75% Nylon / 25% Spandex (75% Polyamide / 25% Elastane)"
   },
   "0636": {
     "path": "/products/0636/",
@@ -117,6 +341,52 @@ const reviews: Record<string, Review> = {
       "L",
       "XL"
     ]
+  },
+  "CK6258": {
+    "path": "/products/ck6258/",
+    "check": "Measure the waist at the center of the V and check how the fitted hem sits at the ankle. Compare the opening with CK6259 if you also need a flare.",
+    "colors": [
+      "Espresso Brown",
+      "Shark Grey",
+      "Berry Red",
+      "Black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)",
+    "chart": "/images/products/reference/ck6258/colors.webp"
+  },
+  "CK6259": {
+    "path": "/products/ck6259/",
+    "check": "Measure from the knee to the hem and compare the flat hem width with CK6258. Check floor clearance with the shoes planned for your product photography.",
+    "colors": [
+      "Light Blue",
+      "Burgundy"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)"
+  },
+  "FWX2551": {
+    "path": "/products/fwx2551/",
+    "check": "Measure the strap width at the shoulder and the front scoop depth. Ask for an inside view of your selected color to confirm the cup construction before labeling it.",
+    "colors": [
+      "Black",
+      "Burgundy",
+      "Peacock Blue",
+      "Pearl Grey"
+    ],
+    "chart": "/images/products/reference/fwx2551/colors.webp"
   },
   "FC-SET-112": {
     "path": "/products/fc-set-112/",

@@ -342,6 +342,13 @@ const reviews: Record<string, Review> = {
       "XL"
     ]
   },
+  "A5796": {
+    "path": "/products/a5796/",
+    "check": "Check the position of the V seam across the back. Measure from the crotch to the hem and record how far the leg ends below the knee on your fit model.",
+    "colors": [
+      "Burgundy"
+    ]
+  },
   "CK6258": {
     "path": "/products/ck6258/",
     "check": "Measure the waist at the center of the V and check how the fitted hem sits at the ankle. Compare the opening with CK6259 if you also need a flare.",
@@ -377,6 +384,33 @@ const reviews: Record<string, Review> = {
     ],
     "fabric": "90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)"
   },
+  "DWT7755": {
+    "path": "/products/dwt7755/",
+    "check": "With the zipper closed, check collar height and sleeve reach using the thumbholes. Record the back length from the collar seam and check how the zipper sits when seated.",
+    "colors": [
+      "Bright Blue"
+    ]
+  },
+  "FWT3619": {
+    "path": "/products/fwt3619/",
+    "check": "Check the half zip at the neck and test the adjustable drawcord at the hem. Confirm the fiber label against the garment specification before printing care labels. The bottoms are shown for styling.",
+    "colors": [
+      "Off White",
+      "Red",
+      "Brown",
+      "Navy",
+      "Black"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "95% Polyester / 5% Elastane",
+    "chart": "/images/products/reference/fwt3619/navy-back.webp",
+    "cover": "/images/products/reference/fwt3619/navy-front.webp"
+  },
   "FWX2551": {
     "path": "/products/fwx2551/",
     "check": "Measure the strap width at the shoulder and the front scoop depth. Ask for an inside view of your selected color to confirm the cup construction before labeling it.",
@@ -387,6 +421,133 @@ const reviews: Record<string, Review> = {
       "Pearl Grey"
     ],
     "chart": "/images/products/reference/fwx2551/colors.webp"
+  },
+  "NY6189+LBK6189": {
+    "path": "/products/ny6189-lbk6189/",
+    "check": "Confirm the bra and pant color pairing from a single front view. Check the side tie when seated and measure the flare across the hem to compare sizes.",
+    "colors": [
+      "Vintage Purple & White",
+      "White & Brown",
+      "Brown & Pink"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "75% Nylon / 25% Spandex (75% Polyamide / 25% Elastane)",
+    "chart": "/images/products/reference/ny6189-lbk6189/colors.webp"
+  },
+  "QS6B0101": {
+    "path": "/products/qs6b0101/",
+    "check": "Lay the top above the skirt to compare the stripes at sleeve and waist. Ask for an inside view of the skirt and confirm the slit length and coverage before ordering.",
+    "colors": [
+      "White",
+      "Green",
+      "Blue"
+    ],
+    "chart": "/images/products/reference/qs6b0101/colors.webp"
+  },
+  "TZ2588-3": {
+    "path": "/products/tz2588-3/",
+    "check": "Check the halter neckline at the back of the neck and the amount of gathering at the seat. Specify the halter top when comparing this outfit with TZ2588-5.",
+    "colors": [
+      "Red",
+      "Pale Yellow"
+    ]
+  },
+  "TZ2588-5": {
+    "path": "/products/tz2588-5/",
+    "check": "Lift both arms to check neckline movement. Compare the rear gathering and the V waist on the fitted leggings. The wide-leg version is TZ2588-6.",
+    "colors": [
+      "Brown",
+      "Pale Yellow"
+    ]
+  },
+  "TZ2588-6": {
+    "path": "/products/tz2588-6/",
+    "check": "Measure the V waist and the flat hem opening on the wide-leg pants. Check the height of the off-shoulder neckline with the sleeves extended.",
+    "colors": [
+      "Black",
+      "Ice Pink",
+      "Chestnut Brown",
+      "Vintage Red",
+      "Light Oat Yellow"
+    ],
+    "chart": "/images/products/reference/tz2588-6/colors.webp"
+  },
+  "TZ2588-8": {
+    "path": "/products/tz2588-8/",
+    "check": "Ask for a view of the inside shoulder to confirm how the visible strap layer is attached. Check the crossover waistband flat and on the body before deciding label placement.",
+    "colors": [
+      "Brown",
+      "Pale Yellow"
+    ]
+  },
+  "TZDKYY488": {
+    "path": "/products/tzdkyy488/",
+    "check": "Check the back opening and the spacing of the narrow straps. Compare tank length and shorts rise together, then test the short leg opening when seated.",
+    "colors": [
+      "Pink"
+    ]
+  },
+  "WXYY489": {
+    "path": "/products/wxyy489/",
+    "check": "Check the two openings at the back and the distance between the paired straps. Request a photo of the inner front if cup construction affects your order.",
+    "colors": [
+      "Black"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "75% Nylon / 25% Spandex (75% Polyamide / 25% Elastane)"
+  },
+  "XTNY7025": {
+    "path": "/products/xtny7025/",
+    "check": "Measure the width of the square neckline and check that the narrow straps lie flat at the straight back edge. Compare coverage during a forward reach.",
+    "colors": [
+      "Ivory"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "fabric": "80% Nylon / 20% Spandex (80% Polyamide / 20% Elastane)"
+  },
+  "Y4100": {
+    "path": "/products/y4100/",
+    "check": "Compare the overlap at the front of the band with the width at the side. Check neck comfort during a forward bend. The matching leggings are shown for styling.",
+    "colors": [
+      "Pale Yellow"
+    ]
+  },
+  "YY126": {
+    "path": "/products/yy126/",
+    "check": "Check the shoulder-to-crotch length as well as the inseam. A longer torso can change the height of the back band and the position of the flare.",
+    "colors": [
+      "Black",
+      "Glacier White",
+      "Powder Pink",
+      "Khaki",
+      "Cherry Red",
+      "Deep Chocolate Brown",
+      "Navy Blue",
+      "Lead Grey"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "chart": "/images/products/reference/yy126/colors.webp"
   },
   "FC-SET-112": {
     "path": "/products/fc-set-112/",

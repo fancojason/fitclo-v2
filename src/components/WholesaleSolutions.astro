@@ -243,16 +243,6 @@ const wholesaleProducts = [
     selectValue: 'Yoga Set'
   },
   {
-    badge: '💡 CLIENT DESIGN',
-    title: "Custom Zip Performance Set",
-    description: "Bespoke zip-up performance set with contrast piping and open back design. Tailored with premium performance fabric co-developed with client.",
-    image: '/images/migrated/third-party/h27c85f7b17c64339a2c34847e22f799ag-43056acba7.webp',
-    moq: 'OEM quote*',
-    leadTime: '25–35 days*',
-    customization: 'Full Bespoke / ODM',
-    selectValue: 'Yoga Set'
-  },
-  {
     badge: '🛠️ CUSTOM ODM',
     title: "Deep-V Open Back Jumpsuit",
     description: "Custom navy blue jumpsuits featuring a signature open-back cutout. High-performance compression fabric sourced per client requirements.",
@@ -261,16 +251,6 @@ const wholesaleProducts = [
     leadTime: '25–35 days*',
     customization: 'Fabric / Pattern / Logo',
     selectValue: 'Multiple Types / others'
-  },
-  {
-    badge: '⭐ OEM SERVICE',
-    title: "Zip-Bra & Cross-Waist Set",
-    description: "Sophisticated 2-piece set with a functional zip-front bra and crossover leggings. Full pattern development and sample service provided.",
-    image: '/images/migrated/third-party/hb0aca160c56742728d9ea91d985fb2aeq-c49afc1d01.webp',
-    moq: 'OEM quote*',
-    leadTime: '25–35 days*',
-    customization: 'Full Custom / Labels',
-    selectValue: 'Yoga Set'
   },
   {
     badge: '🧵 BESPOKE MFG',
@@ -289,7 +269,8 @@ const wholesaleProducts = [
     image: "/images/migrated/third-party/h772bb8cd8d0b43248173234fa5346f67p-e38ed6b562.webp",
     moq: "20 Sets",
     leadTime: "2–3 days*",
-    customization: "Logo / Label / Pkg",
+    customization: "Care Label / Packaging Bag / Color Box",
+    fixedOptions: true,
     selectValue: "Yoga Set"
   },
   {
@@ -299,7 +280,8 @@ const wholesaleProducts = [
     image: "/images/migrated/third-party/h699564deaff04b57ab05c9d1e6b95066a-4d072dd4d4.webp",
     moq: "20 Sets",
     leadTime: "2–3 days*",
-    customization: "Logo / Label / Pkg",
+    customization: "Color / Size / Design",
+    fixedOptions: true,
     selectValue: "Yoga Set"
   },
   {
@@ -309,7 +291,8 @@ const wholesaleProducts = [
     image: "/images/products/EBX3129/ebx3129-contrast-binding-longline-sports-bra-cover.webp",
     moq: "20 Pcs",
     leadTime: "Confirm with Fitclo",
-    customization: "Logo / Label / Pkg",
+    customization: "Logo / Hang Tag / Care Label",
+    fixedOptions: true,
     selectValue: "Sport Bras"
   },
   {
@@ -319,12 +302,13 @@ const wholesaleProducts = [
     image: "/images/migrated/third-party/h9d1abad109d7478080461dad9271b7ecg-564616a33f.webp",
     moq: "20 Pcs",
     leadTime: "2–3 days*",
-    customization: "Logo / Label / Pkg",
+    customization: "Packaging Bag / Color Box / Color",
+    fixedOptions: true,
     selectValue: "Multiple Types / others"
   }
 ].map((product, index) => {
   if (!product.moq.startsWith('20')) return product;
-  if (index < featuredCodes.length) return { ...product, leadTime: '2–3 days*' };
+  if (index < featuredCodes.length || ('fixedOptions' in product && product.fixedOptions)) return { ...product, leadTime: '2–3 days*' };
   const first = (index * 3) % stockCustomizationOptions.length;
   return {
     ...product,

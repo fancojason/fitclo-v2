@@ -7,6 +7,7 @@ import { brazilianGuides } from './localized-inquiry/pt-br-guides.mjs';
 import { brazilianNavigation } from './localized-inquiry/pt-br-navigation.mjs';
 import { russianSetCopy } from './localized-inquiry/ru-stock-sets.mjs';
 import { alignMarketGuides } from './localized-inquiry/market-guide-links.mjs';
+import { finishEnglishSets } from './localized-inquiry/en-matching-sets.mjs';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { productDetailLinks } from '../src/data/productDetailLinks.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
@@ -261,6 +262,7 @@ export function linkLocales(root) {
       if (aligned !== original) writeFileSync(join(root, path,'index.html'), aligned);
     }
   }
+  finishEnglishSets(root);
   return changed;
 }
 

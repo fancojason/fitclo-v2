@@ -27,7 +27,9 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       </div>
       <p class="reference"></p>
       <div class="sample-row">
+        <span data-quantity-help hidden>Enter a quantity or choose below.</span>
         <button type="button" data-sample aria-pressed="false" hidden></button>
+        <button type="button" data-show-prices hidden>Compare unit prices <span aria-hidden="true">↓</span></button>
         <small data-sample-note hidden>Sample price and shipping are quoted separately for this style.</small>
       </div>
       <label>Color and sizes (optional)
@@ -52,6 +54,8 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   if (box) {
   const form=box.closest('form')!;
   const rows=box.querySelector<HTMLElement>('#quote-lines')!;
+  const guideBuyer=document.documentElement.lang==='en' && location.pathname==='/inquiry/';
+  let nextLineId=0;
   const template=box.querySelector<HTMLTemplateElement>('#quote-row')!;
   const add=box.querySelector<HTMLButtonElement>('#add-line')!;
   const message=form.querySelector<HTMLTextAreaElement>('textarea[name=message]')!;
@@ -90,6 +94,18 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       qty.placeholder=compare?'Optional':'';
       const sample=row.querySelector<HTMLButtonElement>('[data-sample]')!;
       const split=row.querySelector<HTMLInputElement>('[data-split]')!;
+      if(guideBuyer){
+        const help=row.querySelector<HTMLElement>('[data-quantity-help]')!;
+        const show=!!sel.value && qty.validity.valueMissing && !qty.validity.badInput;
+        help.hidden=!show;
+        row.querySelector<HTMLButtonElement>('[data-show-prices]')!.hidden=!show;
+        if(show){
+          qty.placeholder='Quantity';
+          if(!help.id)help.id='qty-help-'+(++nextLineId);
+          qty.setAttribute('aria-describedby',help.id);
+        }else qty.removeAttribute('aria-describedby');
+        if(qty.validity.valid || !sel.value)qty.removeAttribute('aria-invalid');
+      }
       const one=Number(qty.value)===1 && qty.dataset.sample==='yes';
       row.querySelector('legend')!.textContent='Line '+(i+1);
       row.querySelector('span')!.textContent=unit==='sets'?'(complete sets)':unit?'(pieces)':'';
@@ -118,12 +134,16 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     box.querySelector('output')!.textContent=lines.length ? (summary.complete?(requested?'Requested: ':''):'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
     box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length;
     const detailsProvided = summary.complete && Boolean(summary.brief);
-    message.required = !detailsProvided;
+    // A partial line already blocks submission. A note cannot fix it.
+    // With no lines, an ordinary inquiry still requires a non-blank message.
+    const blockedLine=guideBuyer && !!rows.querySelector('[data-sku]:invalid, [data-qty]:invalid');
+    message.required = !detailsProvided && !blockedLine;
+    if(guideBuyer) box.querySelector('output')!.hidden=blockedLine && !summary.quantity;
     const rule = form.querySelector('label[for="message"]');
-    if (rule) rule.textContent = detailsProvided ? 'Tell us what you need (optional with complete style lines)' : 'Tell us what you need *';
+    if (rule) rule.textContent = blockedLine ? 'Additional notes (optional)' : detailsProvided ? 'Tell us what you need (optional with complete style lines)' : 'Tell us what you need *';
     const body=[summary.brief,message.value.trim()].filter(Boolean).join('\n\n');
     const length = body.length;
-    message.setCustomValidity(length>5000?'Shorten the message or remove lines to stay within 5,000 characters.':!detailsProvided && message.value && !message.value.trim() ? 'Enter your request or complete a style line.' : '');
+    message.setCustomValidity(length>5000?'Shorten the message or remove lines to stay within 5,000 characters.':message.required && message.value && !message.value.trim() ? 'Enter your request or complete a style line.' : '');
     const country=destination?.value.trim();
     const route=form.querySelector<HTMLInputElement>('[name=inquiry_type]:checked')?.value;
     const whatsapp=new URL(waBase);
@@ -182,6 +202,27 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   box.hidden=false;
   update();
   add.addEventListener('click',()=>insert());
+  if(guideBuyer){
+    rows.addEventListener('invalid',e=>{
+      const qty=e.target;
+      if(!(qty instanceof HTMLInputElement) || !qty.matches('[data-qty]'))return;
+      qty.setAttribute('aria-invalid','true');
+      // Keep the browser's validation. Only replace the bubble that would
+      // overlap the MOQ when this line's empty quantity is the sole issue.
+      if(!qty.validity.valueMissing || qty.validity.badInput || !qty.hasAttribute('aria-describedby'))return;
+      if(form.querySelectorAll('input:invalid, select:invalid, textarea:invalid').length!==1)return;
+      e.preventDefault();
+      qty.focus({preventScroll:true});
+      qty.closest('fieldset')!.scrollIntoView({block:'center',behavior:'instant'});
+    },true);
+    rows.addEventListener('click',e=>{
+      if(!(e.target instanceof Element) || !e.target.closest('[data-show-prices]'))return;
+      // Move to the existing controls without choosing a price tier for the buyer.
+      const prices=box.querySelector<HTMLElement>('[data-price-breaks]')!;
+      prices.querySelector<HTMLInputElement>('[data-price]')!.focus({preventScroll:true});
+      prices.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  }
   form.addEventListener('input',event=>{
     if(event.target instanceof HTMLInputElement && event.target.matches('[data-qty]')){
       delete event.target.dataset.sample;
@@ -300,6 +341,13 @@ button{padding:.6rem 0;text-decoration:underline;text-underline-offset:4px}butto
 <style is:inline>
 #bulk .compare-block{margin:8px 0 0;border-top:1px solid #ffffff21}
 #bulk .sample-row{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:0 0 12px}
+#bulk .sample-row:has([data-quantity-help]:not([hidden])){margin:12px 0 16px;padding:12px 14px 4px;gap:0 18px;background:#e2bf7010;border-left:2px solid #cfaf68;border-radius:0 6px 6px 0}
+#bulk [data-quantity-help]{flex-basis:100%;color:#dedee1;line-height:1.45;font-size:15px}
+#bulk [data-show-prices],#bulk .sample-row:has([data-quantity-help]:not([hidden])) [data-sample]{min-height:44px;padding:7px 0;line-height:1.35;font-size:15px;text-align:left;text-decoration-thickness:1px}
+#bulk [data-show-prices]:hover,#bulk [data-sample]:hover{color:#ffe1a1}
+#bulk [data-qty]{scroll-margin:128px 0}
+#bulk [data-qty][aria-invalid="true"]{border-color:#e6bd6b;outline:1px solid #e6bd6b}
+#bulk [data-price]:focus+span{outline:2px solid #e9c681;outline-offset:3px}
 #bulk .sample-row small{max-width:39ch;color:#cacace;font-size:14px}
 #bulk button[data-sample]{font-size:15px;line-height:1.3;padding:8px 0}
 #bulk .reference{color:#c7c7cc;margin:10px 0 0;line-height:1.55}

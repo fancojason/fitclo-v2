@@ -5,7 +5,7 @@ let visit: Record<string, string>;
 
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
 
-export function trackInquiryEvent(eventName: string, parameters: Record<string, string> = {}) {
+export function trackInquiryEvent(eventName: string, parameters: Record<string, string | number> = {}) {
   const language = document.documentElement.lang || 'en';
   const analytics = window as AnalyticsWindow;
   const source = aiReferral(visit?.ai_source);
@@ -43,6 +43,50 @@ export function inquiryPlacement(node: HTMLElement) {
     cta_location: node.dataset.waCtaLocation || where,
     source_component: node.dataset.waSourceComponent || component,
   };
+}
+
+// Scope the revised metric to the two English lead forms. Never carry a
+// validation history into another form, a fresh visit or a different locale.
+let pendingCorrection = new WeakSet<HTMLFormElement>();
+function isBuyerForm(form?: HTMLFormElement) {
+  return !!form && form.id === 'inquiry-form' && !form.hasAttribute('data-product-inquiry-form') &&
+    document.documentElement.lang === 'en' && ['/inquiry/', '/contact/'].includes(window.location.pathname);
+}
+
+type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+function fieldKey(el: FormField) {
+  if (el.hasAttribute('data-sku')) return 'style_code';
+  if (el.hasAttribute('data-qty')) return 'quantity';
+  if (el.hasAttribute('data-other')) return 'price_break';
+  if (el.hasAttribute('data-split')) return 'color_size';
+  return ['name','email','message','quantity','product_type','inquiry_type','file'].includes(el.name) ? el.name : 'other';
+}
+function problem(v: ValidityState) {
+  if (v.badInput || v.typeMismatch || v.patternMismatch) return 'format';
+  if (v.valueMissing) return 'required';
+  if (v.rangeUnderflow || v.rangeOverflow) return 'range';
+  if (v.stepMismatch) return 'step';
+  if (v.tooLong || v.tooShort) return 'length';
+  return v.customError ? 'custom' : 'invalid';
+}
+function recordBuyerValidation(form: HTMLFormElement, target: EventTarget | null) {
+  // Native validation fires once per invalid control in form order. Read
+  // validity without checkValidity()/FormData, which would fire more events.
+  const invalid = Array.from(form.elements).filter((el): el is FormField =>
+    (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)
+    && el.willValidate && !el.validity.valid);
+  const first = invalid[0];
+  if (!first || first !== target) return;
+  const field = fieldKey(first);
+  // Use the failing row's catalog option even before its quantity is known.
+  const row = first.closest('#quote-lines fieldset');
+  const style = (row || form).querySelector<HTMLOptionElement>('select[data-sku] option[data-unit]:checked');
+  const fields = new Set(invalid.map(el => el.type === 'radio' ? el.name : el));
+  pendingCorrection.add(form);
+  trackInquiryEvent('form_validation_error', {
+    form_type: 'inquiry', product_code: style?.value || '', field_name: field,
+    error_type: problem(first.validity), invalid_field_count: fields.size,
+  });
 }
 
 export function initInquiryTracking() {
@@ -94,8 +138,14 @@ export function initInquiryTracking() {
     const form = findForm(event.target);
     if (form) trackInquiryEvent('form_submit_attempt', formParameters(form));
   }, true);
+  document.addEventListener('reset', event => {
+    const form = findForm(event.target);
+    if (form) pendingCorrection.delete(form);
+  }, true);
+  window.addEventListener?.('pagehide', () => { pendingCorrection = new WeakSet(); });
   document.addEventListener('invalid', (event) => {
     const form = findForm(event.target);
+    if (form && isBuyerForm(form)) return recordBuyerValidation(form, event.target);
     if (!form || invalidForms.has(form)) return;
     invalidForms.add(form);
     trackInquiryEvent('form_validation_error', {
@@ -125,7 +175,9 @@ export function initInquiryAttribution() {
   return visit;
 }
 
-export async function submitInquiry(fields: Record<string, FormDataEntryValue>) {
+export async function submitInquiry(fields: Record<string, FormDataEntryValue>, form?: HTMLFormElement) {
+  const buyerForm = isBuyerForm(form) ? form : null;
+  const afterValidation = buyerForm && pendingCorrection.has(buyerForm);
   const language = document.documentElement.lang || 'en';
   const spanish = language.startsWith('es');
   const german = language.startsWith('de');
@@ -165,7 +217,11 @@ export async function submitInquiry(fields: Record<string, FormDataEntryValue>) 
     const bulk = fields.product_type === 'Catalog quote';
     const form_type = bulk ? 'catalog_quote' : fields.product_code ? 'product_inquiry' : 'inquiry';
     const product_code = String(fields.product_code || '').split(', ')[0];
-    trackInquiryEvent('generate_lead', { ...volumeBands(fields.quantity), form_type, product_code, inquiry_id: result.id });
+    if (buyerForm) pendingCorrection.delete(buyerForm);
+    trackInquiryEvent('generate_lead', {
+      ...volumeBands(fields.quantity), form_type, product_code, inquiry_id: result.id,
+      ...(buyerForm ? { validation_recovered: afterValidation ? 'yes' : 'no' } : {}),
+    });
     // Compatibility event only. Count generate_lead once per accepted id in reporting.
     trackInquiryEvent('quote_form_submit', { form_type, style_code: product_code, source_component: 'InquiryForm' });
   } else {
@@ -173,6 +229,8 @@ export async function submitInquiry(fields: Record<string, FormDataEntryValue>) 
       error_type: response.ok ? 'provider_response' : `http_${response.status}`,
       product_code: String(fields.product_code || ''),
     });
+    // The buyer must be able to retry an unconfirmed response with the draft intact.
+    if (buyerForm && response.ok && result?.success && !result.id) throw new Error('Unconfirmed submission');
   }
   return response;
 }

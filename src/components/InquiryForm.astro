@@ -382,7 +382,7 @@ if (guide && isSpanish) Object.assign(copy, {
     
 
     try {
-      const res = await submitInquiry(data);
+      const res = await submitInquiry(data, form);
 
       const result = await res.json();
 

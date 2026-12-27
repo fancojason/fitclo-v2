@@ -118,7 +118,7 @@ const contactPageSchema = {
     if (!status || !submitButton || !submitLabel || submitButton.disabled) return;
     submitButton.disabled = true; submitLabel.textContent = 'Sending…'; status.textContent = 'Securely sending your request…'; status.className = 'mt-4 min-h-5 text-center text-[11px] leading-5 text-white/55';
     try {
-      const response = await submitInquiry(Object.fromEntries(new FormData(form).entries()));
+      const response = await submitInquiry(Object.fromEntries(new FormData(form).entries()), form);
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || 'Unable to send your inquiry.');
       form.reset(); status.textContent = 'Thank you. Your request has been received.' + (result.reference ? ' Reference ' + result.reference : ''); status.className = 'mt-4 min-h-5 text-center text-sm leading-6 text-[#9aed72]'; submitLabel.textContent = 'Message sent';

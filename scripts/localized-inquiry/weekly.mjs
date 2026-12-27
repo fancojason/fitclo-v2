@@ -4,10 +4,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dutchGuides } from './nl-guides.mjs';
+import { weeklyFooter } from './weekly-footer.mjs';
 
-function emit(root,ext) {
-  const bytes=readFileSync(new URL('./weekly.'+ext,import.meta.url));
-  const file=ext+'/weekly-'+createHash('sha256').update(bytes).digest('hex').slice(0,12)+'.'+ext;
+function emit(root,ext,stem='weekly') {
+  const bytes=readFileSync(new URL('./'+stem+'.'+ext,import.meta.url));
+  const file=ext+'/'+stem+'-'+createHash('sha256').update(bytes).digest('hex').slice(0,12)+'.'+ext;
   writeFileSync(join(root,file),bytes);
   return '/'+file;
 }
@@ -42,11 +43,16 @@ function quotePage(html,lang,client) {
 // Run after setLocales, which supplies the localized SKU detail pages.
 export function finishBuyerPages(root,paths) {
   const css=emit(root,'css'),js=emit(root,'js');
+  const assets={css,layout:emit(root,'css','weekly-footer'),client:emit(root,'js','weekly-footer')};
   for (const path of paths) {
     const lang=path.match(/^\/(es|nl)\//)?.[1];
-    if(!lang) continue;
     const file=join(root,path,'index.html');
     const original=readFileSync(file,'utf8');
+    if(!lang) {
+      const next=weeklyFooter(original,path,paths,assets);
+      if(next!==original) writeFileSync(file,next);
+      continue;
+    }
     let html=dutchGuides(original,path).replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi,f=>footerLinks(f,lang));
     if(path==='/'+lang+'/inquiry/') html=quotePage(html,lang,js);
     if(html===original) continue;

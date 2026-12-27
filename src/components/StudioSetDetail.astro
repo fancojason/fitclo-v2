@@ -28,7 +28,7 @@ const collection='/products/matching-sets/';
 const crumbs=[['Home','/'],['Products','/products/'],['Matching Sets',collection],[sku,productDetailLinks[p.id]]];
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))};
 const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',publisher:{'@id':origin+'/#organization'},mainEntity:{
- '@type':'Product','@id':url+'#product',url,sku,name,description:style.intro,
+ '@type':'Product',brand:{'@type':'Brand',name:'FITCLO'},'@id':url+'#product',url,sku,name,description:style.intro,
  category:'Women’s Yoga Sets',material:fabric,color:colors.map(c=>c.name),size:sizes,
  image:photos.map(pic=>origin+pic.src),additionalProperty:[
   {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Ready-stock MOQ',value:reference},
@@ -40,9 +40,18 @@ const gallery=[
  {...fixedProductGalleryImages[0],label:'Branding examples · Ask about options for '+sku},
  {...fixedProductGalleryImages[1],label:'Fitclo warehouse · Confirm current stock for '+sku}
 ];
+const orderQuestions: [string,string][] = [
+  ["Can I mix colors and sizes in 20 sets?", "Yes. The minimum is 20 complete unbranded sets of the same style across available colors and sizes. Send the number of sets per color and size. If the top and leggings need different sizes, ask us to check the pairing."],
+  ["Can I order a sample with my logo?", "Send the artwork, requested placement, color, size and delivery country. " + style.note + " Ask for sample and freight costs, branding options, minimums and lead times before placing a bulk order."],
+  ["What care instructions should I check?", "Hand wash separately, especially for the first wash of a dark shade. Check the care label on your sample before preparing retail instructions."]
+];
+const faq={
+  '@context':'https://schema.org', '@type':'FAQPage',
+  mainEntity:[...style.qa,...orderQuestions].map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
+};
 ---
 <BaseLayout title={style.title} description={style.meta} canonicalURL={url} image={origin+photos[0].src}
- preloadImage={p.image} structuredData={[item,breadcrumb]} includeBreadcrumbSchema={false}
+ preloadImage={p.image} structuredData={[item,breadcrumb,faq]} includeBreadcrumbSchema={false}
  whatsappProductCode={sku} whatsappProductName={name}>
  <article class="studio" data-inquiry-view-code={sku} style={'--accent-set:'+style.accent+';--tint:'+style.shade}>
   <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>
@@ -149,9 +158,7 @@ const gallery=[
     <p class="kicker">Wholesale &amp; samples</p>
     <h2 id="sample-title">Before you order {sku}</h2>
     {style.qa.map(([q,answer],i)=><details open={i===0}><summary>{q}</summary><p>{answer}</p></details>)}
-    <details><summary>Can I mix colors and sizes in 20 sets?</summary><p>Fitclo lists {reference} as a starting point. Each unit counts as a complete set. Send your quantity by color and size so we can check both pieces together. If the top and leggings need different sizes, ask about that pairing separately.</p></details>
-    <details><summary>Can I order a sample with my logo?</summary><p>Send the artwork, requested placement, color, size and delivery country. {style.note} Ask for sample and freight costs, branding options, minimums and lead times before placing a bulk order.</p><a class="under" href="/private-label/">Explore private label options</a></details>
-    <details><summary>What care instructions should I check?</summary><p>Hand wash separately, especially for the first wash of a dark shade. Check the care label on your sample before preparing retail instructions.</p><a href="/activewear-sampling-product-development/" class="under">Sampling and product development</a></details>
+    {orderQuestions.map(([question,answer],extraIndex)=><details><summary>{question}</summary><p>{answer}</p> {extraIndex===1 && <a class="under" href="/private-label/">Explore private label options</a>} {extraIndex===2 && <a href="/activewear-sampling-product-development/" class="under">Sampling and product development</a>}</details>)}
    </div>
   </section>
   <aside class="next">

@@ -925,8 +925,137 @@ const buyerFacts = [
     "Тёмно-синяя толстовка FWT3619 с короткой молнией, воротником-стойкой и спущенной линией плеча"
   ]
 ];
+// Reviewed product summaries and style-specific buyer questions, in the same locale order.
+const styleNotes = [
+  [
+    "Compare the bright blue front and muted red back of 5296 low-rise seamless gym shorts. Check the ribbed waistband and request a sample for a rise and inseam check.",
+    "Bekijk de blauwe voorkant en de gedempt rode achterkant van de naadloze sportshort 5296 met lage taille. Vraag een proefmodel aan om de tailleband en binnenbeenlengte te meten.",
+    "Compare a frente azul e as costas em vermelho suave do short sem costura 5296 de cintura baixa. Peça uma amostra para medir o gancho e a entreperna.",
+    "Сравните вид спереди в синем цвете и сзади в приглушённом красном у бесшовных шорт 5296 с низкой посадкой. Запросите образец для проверки посадки и длины по шаговому шву."
+  ],
+  [
+    "How does 5296 differ from the 2301 biker shorts?",
+    "Wat is het verschil tussen 5296 en de bikershort 2301?",
+    "Qual é a diferença entre o short 5296 e a bermuda ciclista 2301?",
+    "Чем шорты 5296 отличаются от велосипедок 2301?"
+  ],
+  [
+    "5296 has a low rise and a short fitted leg. Style 2301 has a high waist. For a fair comparison, measure both samples in the same size from the crotch to the top of the front waistband.",
+    "5296 heeft een lage taille en korte, aansluitende pijpen. Model 2301 heeft een hoge taille. Meet bij beide proefmodellen in dezelfde maat van het kruis tot de bovenkant van de tailleband aan de voorkant.",
+    "O 5296 tem cintura baixa e pernas curtas e justas. O 2301 tem cintura alta. Compare amostras do mesmo tamanho medindo do gancho até a borda superior do cós na frente.",
+    "У 5296 низкая посадка и короткие облегающие штанины, у 2301 высокая талия. Возьмите образцы одного размера и измерьте расстояние от пахового шва до верхнего края пояса спереди."
+  ],
+  [
+    "high-waist biker shorts 2301",
+    "bikershort 2301 met hoge taille",
+    "bermuda ciclista 2301 de cintura alta",
+    "велосипедки 2301 с высокой талией"
+  ],
+  [
+    "Wholesale half-zip sweatshirt FWT3619 in 95% polyester and 5% elastane. Compare five colors in S–XL and request one unbranded sample before ordering 20 pieces.",
+    "Sweater FWT3619 met halve rits, 95% polyester en 5% elastaan. Vergelijk vijf kleuren in S–XL en vraag een proefmodel zonder logo aan voor uw bestelling van 20 stuks.",
+    "Moletom FWT3619 com meio zíper, 95% poliéster e 5% elastano. Compare cinco cores nos tamanhos S a XL e peça uma amostra sem logo antes de comprar 20 peças.",
+    "Свитшот FWT3619 с короткой молнией, 95% полиэстера и 5% эластана. Сравните пять цветов и размеры S–XL, запросите образец без логотипа перед заказом от 20 штук."
+  ],
+  [
+    "Does FWT3619 include the pants shown in navy?",
+    "Hoort de donkerblauwe broek bij FWT3619?",
+    "A calça azul-marinho da foto faz parte do modelo FWT3619?",
+    "Входят ли тёмно-синие брюки на фото в заказ FWT3619?"
+  ],
+  [
+    "No. FWT3619 is the sweatshirt alone. The 20-piece minimum counts sweatshirts. For a coordinated outfit, ask for a separate pants quote and compare both fabrics in daylight.",
+    "Nee. FWT3619 is alleen de sweater. Het minimum is 20 sweaters. Vraag voor een bijpassende broek een aparte offerte en vergelijk de stoffen bij daglicht.",
+    "Não. FWT3619 é apenas o moletom. O mínimo é de 20 blusas. Peça uma cotação separada da calça e compare os dois tecidos à luz do dia.",
+    "Нет. FWT3619 — только свитшот. Минимальная партия составляет 20 свитшотов. Запросите отдельную цену на брюки и сравните ткани при дневном свете."
+  ],
+  [
+    "The adjustable hem lets you compare a straight fit with a gathered silhouette on the same sample.",
+    "Met het trekkoord in de zoom kunt u op hetzelfde proefmodel een rechte en een gerimpelde pasvorm vergelijken.",
+    "O cordão permite comparar a barra solta e a barra franzida na mesma amostra.",
+    "Утяжка по низу позволяет сравнить прямой и присборенный силуэты на одном образце."
+  ],
+  [
+    "B3086 is a strappy polka-dot sports bra sold separately in S–XL. Compare four colorways and check which three are also offered with capri leggings.",
+    "De sportbeha B3086 met stippen en smalle bandjes is los verkrijgbaar in S–XL. Vergelijk de vier kleuren en bekijk welke drie ook bij de caprilegging passen.",
+    "O top de alças finas com estampa de poá B3086 é vendido avulso em S a XL. Compare as quatro cores e veja quais três também fazem parte do conjunto com legging capri.",
+    "Спортивный топ B3086 в горошек на тонких бретелях продаётся отдельно в размерах S–XL. Сравните четыре расцветки и узнайте, какие три есть в комплекте с капри."
+  ],
+  [
+    "Which B3086 print is listed only for the bra?",
+    "Welke print staat alleen bij de losse sportbeha B3086?",
+    "Qual estampa do B3086 aparece apenas no top avulso?",
+    "Какая расцветка B3086 указана только для отдельного топа?"
+  ],
+  [
+    "White with black dots is listed for the bra only. For the B3086+K7013 capri set, choose a brown, navy or black ground with white dots and confirm stock by size.",
+    "Wit met zwarte stippen staat alleen bij de losse sportbeha. Kies voor de capriset B3086+K7013 bruin, donkerblauw of zwart met witte stippen en laat de voorraad per maat controleren.",
+    "O branco com poás pretos consta apenas no top avulso. Para o conjunto B3086+K7013, escolha marrom, azul-marinho ou preto com poás brancos e confirme o estoque por tamanho.",
+    "Белый вариант в чёрный горошек указан только для топа. Для комплекта B3086+K7013 выберите коричневый, тёмно-синий или чёрный фон в белый горошек и уточните наличие по размерам."
+  ],
+  [
+    "Wholesale B3086+K7013 pairs a cross-back polka-dot bra with high-waist capri leggings. Compare three prints in S–XL and request a full two-piece sample.",
+    "B3086+K7013 combineert een gestipte sportbeha met gekruiste bandjes en een hoge caprilegging. Vergelijk drie kleuren in S–XL en vraag een complete proefset aan.",
+    "B3086+K7013 combina top de poá com alças cruzadas e legging capri de cintura alta. Compare três cores de S a XL e peça uma amostra com as duas peças.",
+    "В комплект B3086+K7013 входят топ в горошек с перекрёстными бретелями и капри с высокой талией. Сравните три расцветки в размерах S–XL и запросите образец комплекта."
+  ],
+  [
+    "What counts as one B3086+K7013 set?",
+    "Wat telt als één set B3086+K7013?",
+    "O que conta como um conjunto B3086+K7013?",
+    "Что входит в один комплект B3086+K7013?"
+  ],
+  [
+    "One set includes one B3086 sports bra and one pair of K7013 capri leggings. The 20-set minimum covers 20 bras and 20 pairs of capris. For bras alone, quote B3086 by the piece.",
+    "Elke set bevat één B3086 sportbeha en één K7013 caprilegging. Het minimum van 20 sets bestaat uit 20 sportbeha’s en 20 caprileggings. Vraag voor alleen de sportbeha de stukprijs van B3086 aan.",
+    "Cada conjunto inclui um top B3086 e uma legging capri K7013. O mínimo de 20 conjuntos equivale a 20 tops e 20 leggings. Para comprar só o top, peça o preço por peça do B3086.",
+    "В комплекте один топ B3086 и одни капри K7013. Минимальная партия из 20 комплектов включает 20 топов и 20 пар капри. Для заказа только топов запросите цену за штуку по артикулу B3086."
+  ],
+  [
+    "Wholesale sm2606-bra has a contrast V-neck and wide straps. Compare green and black in S–XL, review the fabric and order one bra to sample the fit.",
+    "Sportbeha sm2606-bra met contrasterende V-hals en brede bandjes. Vergelijk groen en zwart in S–XL en vraag één proefmodel aan om de pasvorm te beoordelen.",
+    "Top sm2606-bra com decote V contrastante e alças largas. Compare verde e preto de S a XL e peça uma amostra para conferir o ajuste.",
+    "Спортивный топ sm2606-bra с контрастным V-образным вырезом и широкими бретелями. Сравните зелёный и чёрный в размерах S–XL и запросите образец для примерки."
+  ],
+  [
+    "How should I check the contrast trim on sm2606-bra?",
+    "Hoe controleer ik de contrasterende bies van sm2606-bra?",
+    "Como conferir o acabamento contrastante do sm2606-bra?",
+    "Как проверить контрастную окантовку sm2606-bra?"
+  ],
+  [
+    "Compare the binding width on both sides of the V and around the armholes. Stretch the band gently, then check that the trim lies flat again. Request the bra by the piece.",
+    "Vergelijk de breedte van de bies aan beide kanten van de V en rond de armsgaten. Rek de band voorzichtig uit en kijk of de bies weer vlak ligt. Vraag de sportbeha per stuk aan.",
+    "Compare a largura do viés nos dois lados do V e nas cavas. Estique a faixa de leve e veja se o acabamento volta a ficar plano. Solicite o top por unidade.",
+    "Сравните ширину окантовки по обеим сторонам выреза и вдоль пройм. Слегка растяните нижнюю ленту и проверьте, расправилась ли окантовка. Заказывайте топ поштучно."
+  ],
+  [
+    "TZ5529-19 pairs a cropped halter tank with full-length wide-leg yoga pants. Compare six color references in XS–L and request one complete set for a fit check.",
+    "TZ5529-19 combineert een korte haltertop met een lange, wijde yogabroek. Vergelijk zes kleuren in XS–L en vraag een complete set aan om de pasvorm te testen.",
+    "O conjunto TZ5529-19 reúne um top frente única curto e uma calça de ioga ampla e longa. Compare seis cores de XS a L e peça um conjunto para provar.",
+    "Комплект TZ5529-19 состоит из укороченного топа с бретелью через шею и длинных широких брюк для йоги. Сравните шесть цветов в размерах XS–L и запросите образец комплекта."
+  ],
+  [
+    "What should I measure on a TZ5529-19 sample?",
+    "Wat meet ik aan een proefset TZ5529-19?",
+    "O que medir na amostra do conjunto TZ5529-19?",
+    "Какие мерки снять с образца TZ5529-19?"
+  ],
+  [
+    "Measure the top length from the neckline to the hem and the pants from the crotch to the hem. Try both pieces together to check where the waistband sits below the cropped top.",
+    "Meet de top van de halslijn tot de zoom en de broek van het kruis tot de zoom. Pas beide delen samen om te zien waar de tailleband ten opzichte van de korte top valt.",
+    "Meça o top do decote até a barra e a calça do gancho até a barra. Prove as duas peças juntas para conferir a posição do cós em relação ao top curto.",
+    "Измерьте длину топа от выреза до нижнего края и длину брюк по внутреннему шву. Примерьте обе вещи вместе, чтобы проверить положение пояса относительно края топа."
+  ],
+  [
+    "Relaxed half-zip sweatshirt with a stand collar and drawcord hem. 95% polyester, 5% elastane. Sweatshirt only.",
+    "Ruime sweater met halve rits, opstaande kraag en trekkoord in de zoom. 95% polyester, 5% elastaan. Alleen de sweater.",
+    "Moletom amplo com meio zíper, gola alta e cordão na barra. 95% poliéster, 5% elastano. Apenas a blusa.",
+    "Свободный свитшот с короткой молнией, воротником-стойкой и утяжкой по низу. 95% полиэстера, 5% эластана. Только свитшот."
+  ]
+];
 const reviewCopy = new Map(['nl','pt-br','ru'].map((locale,i) => [
-  locale, new Map([...dictionaries.get(locale), ...buyerFacts.map(row => [row[0],row[i+1]])])
+  locale, new Map([...dictionaries.get(locale), ...[...buyerFacts, ...styleNotes].map(row => [row[0],row[i+1]])])
 ]));
 const reviewPaths = new Map([
   [
@@ -1120,6 +1249,10 @@ const reviewPaths = new Map([
 ]);
 
 export function stockSetCopy(locale, path, html) {
+  if ((path === '/products/' || path === '/products/jackets/') && html.includes('/images/products/reference/fwt3619/navy-front.webp')) {
+    const i = ['nl','pt-br','ru'].indexOf(locale);
+    if (i >= 0) return new Map(styleNotes.map(row => [row[0],row[i+1]]));
+  }
   const reviewed = reviewPaths.get(path);
   if (reviewed && html.includes('data-set-actions="' + reviewed + '"')) return reviewCopy.get(locale);
   const sku = sets.get(path);

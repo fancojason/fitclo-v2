@@ -38,7 +38,7 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
 // Fitclo publishes this catalog. Product brand and manufacturer have not been verified.
 const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',
  publisher:{'@id':origin+'/#organization'}, mainEntity:{
-  '@type':'Product','@id':url+'#product',url,sku,name,description,
+  '@type':'Product',brand:{'@type':'Brand',name:'FITCLO'},'@id':url+'#product',url,sku,name,description,
   category:'Sports Dresses',material:fabric,color:['Navy','White'],size:['S','M','L'],
   image:[...detailPhotos,shorts].map(img=>origin+img.src),
   additionalProperty:[
@@ -48,9 +48,19 @@ const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inL
 }};
 const title='Wholesale Sleeveless Polo Tennis Dress A855 | Fitclo';
 const meta='Compare navy and white A855 pleated tennis dresses, see the collar and inner shorts, and request a wholesale quote by color and size. Confirm XL with Fitclo.';
+const orderQuestions: [string,string][] = [
+  ["Are the inner shorts attached?", "Inner shorts are included. Please ask us to confirm whether they are separate or sewn in, and whether they have a ball pocket. We recommend checking both details on a sample before ordering in bulk."],
+  ["Can I mix colors and sizes in a 20-piece order?", "Yes. The minimum is 20 unbranded dresses of the same style across available colors and sizes. Send the quantity per color and size for a stock check. Ask us to confirm measurements and availability before including XL."],
+  ["How do I check fit and coverage?", "Tell us your preferred sample color, size and destination. Ask for sample pricing, freight and timing. On a white sample, check opacity in daylight and skirt coverage during a lunge or serve."],
+  ["Can I add my club or brand logo?", "Send your artwork, preferred placement and quantity. Ask which logo and label options work with the striped trim, and request a separate quote for setup, minimums and timing. Fabric or pattern changes need a custom review."]
+];
+const faq={
+  '@context':'https://schema.org', '@type':'FAQPage',
+  mainEntity:orderQuestions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
+};
 ---
 <BaseLayout title={title} description={meta} canonicalURL={url} image={origin+navy.src}
- preloadImage={p.image} structuredData={[item,breadcrumb]} includeBreadcrumbSchema={false}
+ preloadImage={p.image} structuredData={[item,breadcrumb,faq]} includeBreadcrumbSchema={false}
  whatsappProductCode={sku} whatsappProductName={name}>
  <article class="court" data-inquiry-view-code={sku}>
   <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>
@@ -128,10 +138,7 @@ const meta='Compare navy and white A855 pleated tennis dresses, see the collar a
    <div>
     <p class="kicker">Samples &amp; bulk orders</p>
     <h2 id="sample-title">Before you order A855</h2>
-    <details open><summary>Are the inner shorts attached?</summary><p>Inner shorts are included. Please ask us to confirm whether they are separate or sewn in, and whether they have a ball pocket. We recommend checking both details on a sample before ordering in bulk.</p></details>
-    <details><summary>Can I mix colors and sizes in a 20-piece order?</summary><p>Fitclo lists {reference} as a starting point. Send the number you need in each color and size so we can check the minimum and stock for your mix. Request XL measurements before including it in your order.</p></details>
-    <details><summary>How do I check fit and coverage?</summary><p>Tell us your preferred sample color, size and destination. Ask for sample pricing, freight and timing. On a white sample, check opacity in daylight and skirt coverage during a lunge or serve.</p><a class="under" href="/activewear-sampling-product-development/">Sampling and development</a></details>
-    <details><summary>Can I add my club or brand logo?</summary><p>Send your artwork, preferred placement and quantity. Ask which logo and label options work with the striped trim, and request a separate quote for setup, minimums and timing. Fabric or pattern changes need a custom review.</p><a class="under" href="/private-label/">Private label options</a></details>
+    {orderQuestions.map(([question,answer],extraIndex)=><details open={extraIndex===0}><summary>{question}</summary><p>{answer}</p> {extraIndex===2 && <a class="under" href="/activewear-sampling-product-development/">Sampling and development</a>} {extraIndex===3 && <a class="under" href="/private-label/">Private label options</a>}</details>)}
    </div>
   </section>
   <aside class="next">

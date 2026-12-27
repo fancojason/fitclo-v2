@@ -7,7 +7,7 @@ type Props={
   colors:string[];
   defaultColor:string;
   quantityUnit?:string;
-  stockRequest?:string;
+
   overview:string;
   stock:string;
   branding:string;
@@ -16,8 +16,10 @@ type Props={
   customBrief:string;
 };
 const {sku,quote,whatsapp,colors,defaultColor,overview,stock,branding,development,sampleBrief,customBrief}=Astro.props;
-const stockBrief=Astro.props.stockRequest??'Please confirm availability by size, the minimum per color, unit pricing and the earliest dispatch date.';
-const start='Please quote '+sku+' in '+defaultColor+'.\n'+sampleBrief+'\nQuantity and size mix: ['+(Astro.props.quantityUnit??'units')+' by size]\nShip to: [country and postal code]\nTarget arrival: [date]';
+const unit = Astro.props.quantityUnit === 'sets' ? 'sets' : 'pieces';
+const stockBrief = 'Ready-stock inquiry for '+sku+'. Please quote 20 '+unit+' total across available colors and sizes. Please confirm availability and dispatch timing.';
+const sampleRequest = 'Sample request for '+sku+'. Please quote one unbranded '+(unit==='sets'?'set':'piece')+' and shipping separately.';
+const start=stockBrief+'\nPreferred color: '+defaultColor+'\nPlease confirm the size mix and freight to my destination.';
 const wa=new URL(whatsapp);
 wa.searchParams.set('text',start);
 ---
@@ -41,9 +43,9 @@ wa.searchParams.set('text',start);
    <p>Choose an order type and edit your request. Review your draft in the inquiry form or WhatsApp before sending.</p>
    <label for="brief-route">Order type</label>
    <select id="brief-route">
-    <option value="stock" data-copy={stockBrief}>Existing colors</option>
-    <option value="sample" data-copy="Please quote one unbranded sample and shipping separately.">One sample</option>
-    <option value="brand" data-copy={sampleBrief} selected>Private label</option>
+    <option value="stock" data-copy={stockBrief} selected>Ready stock without a logo</option>
+    <option value="sample" data-copy={sampleRequest}>One sample</option>
+    <option value="brand" data-copy={sampleBrief}>Private label</option>
     <option value="custom" data-copy={customBrief}>Custom development</option>
    </select>
    <label for="brief-color">Color</label>
@@ -59,44 +61,48 @@ wa.searchParams.set('text',start);
  </div>
 </section>
 <script>
+import { productActions } from '../lib/product-actions';
 import { pricePicker } from '../lib/price-breaks.mjs';
 (()=>{
  const scope=document.querySelector<HTMLElement>('#brief[data-style-code]');
- if(!scope)return;
+ if(!scope || !location.pathname.startsWith('/products/'))return;
  const prices=pricePicker(scope);
  const by=(id:string)=>document.getElementById('brief-'+id)!;
  const route=by('route') as HTMLSelectElement,color=by('color') as HTMLSelectElement,request=by('letter') as HTMLTextAreaElement,wa=by('wa') as HTMLAnchorElement,status=by('status');
  const sku=scope.dataset.styleCode!;
  const base=wa.href;
- const lines=()=>['Please quote '+sku+' in '+(color.value==='mixed'?'[colors]':color.value)+'.',route.selectedOptions[0].dataset.copy];
+ const {quotes,syncChat}=productActions(sku);
+ const colorLine=()=>color.value==='mixed'?'Preferred colors: multiple, subject to availability':'Preferred color: '+color.value;
+ const lines=()=>[route.selectedOptions[0].dataset.copy!, colorLine()];
  let previous=lines();
+ const text=()=>{
+  const value=request.value.trim();
+  return value.includes(sku)?value:'Style '+sku+'\n'+value;
+ };
+ const qty=()=>route.value==='sample'?1:route.value==='stock'&&text().startsWith(lines()[0])?20:0;
  function sync(){
   const u=new URL(base);
-  let msg=request.value.trim();
-  if(!msg.includes(sku))msg='Style '+sku+'\n'+msg;
-  const extra=prices.text();
+  let msg=text();
+  const extra=prices.text(undefined,{base:qty(),sample:route.value==='sample'});
   if(extra&&!msg.includes(extra))msg+='\n'+extra;
-  u.searchParams.set('text',msg);wa.href=u.href;return msg;
+  u.searchParams.set('text',msg);wa.href=u.href;syncChat(msg);return msg;
  }
- scope.querySelector('[data-price-breaks]')?.addEventListener('input',sync);
- scope.querySelector('a[data-english-quote]')?.addEventListener('click',()=>{
-   const msg=request.value.trim();
-   const message=msg.includes(sku)?msg:'Style '+sku+'\n'+msg;
-   try{sessionStorage.setItem('fitclo:set-brief',JSON.stringify({sku,kind:route.value,at:Date.now(),message,prices:prices.values(),
-     lines:[{name:color.value==='mixed'?'':color.value,qty:route.value==='sample'?1:0}]}))}catch{}
+ for (const link of quotes) link.addEventListener('click',event=>{
+   const custom=scope!.querySelector<HTMLInputElement>('[data-other]');
+   if(custom&&!custom.validity.valid){event.preventDefault();custom.reportValidity();return;}
+   const message=text();
+   const generatedHeader=message.split('\n')[0]===lines()[0]?lines()[0]:'';
+   try{sessionStorage.setItem('fitclo:set-brief',JSON.stringify({sku,kind:route.value,at:Date.now(),message,generatedHeader,prices:prices.values(),
+     lines:[{name:color.value==='mixed'?'':color.value,qty:qty()}]}))}catch{}
  });
  function change(){
   const fresh=lines(),parts=request.value.split('\n');
-  let safe=true;
-  fresh.forEach((line,i)=>{
-   if(!line||line===previous[i])return;
-   const idx=parts.indexOf(previous[i]||'');
-   if(idx>=0)parts[idx]=line;
-   else safe=false;
-  });
-  request.value=parts.join('\n');previous=fresh;sync();
-  status.textContent=safe?'Check your quantities and destination before sending.':'We kept your edits. Check the order type and color in your message.';
+  const notes=parts.filter(line=>!previous.includes(line));
+  request.value=[...fresh,...notes].join('\n');previous=fresh;sync();
+  status.textContent='Review the selected order type, color and your notes before sending.';
  }
+ scope.querySelector('[data-price-breaks]')?.addEventListener('input',sync);
+ window.addEventListener('pageshow',sync);
  route.addEventListener('change',change);
  color.addEventListener('change',change);
  document.querySelectorAll<HTMLElement>('[data-shade]').forEach(b=>b.addEventListener('click',()=>{

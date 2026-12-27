@@ -11,6 +11,7 @@ import { buyingGuides } from '../data/catalogDetails';
 
 type Props={
   sku:keyof typeof buyingGuides;
+  buyingQuestions?: [string,string][];
   copy?:Partial<Record<'title'|'meta'|'intro'|'headline'|'body'|'consider',string>>;
   modelPhotos?:number[];
   fabrics?:{name:string;value:string}[];
@@ -40,10 +41,10 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
 const review = stockReview(sku, Astro.url.pathname);
 const reviewQuestion = 'How should I check the fabric on ' + sku + '?';
 const questions = review ? [...style.qa, [reviewQuestion, review.check]] : style.qa;
-const faq = {'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({'@type':'Question', name,acceptedAnswer:{'@type':'Answer',text}}))};
+const faq = {'@context':'https://schema.org','@type':'FAQPage',mainEntity:(Astro.props.buyingQuestions ?? questions).map(([name,text])=>({'@type':'Question', name,acceptedAnswer:{'@type':'Answer',text}}))};
 const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',publisher:{'@id':origin+'/#organization'},mainEntity:{
  '@type':'Product','@id':url+'#product',url,sku,name,description:style.intro,
- ...(review && {brand:{'@type':'Brand',name:'FITCLO'}}),
+ brand:{'@type':'Brand',name:'FITCLO'},
  category:style.category,material:fabric||undefined,color:colors.map(c=>c.name),size:sizes,
  image:photos.map(pic=>origin+pic.src),additionalProperty:[
   {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Ready-stock MOQ',value:reference},
@@ -58,7 +59,7 @@ const gallery=[
 ];
 ---
 <BaseLayout title={style.title} description={style.meta} canonicalURL={url} image={origin+photos[0].src}
- preloadImage={p.image} structuredData={[item,breadcrumb,...(review ? [faq] : [])]} includeBreadcrumbSchema={false}
+ preloadImage={p.image} structuredData={[item,breadcrumb,...((Astro.props.buyingQuestions ?? questions).length ? [faq] : [])]} includeBreadcrumbSchema={false}
  whatsappProductCode={sku} whatsappProductName={name}>
  <article class="studio" data-inquiry-view-code={sku} style={'--accent-set:'+style.accent+';--tint:'+style.shade}>
   <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>

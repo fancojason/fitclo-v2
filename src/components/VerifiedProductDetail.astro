@@ -13,6 +13,7 @@ type Props = {
   seoTitle: string;
   metaDescription: string;
   designNotes: string[];
+  styleQuestion?: [string, string];
   buyerNote: string;
   related?: { href: string; label: string };
 };
@@ -45,6 +46,7 @@ const stockFacts = [
   ['Sample', one],
 ].filter(([,value]) => value);
 const questions = guide ? [...guide.questions, ...stockQuestions] : review ? [
+  ...(Astro.props.styleQuestion ? [Astro.props.styleQuestion] : []),
   ['Can I mix colors and sizes?', isSet
     ? 'Yes. The minimum is 20 complete sets of one style. Mix available colors and sizes across that total. We check the combinations before quoting.'
     : 'Yes. The minimum is 20 pieces of one style. Mix available colors and sizes across that total. We check the combinations before quoting.'],

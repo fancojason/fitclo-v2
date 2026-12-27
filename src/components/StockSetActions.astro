@@ -26,6 +26,7 @@ const bulk = '#bulk=' + encodeURIComponent(sku);
   </div>
 </div>
 <script>
+  import { productActions } from '../lib/product-actions';
   import { pricePicker } from '../lib/price-breaks.mjs';
 
   document.querySelectorAll<HTMLElement>('[data-set-actions]').forEach(panel => {
@@ -46,13 +47,19 @@ const bulk = '#bulk=' + encodeURIComponent(sku);
       }
       return;
     }
+    if (!location.pathname.startsWith('/products/')) return;
+    const {quotes, syncChat} = productActions(sku);
     const picker = pricePicker(panel);
     const unit = panel.dataset.orderUnit === 'pieces' ? 'pieces' : 'sets';
-    const sync = () => picker.text(unit === 'sets' ? 'sets' : 'pcs');
+    const header = 'Ready-stock inquiry for ' + sku + '. Please quote 20 ' + unit + ' total across available colors and sizes. Please confirm availability and dispatch timing.';
+    const sync = () => {
+      const extra = picker.text(unit === 'sets' ? 'sets' : 'pcs', {base:20});
+      syncChat(picker.values().length ? [header,extra].filter(Boolean).join('\n') : '');
+    };
     panel.addEventListener('input', sync);
     window.addEventListener('pageshow', sync);
     sync();
-    for (const link of [stock, sample]) {
+    for (const link of new Set([stock, sample, ...quotes])) {
       link.addEventListener('click', event => {
         if (!custom.validity.valid) {
           event.preventDefault();
@@ -69,7 +76,7 @@ const bulk = '#bulk=' + encodeURIComponent(sku);
           if (isSample && !prices.length) return;
           const generatedHeader = isSample
             ? 'Sample request for ' + sku + '. Please confirm the sample price and shipping separately.'
-            : 'Ready-stock inquiry for ' + sku + '. Please quote 20 ' + unit + ' total across available colors and sizes. Please confirm availability and dispatch timing.';
+            : header;
           sessionStorage.setItem(key, JSON.stringify({
             sku, at: Date.now(), kind: isSample ? 'sample' : 'stock',
             lines: [{name: '', qty: isSample ? 1 : 20}], prices,

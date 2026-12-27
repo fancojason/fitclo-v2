@@ -52,10 +52,18 @@ const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inL
 }};
 const nav=[['Home','/'],['Products','/products/'],['Jackets','/products/jackets/'],[sku,productDetailLinks[product.id]]];
 const crumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:nav.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))};
+const buyingQuestions: [string,string][] = [
+  ["Can I order 20 jackets in a mix of colors?","The catalog reference is 20 pieces per style. Send a breakdown by color and size so Fitclo can confirm the minimum for your mix, current availability and dispatch timing. Matching pants are separate."],
+  ["Where could my logo go?","The solid back gives you room to propose a larger mark. For the front, show the intended position relative to the check band and zipper. Send the artwork and finished width for a placement review. Confirm garment and branding minimums separately."],
+  ["Does the checked panel use the same fabric as the body?","The body is polyester. The printed trim includes 10% elastane. Review the color and feel of both materials on a sample before approving the design or a care label."],
+  ["How much does one jacket weigh?","The listed weight is approximately 200 g per jacket. Weight can vary by size. Ask for packed weights and carton dimensions for your order before estimating freight."],
+  ["What should I check before a repeat order?","Compare the new sample with your approved jacket in daylight. Check the body shade, the contrast of the printed checks and the zipper tape together. Small shade differences can occur between batches."],
+  ["What should I include for a delivery estimate?","Share the quantity by size, destination country, postal code and target arrival date. Request a breakdown of sampling, branding, packing and shipping costs. Ask for the expected dispatch date and transit time separately."]
+];
 ---
 <BaseLayout title="Wholesale Gingham-Trim Track Jacket FWT9656 | Fitclo"
  description="Compare five colors of the FWT9656 women’s full-zip track jacket. See the checked collar, pocket and drawcord hem, then confirm wholesale stock and dispatch dates."
- canonicalURL={url} image={origin+image} preloadImage={image} structuredData={[item,crumb]} includeBreadcrumbSchema={false} whatsappProductCode={sku} whatsappProductName={name}>
+ canonicalURL={url} image={origin+image} preloadImage={image} structuredData={[item,crumb,{'@context':'https://schema.org','@type':'FAQPage',mainEntity:buyingQuestions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}]} includeBreadcrumbSchema={false} whatsappProductCode={sku} whatsappProductName={name}>
 <article class="studio" data-inquiry-view-code={sku}>
  <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>
  <div class="wrap">
@@ -112,12 +120,7 @@ const crumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListEl
    <a class="under" href="/activewear-sampling-product-development/">Plan a sample review ↗</a>
   </div>
   <div class="answers">
-   <details open><summary>Can I order 20 jackets in a mix of colors?</summary><p>The catalog reference is 20 pieces per style. Send a breakdown by color and size so Fitclo can confirm the minimum for your mix, current availability and dispatch timing. Matching pants are separate.</p></details>
-   <details><summary>Where could my logo go?</summary><p>The solid back gives you room to propose a larger mark. For the front, show the intended position relative to the check band and zipper. Send the artwork and finished width for a placement review. Confirm garment and branding minimums separately.</p><a class="under" href="/private-label/">Explore private labeling ↗</a></details>
-   <details><summary>Does the checked panel use the same fabric as the body?</summary><p>The body is polyester. The printed trim includes 10% elastane. Review the color and feel of both materials on a sample before approving the design or a care label.</p></details>
-   <details><summary>How much does one jacket weigh?</summary><p>The listed weight is approximately 200 g per jacket. Weight can vary by size. Ask for packed weights and carton dimensions for your order before estimating freight.</p></details>
-   <details><summary>What should I check before a repeat order?</summary><p>Compare the new sample with your approved jacket in daylight. Check the body shade, the contrast of the printed checks and the zipper tape together. Small shade differences can occur between batches.</p></details>
-   <details><summary>What should I include for a delivery estimate?</summary><p>Share the quantity by size, destination country, postal code and target arrival date. Request a breakdown of sampling, branding, packing and shipping costs. Ask for the expected dispatch date and transit time separately.</p></details>
+   {buyingQuestions.map(([question,answer],index)=><details open={index===0}><summary>{question}</summary><p>{answer}</p> {index===1 && <a class="under" href="/private-label/">Explore private labeling ↗</a>}</details>)}
   </div>
  </section>
  </ProductBuyingGuide>

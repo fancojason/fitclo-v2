@@ -1,5 +1,6 @@
 ---
 import { productThumbnail } from '../../lib/product-thumbnail';
+import StockSetActions from '../../components/StockSetActions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getWhatsAppUrl } from '../../lib/whatsapp';
 import { fixedProductGalleryImages } from '../../data/productGalleryDefaults';
@@ -31,25 +32,6 @@ const galleryImages = [
   ...fixedProductGalleryImages,
 ];
 
-const quickFacts = [
-  ['Set includes', 'Racerback tank + side-slit tennis skort'],
-  ['Fabric', 'Nude-Feel 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)'],
-  ['Sizes', 'S, M, L, XL + or Customization'],
-  ['MOQ', '20 Sets'],
-  ['Branding', 'Logo, labels, hang tags, packaging, etc.'],
-  ['Samples', 'Available before bulk production'],
-];
-
-const specificationRows = [
-  ['Product Type', '2 Piece Women Tennis Skirt Set', 'Style Code', productCode],
-  ['Fabric', 'Nude-Feel 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)', 'Sample', 'Available before bulk production'],
-  ['Design', 'Racerback tank + contrast binding + active skort', 'Private Label', 'Logo, labels, hang tags, packaging, etc.'],
-  ['Sizes', 'S, M, L, XL + or Customization', 'OEM / ODM', 'Custom fabric, colors, fit, pattern and packaging, etc.'],
-  ['Colors', 'White, Ivory Yellow, Sky Blue, Abyss Blue, Black + customization, etc.', 'Logo Position', 'Front, back, waist, skirt hem, inner shorts, etc.'],
-  ['Applications', 'Tennis, golf, pickleball, yoga, gym, running and athleisure', 'Features', 'Nude-feel soft hand, breathable, moisture-wicking, four-way stretch'],
-  ['Construction', 'Racerback support, contrast trim, side slit pockets and built-in shorts', 'Payment', 'T/T, Credit Card, PayPal'],
-];
-
 const detailImages = [
   ['/images/products/racerback-tennis-skirt-set/racerback-tennis-skirt-set-detail-white-front.webp', 'White racerback tennis skirt set front view for tennis, golf and pickleball'],
   ['/images/products/racerback-tennis-skirt-set/racerback-tennis-skirt-set-detail-black-back.webp', 'Black racerback tennis skirt set back view with contrast racerback trim'],
@@ -59,38 +41,55 @@ const detailImages = [
   ['/images/products/racerback-tennis-skirt-set/racerback-tennis-skirt-set-fabric-detail.webp', 'Nude-feel nylon spandex fabric with four-way stretch'],
 ];
 
+const description = "TZ2134-2 includes a fitted racerback tank and a flared tennis skort with built-in shorts. Contrast binding traces the neckline and armholes, with a matching diagonal accent at the waist.";
+const components = "Racerback tank and tennis skort";
+const fabric = "78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)";
+const colors = ["White","Ivory Yellow","Sky Blue","Abyss Blue","Black"];
+const sizes = ['S', 'M', 'L', 'XL'];
+const minimum = '20 sets per style';
+const sample = '1 unbranded set, sample and shipping quoted separately';
+const quickFacts = [
+  ['Set includes', components],
+  ['Unbranded MOQ', minimum],
+  ['Sample', '1 unbranded set'],
+  ['Colors shown', colors.join(' / ')],
+  ['Sizes', sizes.join(', ')],
+  ['Fabric', fabric],
+];
+
+const specificationRows = [
+  ['Style Code', productCode, 'Sample', sample],
+  ['Set includes', components, 'Unbranded MOQ', minimum],
+  ['Fabric', fabric, 'Private label', 'Logo, labels and packaging quoted by method'],
+  ['Sizes', sizes.join(', '), 'Size mix', 'Mix available sizes within this style'],
+  ['Colors shown', colors.join(', '), 'Color mix', 'Subject to stock confirmation'],
+  ['Shipping', 'Quoted by destination and quantity', 'OEM', 'Separate quote for fabric or pattern changes'],
+];
+
 const faqs = [
   {
-    question: 'Is this a tennis skirt set or a skort set?',
-    answer: 'It is a two-piece activewear set with a racerback tank and a tennis-style skort. The skirt appearance is paired with built-in shorts for coverage during tennis, golf, pickleball, yoga, running and casual activewear.',
+    question: "What should I check on a court sample?",
+    answer: "Reach overhead to check the tank armholes, then take a side step to test the inner shorts. If ball storage matters, check the pocket opening and depth with a tennis ball on the sample.",
   },
   {
-    question: 'Can this style be sold as a golf skirt set or pickleball outfit?',
-    answer: 'Yes. Buyers often position this direction as a tennis skirt set, golf skirt set, pickleball outfit, court-to-street activewear set or outdoor yoga running set depending on their audience.',
+    question: "Can I mix colors and sizes in a wholesale order?",
+    answer: "Yes. The minimum is 20 complete unbranded sets of one style in total. List the sizes and quantities under each color. We confirm the available combinations before you order.",
   },
   {
-    question: 'What is the fabric for TZ2134-2?',
-    answer: 'The listed fabric is Nude-Feel 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane). It is designed for soft touch, four-way stretch, close body comfort and moisture management.',
+    question: "Can I order one sample set?",
+    answer: "Yes. Request one unbranded set and include your preferred color, size and destination. We quote the sample cost and shipping separately.",
   },
   {
-    question: 'What sizes are available?',
-    answer: 'The current listed size range is S, M, L and XL. Custom sizing and grading can be discussed for private label or OEM development.',
+    question: "How can I compare wholesale prices?",
+    answer: "Tell us your planned order quantity and any alternatives. For example, ask for the price per complete set at 20 and at 50 sets. We quote the two quantities separately.",
   },
   {
-    question: 'Can I add my logo to the racerback tank or skirt?',
-    answer: 'Yes. Logo placement can be reviewed for the front, back, waist, skirt hem, inner shorts and packaging. The best method depends on artwork, color, quantity and fabric surface.',
+    question: "Does the stock minimum apply to private label orders?",
+    answer: "The 20-set minimum covers unbranded stock. Send the artwork and placement for a logo, label or packaging quote. Minimums, fees and timing depend on the method. A different cut or fabric needs a separate OEM quote.",
   },
   {
-    question: 'Can Fitclo customize the color or contrast binding?',
-    answer: 'Yes. Existing stock colors can support faster sourcing. Custom Pantone colors, contrast trim, fabric finish and print details can be developed through OEM production after requirements are reviewed.',
-  },
-  {
-    question: 'Can I order a sample before bulk production?',
-    answer: 'Yes. A sample can help your team check fabric hand feel, opacity, racerback fit, skort length, built-in shorts and branding placement before committing to bulk.',
-  },
-  {
-    question: 'What keywords describe this product for wholesale buyers?',
-    answer: 'Common buyer search terms include racerback tennis skirt set, 2-piece tennis skirt set, women activewear skort set, golf skirt set, pickleball outfit, yoga golf running set and court-to-street activewear.',
+    question: "When can you ship my order?",
+    answer: "Send the destination, postal code and target date. We check the requested colors and sizes before confirming dispatch. Transit time is estimated separately for your destination.",
   },
 ];
 
@@ -99,35 +98,24 @@ const productSchema = {
   '@type': 'Product',
   '@id': `${productUrl}#product`,
   name: productName,
-  description:
-    'Racerback Tennis Skirt Set TZ2134-2 is a comfortable solid 2-piece tennis skirt set with a racerback tank, contrast binding trim, side-slit skort and nude-feel nylon spandex fabric for tennis, golf, pickleball, yoga, running and court-to-street activewear.',
-  url: productUrl,
-  image: [...galleryImages.map((image) => `https://www.fitcloo.com${image.src}`), ...detailImages.map(([src]) => `https://www.fitcloo.com${src}`)],
   sku: productCode,
   mpn: productCode,
-  material: 'Nude-Feel 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)',
-  size: 'S, M, L, XL + or Customization',
-  brand: {
-    '@type': 'Brand',
-    name: 'Fitclo',
-  },
-  manufacturer: {
-    '@id': 'https://www.fitcloo.com/#organization',
-  },
-  category: 'Matching Sets / Tennis Skirt Sets / Activewear Skort Sets',
-  countryOfOrigin: {
-    '@type': 'Country',
-    name: 'China',
-  },
+  description,
+  url: productUrl,
+  image: [productImage, ...detailImages.map(([src]) => 'https://www.fitcloo.com' + src)],
+  material: fabric,
+  size: sizes,
+  color: colors,
+  brand: { '@type': 'Brand', name: 'Fitclo' },
+  manufacturer: { '@id': 'https://www.fitcloo.com/#organization' },
+  category: "Matching Sets / Tennis Skirt Sets / Activewear Skort Sets",
+  countryOfOrigin: { '@type': 'Country', name: 'China' },
   additionalProperty: [
-    { '@type': 'PropertyValue', name: 'Product type', value: '2 Piece Women Tennis Skirt Set' },
-    { '@type': 'PropertyValue', name: 'Fabric', value: 'Nude-Feel 78% Nylon / 22% Spandex (78% Polyamide / 22% Elastane)' },
-    { '@type': 'PropertyValue', name: 'Sizes', value: 'S, M, L, XL + or Customization' },
-    { '@type': 'PropertyValue', name: 'Applications', value: 'Tennis, golf, pickleball, yoga, gym, running and athleisure' },
-    { '@type': 'PropertyValue', name: 'Features', value: 'Racerback support, contrast binding, side slit pockets, built-in shorts, four-way stretch' },
-    { '@type': 'PropertyValue', name: 'Private label', value: 'Logo, labels, hang tags, packaging, etc.' },
-    { '@type': 'PropertyValue', name: 'Payment', value: 'T/T, Credit Card, PayPal' },
-  ],
+    ['Set includes', components],
+    ['Unbranded MOQ', minimum],
+    ['Sample', sample],
+    ['Color mix', 'Subject to stock confirmation'],
+  ].map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
 };
 
 const productBreadcrumbSchema = {
@@ -153,8 +141,8 @@ const faqSchema = {
 ---
 
 <BaseLayout whatsappProductCode={productCode} whatsappProductName={productName}
-  title="Racerback Tennis Skirt Set TZ2134-2 | Wholesale 2-Piece Tennis Skort Set"
-  description="Wholesale Racerback Tennis Skirt Set TZ2134-2 with nude-feel 78% nylon / 22% spandex fabric. 2-piece tennis, golf, pickleball, yoga and running skort set for private label activewear brands."
+  title={"Wholesale Racerback Tank & Tennis Skort Set | TZ2134-2"}
+  description={"TZ2134-2 pairs a contrast-trim racerback tank with a tennis skort with inner shorts. Compare five colors, S–XL. Request one sample or a 20-set quote."}
   canonicalURL={productUrl}
   image={productImage}
   structuredData={[productSchema, productBreadcrumbSchema, faqSchema]}
@@ -205,12 +193,7 @@ const faqSchema = {
           <div class="pt-1">
             <p class="text-[11px] font-bold tracking-[0.2em] text-[#d8b456] font-['Century_Gothic',sans-serif]">READY STOCK - PRIVATE LABEL - OEM</p>
             <h1 class="mt-5 max-w-[760px] text-[36px] font-bold leading-[1.06] text-white sm:text-[48px] font-['Century_Gothic',sans-serif]">{productName}</h1>
-            <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75 md:text-[17px] font-['Century_Gothic',sans-serif]">
-              A comfortable solid 2-piece tennis skirt set for women with a racerback tank, contrast binding trim, side-slit skort and built-in shorts. This style is suitable for tennis, golf, pickleball, yoga, running, gym outfits and court-to-street activewear collections.
-            </p>
-            <p class="mt-4 max-w-[720px] text-[13px] leading-[1.65] text-white/52 font-['Century_Gothic',sans-serif]">
-              Buyer search direction: Comfortable Solid 2-Piece Tennis Skirt Set, New Outdoor Contrast Short Yoga Activewear Set for Women, Yoga Golf Running Skort Set.
-            </p>
+            <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75 md:text-[17px] font-['Century_Gothic',sans-serif]">{description}</p>
 
             <dl class="mt-8 grid gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2 lg:grid-cols-3">
               {quickFacts.map(([label, value]) => (
@@ -221,11 +204,7 @@ const faqSchema = {
               ))}
             </dl>
 
-            <div class="mt-8 flex flex-wrap items-center gap-3 font-['Century_Gothic',sans-serif]">
-              <a href="#product-inquiry" class="inline-flex min-h-12 items-center justify-center rounded-full bg-[#d8b456] px-6 py-3 text-[13px] font-bold text-[#101010] transition-colors hover:bg-[#efd078]" data-product-track="click_quote_cta">Request Wholesale Quote</a>
-              <a href="#product-inquiry" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/35 px-6 py-3 text-[13px] font-bold text-white transition-colors hover:border-[#d8b456] hover:text-[#d8b456]" data-product-track="click_sample_cta">Order a TZ2134-2 Sample</a>
-              <a href="#customization" class="inline-flex min-h-12 items-center text-[13px] font-bold text-[#d8b456] transition-colors hover:text-white">View Customization Options <span class="ml-2" aria-hidden="true">-&gt;</span></a>
-            </div>
+            <StockSetActions sku={productCode} />
           </div>
         </div>
       </div>
@@ -235,11 +214,11 @@ const faqSchema = {
       <div class="mx-auto grid max-w-[1240px] gap-10 px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-10">
         <div>
           <p class="text-[11px] font-bold tracking-[0.19em] text-[#d8b456] font-['Century_Gothic',sans-serif]">BUYER SUMMARY</p>
-          <h2 id="buyer-summary-heading" class="mt-4 max-w-[460px] text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">A tennis-inspired skort set for activewear brands.</h2>
+          <h2 id="buyer-summary-heading" class="mt-4 max-w-[460px] text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">Is TZ2134-2 a tennis dress or a two-piece set?</h2>
         </div>
         <div class="border-l-2 border-[#d8b456] pl-6">
-          <p class="text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">The TZ2134-2 set gives buyers a compact product story: a racerback upper body, contrast binding trim, a feminine skirt silhouette and practical built-in shorts. It can sit in tennis capsules, golf collections, pickleball drops, studio outfits and summer court-to-street ranges.</p>
-          <p class="mt-4 text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">Fitclo can support ready-stock sourcing, stock style private label branding or full OEM development when a brand needs custom colors, trims, sizing, fabric or packaging.</p>
+          <p class="text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">The tank and skort are separate garments. The shorts are part of the skort. A different sports bra shown in the series photo is sold separately.</p>
+          <p class="mt-4 text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">Confirm stock for the selected color and size mix. Request measurements for each piece before ordering.</p>
         </div>
       </div>
     </section>
@@ -420,7 +399,7 @@ const faqSchema = {
             <label for="product-inquiry-type" class="block text-[11px] font-bold tracking-[0.12em] text-white/85 font-['Century_Gothic',sans-serif]">INQUIRY TYPE</label>
             <select id="product-inquiry-type" name="inquiry_type" class="mt-2 w-full rounded-[8px] border border-white/20 bg-[#0b0c0f] px-4 py-3 text-[14px] text-white outline-none transition-colors focus:border-[#d8b456] font-['Century_Gothic',sans-serif]">
               <option value="Sample">Sample</option>
-              <option value="Ready Stock">Ready Stock</option>
+              <option value="Ready Stock" selected>Ready Stock</option>
               <option value="Private Label">Private Label</option>
               <option value="Full OEM">Full OEM</option>
             </select>

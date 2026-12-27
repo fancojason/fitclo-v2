@@ -1,4 +1,6 @@
 ---
+import StockSetActions from './StockSetActions.astro';
+import { stockSetUpdates, stockQuestions } from '../data/stockSetUpdates';
 import StockSample from './StockSample.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { businessFacts } from '../data/businessFacts';
@@ -26,10 +28,25 @@ const imageAlt = product.imageAlt?.includes(product.styleCode) ? product.imageAl
 const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category });
 import { buyerCases } from '../data/buyerCases';
 const buying = buyerCases.find(c=>c.styles.some(s=>s.code===product.styleCode));
+const guide = stockSetUpdates.find(g => g.sku === product.styleCode && g.path === Astro.url.pathname);
+const questions = guide ? [...guide.questions, ...stockQuestions] : [];
+const faqSchema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: questions.map(([name, text]) => ({
+    '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text },
+  })),
+};
 const productSchema = {
   '@context': 'https://schema.org', '@type': 'Product', '@id': `${url}#product`,
-  name: product.name, sku: product.styleCode, description: product.description,
-  image: `https://www.fitcloo.com${product.image}`, url,
+  name: product.name, sku: product.styleCode, description: guide?.description ?? product.description,
+  image: guide ? [product.image, ...guide.photos.map(([src]) => src)].map(src => 'https://www.fitcloo.com' + src) : 'https://www.fitcloo.com' + product.image, url,
+  ...(guide && {
+    color: guide.colors, size: ['S', 'M', 'L', 'XL'], material: guide.fabric,
+    additionalProperty: [
+      ['Set includes', guide.components], ['Unbranded MOQ', '20 sets per style'],
+      ['Sample', '1 unbranded set'], ['Color mix', 'Subject to stock confirmation'],
+    ].map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
+  }),
   brand: { '@type': 'Brand', name: 'Fitclo' }, category: categoryLabel,
 };
 const breadcrumbSchema = {
@@ -40,7 +57,7 @@ const breadcrumbSchema = {
   ],
 };
 ---
-<BaseLayout title={seoTitle} description={metaDescription} canonicalURL={url} image={`https://www.fitcloo.com${product.image}`} structuredData={[productSchema, breadcrumbSchema]} includeBreadcrumbSchema={false} whatsappProductCode={product.styleCode} whatsappProductName={product.name}>
+<BaseLayout title={seoTitle} description={metaDescription} canonicalURL={url} image={`https://www.fitcloo.com${product.image}`} structuredData={[productSchema, breadcrumbSchema, ...(guide ? [faqSchema] : [])]} includeBreadcrumbSchema={false} whatsappProductCode={product.styleCode} whatsappProductName={product.name}>
   <main data-inquiry-view-code={product.styleCode} class="bg-[#090a0c] text-white">
     <div class="mx-auto max-w-[1240px] px-6 pb-20 pt-[112px] lg:px-10">
       <nav aria-label="Breadcrumb" class="mb-8 text-xs text-white/60"><a href="/">Home</a> / <a href={categoryUrl}>{categoryLabel}</a> / {product.styleCode}</nav>
@@ -54,24 +71,71 @@ const breadcrumbSchema = {
         <div>
           <p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">WHOLESALE ACTIVEWEAR · STYLE {product.styleCode}</p>
           <h1 class="mt-5 text-4xl font-bold leading-tight sm:text-5xl">{product.name}</h1>
-          <p class="mt-6 text-base leading-8 text-white/75">{product.description}</p>
+          <p class="mt-6 text-base leading-8 text-white/75">{guide?.description ?? product.description}</p>
+          {guide ? (
+            <dl class="mt-8 grid gap-x-5 gap-y-4 border-y border-white/15 py-5 sm:grid-cols-2">
+              {[
+                ['Set includes', guide.components],
+                ['Unbranded MOQ', '20 sets per style'],
+                ['Colors shown', guide.colors.join(' / ')],
+                ['Sizes', 'S, M, L, XL'],
+                ['Fabric', guide.fabric],
+                ['Sample', '1 unbranded set'],
+                ['Color mix', 'Subject to stock confirmation'],
+                ['Style code', product.styleCode],
+              ].map(([label, text]) => <div><dt class="text-xs text-[#d8b456]">{label}</dt><dd class="mt-2 text-sm">{text}</dd></div>)}
+            </dl>
+          ) : (
           <dl class="mt-8 grid gap-5 border-y border-white/15 py-6 sm:grid-cols-2">
             <div><dt class="text-xs text-[#d8b456]">Style code</dt><dd class="mt-2 font-semibold">{product.styleCode}</dd></div>
             <div><dt class="text-xs text-[#d8b456]">Ready-stock MOQ</dt><dd class="mt-2 font-semibold">{product.moq} per style; confirm current terms</dd></div>
             <div><dt class="text-xs text-[#d8b456]">Product category</dt><dd class="mt-2 font-semibold">{categoryLabel}</dd></div>
             <div><dt class="text-xs text-[#d8b456]">Current variants</dt><dd class="mt-2 font-semibold">Confirm colors, sizes and live stock</dd></div>
           </dl>
+          )}
+          {guide ? <div data-english-quote><StockSetActions sku={product.styleCode} /></div> : (
           <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mr-3 mt-8 inline-flex min-h-12 items-center border border-[#d8b456] px-6 font-bold text-[#efcc83]">Request a written quote</a>
+          )}
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex min-h-12 items-center bg-[#d8b456] px-6 font-bold text-[#101010]">Ask about style {product.styleCode}</a>
-          <StockSample sku={product.styleCode} sets={/sets/i.test(product.moq) || product.category==='matching-sets' || product.styleCode==='3335'} dark />
+          {!guide && <StockSample sku={product.styleCode} sets={/sets/i.test(product.moq) || product.category==='matching-sets' || product.styleCode==='3335'} dark />}
           <p class="mt-4 text-sm leading-6 text-white/55"><span data-english-quote class="font-semibold text-[#efcc83]">Your style code carries over. </span>Share your destination, quantity and preferred color/size mix for a current quotation.</p>
         </div>
       </div>
+      {guide ? (
+        <>
+          <section class="mt-16 border-t border-white/15 pt-10">
+            <h2 class="mb-7 text-3xl font-bold">Color and construction photos</h2>
+            <div class="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {guide.photos.map(([src, label, width, height]) => (
+                <figure class="min-w-0">
+                  <a href={String(src)} class="block focus-visible:outline-2 focus-visible:outline-[#d8b456]">
+                    <img src={String(src)} width={Number(width)} height={Number(height)} loading="lazy" decoding="async"
+                      class="aspect-[4/5] w-full bg-white object-contain" alt={guide.sku + ' — ' + label} />
+                  </a>
+                  <figcaption class="mt-3 text-sm text-white/80">{label}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+          <section class="mt-16 border-t border-white/15 pt-10">
+            <h2 class="mb-6 text-3xl font-bold">Buyer FAQ</h2>
+            <div class="max-w-[900px]">
+              {questions.map(([question, answer]) => (
+                <details class="border-b border-white/15">
+                  <summary class="cursor-pointer py-5 text-lg font-semibold">{question}</summary>
+                  <p class="pb-5 leading-7 text-white/75">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
       <section class="mt-20 grid gap-10 border-t border-white/15 pt-12 lg:grid-cols-2">
         <div><p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">DESIGN DETAILS</p><h2 class="mt-4 text-3xl font-bold">What this style shows</h2><ul class="mt-6 space-y-4 text-white/75">{designNotes.map((note) => <li class="border-l-2 border-[#d8b456] pl-4 leading-7">{note}</li>)}</ul></div>
         <div><p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">BUYER CHECKLIST</p><h2 class="mt-4 text-3xl font-bold">Confirm before purchasing</h2><p class="mt-6 leading-8 text-white/75">{buyerNote}</p><p class="mt-5 leading-8 text-white/75">Fabric composition, GSM, garment measurements, available colors and sizes, price and live inventory have not been verified for this style. Ask Fitclo for the current specification and sample before committing to a bulk order.</p></div>
       </section>
-      <section class="mt-20 border-t border-white/15 pt-12"><p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">SOURCING ROUTES</p><h2 class="mt-4 text-3xl font-bold">Ready stock, branding and custom development</h2><div class="mt-8 grid gap-7 md:grid-cols-3"><div><h3 class="text-lg font-bold">Ready-stock inquiry</h3><p class="mt-3 text-sm leading-7 text-white/70">The catalog lists this as a ready-stock style. The {product.moq} figure is a catalog reference, not a guarantee of live stock or a fixed color/size mix. {businessFacts.readyStock.dispatch}</p></div><div><h3 class="text-lg font-bold">Branding on an existing style</h3><p class="mt-3 text-sm leading-7 text-white/70">Ask which logo, label, hang-tag or packaging options are feasible for this specific style. Branding can change minimums and timing.</p></div><div><h3 class="text-lg font-bold">OEM/ODM version</h3><p class="mt-3 text-sm leading-7 text-white/70">For changes to fabric, pattern or construction, send a tech pack and quantity plan. {businessFacts.oem.moq}</p></div></div><p class="mt-8 text-sm leading-7 text-white/60">Ready-stock sample costs depend on the selected style. Freight, delivery time, DDP availability and taxes depend on the destination and shipping route.</p></section>
+      )}
+      <section id={guide ? "customization" : undefined} class="mt-20 border-t border-white/15 pt-12"><p class="text-xs font-bold tracking-[.18em] text-[#d8b456]">SOURCING ROUTES</p><h2 class="mt-4 text-3xl font-bold">Ready stock, branding and custom development</h2><div class="mt-8 grid gap-7 md:grid-cols-3"><div><h3 class="text-lg font-bold">Ready-stock inquiry</h3><p class="mt-3 text-sm leading-7 text-white/70">The catalog lists this as a ready-stock style. The {product.moq} figure is a catalog reference, not a guarantee of live stock or a fixed color/size mix. {businessFacts.readyStock.dispatch}</p></div><div><h3 class="text-lg font-bold">Branding on an existing style</h3><p class="mt-3 text-sm leading-7 text-white/70">Ask which logo, label, hang-tag or packaging options are feasible for this specific style. Branding can change minimums and timing.</p></div><div><h3 class="text-lg font-bold">OEM/ODM version</h3><p class="mt-3 text-sm leading-7 text-white/70">For changes to fabric, pattern or construction, send a tech pack and quantity plan. {businessFacts.oem.moq}</p></div></div><p class="mt-8 text-sm leading-7 text-white/60">Ready-stock sample costs depend on the selected style. Freight, delivery time, DDP availability and taxes depend on the destination and shipping route.</p></section>
       <section class="mt-20 border-t border-white/15 pt-12"><h2 class="text-3xl font-bold">Continue your shortlist</h2><p class="mt-5 leading-8 text-white/70">{related && <>Compare <a href={related.href} class="text-[#d8b456] underline">{related.label}</a>, </>}browse all <a href={categoryUrl} class="text-[#d8b456] underline">{categoryLabel.toLowerCase()}</a>, or read the <a href="/blogs/" class="text-[#d8b456] underline">Fitclo buying guides</a>. When you contact us, include style {product.styleCode} so we can check the right product.</p></section>
       {buying && <aside data-en-buyer-example="true" class="mt-10 border-t border-white/15 pt-8">
         <p class="mb-3 text-sm text-white/70">BUYER QUESTION</p>

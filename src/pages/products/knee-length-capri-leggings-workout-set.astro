@@ -1,5 +1,6 @@
 ---
 import { productThumbnail } from '../../lib/product-thumbnail';
+import StockSetActions from '../../components/StockSetActions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getWhatsAppUrl } from '../../lib/whatsapp';
 import { fixedProductGalleryImages } from '../../data/productGalleryDefaults';
@@ -40,60 +41,55 @@ const detailImages = [
   ['/images/products/knee-length-capri-leggings-workout-set/tz7655-7-seamless-fabric.webp', 'Seamless knitted nylon spandex fabric for capri workout set'],
 ];
 
+const description = "TZ7655-7 pairs a V-neck racerback tank with high-waist capri leggings. The hem sits around the knee. The back view shows the narrow racerback and the gathered center seam on the leggings.";
+const components = "Racerback tank and knee-length capris";
+const fabric = "90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)";
+const colors = ["Terracotta","Raspberry Red","Espresso Brown","Plum Purple","Black"];
+const sizes = ['S', 'M', 'L', 'XL'];
+const minimum = '20 sets per style';
+const sample = '1 unbranded set, sample and shipping quoted separately';
 const quickFacts = [
-  ['Set includes', 'V-neck racerback tank top + high waist knee-length capri leggings'],
-  ['Fabric', 'Seamless 90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)'],
-  ['Sizes', 'S, M, L, XL + or Customization'],
-  ['MOQ', '20 Sets'],
-  ['Branding', 'Logo, labels, hang tags, packaging, etc.'],
-  ['Samples', 'Available before bulk production'],
+  ['Set includes', components],
+  ['Unbranded MOQ', minimum],
+  ['Sample', '1 unbranded set'],
+  ['Colors shown', colors.join(' / ')],
+  ['Sizes', sizes.join(', ')],
+  ['Fabric', fabric],
 ];
 
 const specificationRows = [
-  ['Product Type', 'Women Two-Piece Seamless Capri Workout Set', 'Style Code', productCode],
-  ['Fabric', 'Seamless 90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)', 'Sample', 'Available before bulk production'],
-  ['Design', 'V-neck racerback tank top + high waist knee-length capri leggings', 'Private Label', 'Logo, labels, hang tags, packaging, etc.'],
-  ['Sizes', 'S, M, L, XL + or Customization', 'OEM / ODM', 'Custom fabric, colors, fit, pattern and packaging, etc.'],
-  ['Colors', 'Terracotta, Raspberry Red, Espresso Brown, Plum Purple, Black + customization, etc.', 'Logo Position', 'Front, back, waist, legs, hang tags and packaging, etc.'],
-  ['Applications', 'Yoga, Pilates, gym workout, running, summer fitness, studio training and athleisure', 'Features', 'Seamless knitted, breathable, moisture-wicking, high elasticity, wrinkle-resistant and wear-resistant'],
-  ['Construction', 'V-neck, racerback design, invisible scrunch, high waist and knee-length 3/4 capri leggings', 'Payment', 'T/T, Credit Card, PayPal'],
+  ['Style Code', productCode, 'Sample', sample],
+  ['Set includes', components, 'Unbranded MOQ', minimum],
+  ['Fabric', fabric, 'Private label', 'Logo, labels and packaging quoted by method'],
+  ['Sizes', sizes.join(', '), 'Size mix', 'Mix available sizes within this style'],
+  ['Colors shown', colors.join(', '), 'Color mix', 'Subject to stock confirmation'],
+  ['Shipping', 'Quoted by destination and quantity', 'OEM', 'Separate quote for fabric or pattern changes'],
 ];
 
 const faqs = [
   {
-    question: 'What is the fabric for TZ7655-7?',
-    answer:
-      'TZ7655-7 uses seamless 90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane). The fabric is designed for stretch recovery, smooth compression, moisture-wicking performance and a soft knitted hand feel.',
+    question: "How do I check where the hem will sit?",
+    answer: "Ask for the inseam in your sample size. Measure from the crotch to the inside hem on a pair you already sell, then compare the two measurements. Try bending the knee to check the cuff position.",
   },
   {
-    question: 'Is this a capri workout set or a knee-length leggings set?',
-    answer:
-      'It can be positioned as both. Buyers can list it as a capri workout set, knee-length leggings set, 3/4 workout leggings set, seamless yoga outfit or two-piece Pilates set depending on the sales channel.',
+    question: "Can I mix colors and sizes in a wholesale order?",
+    answer: "Yes. The minimum is 20 complete unbranded sets of one style in total. List the sizes and quantities under each color. We confirm the available combinations before you order.",
   },
   {
-    question: 'What sizes are available?',
-    answer:
-      'Ready-stock sizing is S, M, L and XL. Custom sizing, grading and fit adjustments can be reviewed for private label or OEM production.',
+    question: "Can I order one sample set?",
+    answer: "Yes. Request one unbranded set and include your preferred color, size and destination. We quote the sample cost and shipping separately.",
   },
   {
-    question: 'Can the product use private label branding?',
-    answer:
-      'Yes. Fitclo can support logo placement, woven labels, heat transfer labels, hang tags, packaging bags and other brand assets based on your artwork and order requirements.',
+    question: "How can I compare wholesale prices?",
+    answer: "Tell us your planned order quantity and any alternatives. For example, ask for the price per complete set at 20 and at 50 sets. We quote the two quantities separately.",
   },
   {
-    question: 'What buyer search terms fit this product?',
-    answer:
-      'Relevant search terms include Seamless V-neck Racerback Tank Top Yoga Outfit, High Waist Pants, Women Two-piece Knee-Length Capri Leggings Workout Set, capri workout set, knee-length leggings set and 3/4 workout leggings.',
+    question: "Does the stock minimum apply to private label orders?",
+    answer: "The 20-set minimum covers unbranded stock. Send the artwork and placement for a logo, label or packaging quote. Minimums, fees and timing depend on the method. A different cut or fabric needs a separate OEM quote.",
   },
   {
-    question: 'Can I request sample approval before a bulk order?',
-    answer:
-      'Yes. Sample approval helps check fabric hand feel, opacity, V-neck fit, racerback construction, waistband compression, capri length and branding position before bulk production.',
-  },
-  {
-    question: 'Can Fitclo customize the color?',
-    answer:
-      'Yes. Existing colors are faster for ready-stock programs. Custom colors can be reviewed for OEM development after confirming target Pantone, MOQ, lead time and fabric requirements.',
+    question: "When can you ship my order?",
+    answer: "Send the destination, postal code and target date. We check the requested colors and sizes before confirming dispatch. Transit time is estimated separately for your destination.",
   },
 ];
 
@@ -102,36 +98,24 @@ const productSchema = {
   '@type': 'Product',
   '@id': `${productUrl}#product`,
   name: productName,
-  description:
-    'Knee-Length Capri Leggings Workout Set TZ7655-7 is a seamless women two-piece activewear outfit with a V-neck racerback tank top, high waist knee-length 3/4 capri leggings and seamless 90% nylon / 10% spandex fabric for wholesale, private label and OEM activewear brands.',
-  url: productUrl,
-  image: [...galleryImages.map((image) => `https://www.fitcloo.com${image.src}`), ...detailImages.map(([src]) => `https://www.fitcloo.com${src}`)],
   sku: productCode,
   mpn: productCode,
-  material: 'Seamless 90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)',
-  size: 'S, M, L, XL + or Customization',
-  brand: {
-    '@type': 'Brand',
-    name: 'Fitclo',
-  },
-  manufacturer: {
-    '@id': 'https://www.fitcloo.com/#organization',
-  },
-  category: 'Matching Sets / Capri Workout Sets / Knee-Length Leggings Sets',
-  countryOfOrigin: {
-    '@type': 'Country',
-    name: 'China',
-  },
+  description,
+  url: productUrl,
+  image: [productImage, ...detailImages.map(([src]) => 'https://www.fitcloo.com' + src)],
+  material: fabric,
+  size: sizes,
+  color: colors,
+  brand: { '@type': 'Brand', name: 'Fitclo' },
+  manufacturer: { '@id': 'https://www.fitcloo.com/#organization' },
+  category: "Matching Sets / Capri Workout Sets / Knee-Length Leggings Sets",
+  countryOfOrigin: { '@type': 'Country', name: 'China' },
   additionalProperty: [
-    { '@type': 'PropertyValue', name: 'Product type', value: 'Women Two-Piece Seamless Capri Workout Set' },
-    { '@type': 'PropertyValue', name: 'Fabric', value: 'Seamless 90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)' },
-    { '@type': 'PropertyValue', name: 'Sizes', value: 'S, M, L, XL + or Customization' },
-    { '@type': 'PropertyValue', name: 'MOQ', value: '20 Sets' },
-    { '@type': 'PropertyValue', name: 'Applications', value: 'Yoga, Pilates, gym workout, running, summer fitness, studio training and athleisure' },
-    { '@type': 'PropertyValue', name: 'Features', value: 'Seamless knitted, breathable, moisture-wicking, high elasticity, wrinkle-resistant and wear-resistant' },
-    { '@type': 'PropertyValue', name: 'Private label', value: 'Logo, labels, hang tags, packaging, etc.' },
-    { '@type': 'PropertyValue', name: 'Payment', value: 'T/T, Credit Card, PayPal' },
-  ],
+    ['Set includes', components],
+    ['Unbranded MOQ', minimum],
+    ['Sample', sample],
+    ['Color mix', 'Subject to stock confirmation'],
+  ].map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
 };
 
 const productBreadcrumbSchema = {
@@ -157,8 +141,8 @@ const faqSchema = {
 ---
 
 <BaseLayout whatsappProductCode={productCode} whatsappProductName={productName}
-  title="Knee-Length Capri Leggings Workout Set TZ7655-7 | Seamless 3/4 Yoga Outfit"
-  description="Wholesale TZ7655-7 seamless capri workout set with V-neck racerback tank top, high waist knee-length 3/4 leggings, 90% nylon / 10% spandex fabric and private label options."
+  title={"Wholesale Racerback Tank & Knee-Length Capri Set | TZ7655-7"}
+  description={"Compare five colors of TZ7655-7, a seamless V-neck tank and knee-length leggings set in S–XL. Ask for one sample or a wholesale quote for 20 sets."}
   canonicalURL={productUrl}
   image={productImage}
   structuredData={[productSchema, productBreadcrumbSchema, faqSchema]}
@@ -218,12 +202,7 @@ const faqSchema = {
           <div class="pt-1">
             <p class="text-[11px] font-bold tracking-[0.2em] text-[#d8b456] font-['Century_Gothic',sans-serif]">READY STOCK - PRIVATE LABEL - OEM</p>
             <h1 class="mt-5 max-w-[760px] text-[36px] font-bold leading-[1.06] text-white sm:text-[48px] font-['Century_Gothic',sans-serif]">{productName}</h1>
-            <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75 md:text-[17px] font-['Century_Gothic',sans-serif]">
-              A seamless capri workout set built around a V-neck racerback tank top and high waist knee-length capri leggings. It is designed for yoga, Pilates, gym training, summer running outfits and private label activewear brands that need a clean 3/4 workout leggings story.
-            </p>
-            <p class="mt-4 max-w-[720px] text-[13px] leading-[1.65] text-white/52 font-['Century_Gothic',sans-serif]">
-              Buyer search direction: Seamless V-neck Racerback Tank Top Yoga Outfit High Waist Pants Women's Two-piece Knee-Length Capri Leggings Workout Set.
-            </p>
+            <p class="mt-6 max-w-[710px] text-[16px] leading-[1.75] text-white/75 md:text-[17px] font-['Century_Gothic',sans-serif]">{description}</p>
 
             <dl class="mt-8 grid gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2 lg:grid-cols-3">
               {quickFacts.map(([label, value]) => (
@@ -234,11 +213,7 @@ const faqSchema = {
               ))}
             </dl>
 
-            <div class="mt-8 flex flex-wrap items-center gap-3 font-['Century_Gothic',sans-serif]">
-              <a href="#product-inquiry" class="inline-flex min-h-12 items-center justify-center rounded-full bg-[#d8b456] px-6 py-3 text-[13px] font-bold text-[#101010] transition-colors hover:bg-[#efd078]">Request Wholesale Quote</a>
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/35 px-6 py-3 text-[13px] font-bold text-white transition-colors hover:border-[#d8b456] hover:text-[#d8b456]">Order a TZ7655-7 Sample</a>
-              <a href="#customization" class="inline-flex min-h-12 items-center text-[13px] font-bold text-[#d8b456] transition-colors hover:text-white">View Customization Options <span class="ml-2" aria-hidden="true">-&gt;</span></a>
-            </div>
+            <StockSetActions sku={productCode} />
           </div>
         </div>
       </div>
@@ -248,15 +223,11 @@ const faqSchema = {
       <div class="mx-auto grid max-w-[1240px] gap-10 px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-10">
         <div>
           <p class="text-[11px] font-bold tracking-[0.19em] text-[#d8b456] font-['Century_Gothic',sans-serif]">BUYER SUMMARY</p>
-          <h2 id="buyer-summary-heading" class="mt-4 max-w-[500px] text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">A seamless knee-length leggings set for warmer-season drops.</h2>
+          <h2 id="buyer-summary-heading" class="mt-4 max-w-[500px] text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">Which length is included in TZ7655-7?</h2>
         </div>
         <div class="border-l-2 border-[#d8b456] pl-6">
-          <p class="text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">
-            TZ7655-7 is useful when buyers want a capri workout set that feels lighter than full-length leggings but still looks like a coordinated performance outfit. The V-neck racerback top helps the set read sporty, while the knee-length 3/4 leggings support yoga, Pilates, gym and casual summer fitness merchandising.
-          </p>
-          <p class="mt-4 text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">
-            For activewear brands, this product can be positioned as a seamless yoga set, knee-length leggings set, 3/4 workout leggings outfit, racerback tank top set or private label capri activewear program.
-          </p>
+          <p class="text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">The set includes the V-neck tank and knee-length leggings. The shorts and longer leggings in the series photo are separate options. Use TZ7655-7 in your request to specify the capri version.</p>
+          <p class="mt-4 text-[16px] leading-[1.8] text-white/68 font-['Century_Gothic',sans-serif]">Confirm stock for the selected color and size mix. Request measurements for each piece before ordering.</p>
         </div>
       </div>
     </section>
@@ -293,7 +264,7 @@ const faqSchema = {
           <p class="text-[11px] font-bold tracking-[0.19em] text-[#d8b456] font-['Century_Gothic',sans-serif]">PRODUCT DETAILS</p>
           <h2 id="details-heading" class="mt-4 text-[30px] font-bold sm:text-[38px] font-['Century_Gothic',sans-serif]">Detail views and color options</h2>
           <p class="mt-4 text-[15px] leading-[1.75] text-white/65 font-['Century_Gothic',sans-serif]">
-            Use these images to evaluate silhouette, V-neck depth, racerback construction, seamless fabric texture, waistband height, invisible scrunch shaping and knee-length capri proportion.
+            Compare the front and back views with the construction details.
           </p>
         </div>
         <div class="mt-10 grid gap-5 md:grid-cols-3">
@@ -309,22 +280,22 @@ const faqSchema = {
     <section class="py-16 lg:py-20" aria-labelledby="features-heading">
       <div class="mx-auto max-w-[1240px] px-6 lg:px-10">
         <p class="text-[11px] font-bold tracking-[0.19em] text-[#d8b456] font-['Century_Gothic',sans-serif]">KEY DESIGN FEATURES</p>
-        <h2 id="features-heading" class="mt-4 text-[30px] font-bold sm:text-[38px] font-['Century_Gothic',sans-serif]">A seamless capri set built for high-search summer activewear demand.</h2>
+        <h2 id="features-heading" class="mt-4 text-[30px] font-bold sm:text-[38px] font-['Century_Gothic',sans-serif]">What to check on the sample</h2>
         <div class="mt-10 grid gap-7 md:grid-cols-3">
           <div class="border-t-2 border-[#d8b456] pt-5">
             <p class="text-[12px] font-bold tracking-[0.12em] text-[#d8b456] font-['Century_Gothic',sans-serif]">01</p>
             <h3 class="mt-4 text-[19px] font-bold font-['Century_Gothic',sans-serif]">V-neck racerback tank</h3>
-            <p class="mt-3 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">The seamless V-neck top gives the set a clear fitness silhouette while the racerback supports yoga, Pilates, studio training and summer gym outfits.</p>
+            <p class="mt-3 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Raise your arms and check how the straps sit against the shoulder blades.</p>
           </div>
           <div class="border-t-2 border-[#d8b456] pt-5">
             <p class="text-[12px] font-bold tracking-[0.12em] text-[#d8b456] font-['Century_Gothic',sans-serif]">02</p>
             <h3 class="mt-4 text-[19px] font-bold font-['Century_Gothic',sans-serif]">Knee-length capri leggings</h3>
-            <p class="mt-3 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">The 3/4 workout leggings length helps brands cover capri workout set, knee-length leggings set and warm-weather activewear searches.</p>
+            <p class="mt-3 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Check the hem against the knee on the size your customers wear most often.</p>
           </div>
           <div class="border-t-2 border-[#d8b456] pt-5">
             <p class="text-[12px] font-bold tracking-[0.12em] text-[#d8b456] font-['Century_Gothic',sans-serif]">03</p>
-            <h3 class="mt-4 text-[19px] font-bold font-['Century_Gothic',sans-serif]">Seamless compression feel</h3>
-            <p class="mt-3 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">90% nylon and 10% spandex creates a smooth knitted surface with stretch recovery, light compression and a clean private label finish.</p>
+            <h3 class="mt-4 text-[19px] font-bold font-['Century_Gothic',sans-serif]">Seamless knit</h3>
+            <p class="mt-3 text-[14px] leading-[1.7] text-white/65 font-['Century_Gothic',sans-serif]">Check how the waistband returns to shape after a bend and how the knit looks under tension.</p>
           </div>
         </div>
       </div>
@@ -381,11 +352,11 @@ const faqSchema = {
     <section class="border-y border-white/10 bg-[#111218] py-16 lg:py-20" aria-labelledby="fabric-heading">
       <div class="mx-auto max-w-[1240px] px-6 lg:px-10">
         <p class="text-[11px] font-bold tracking-[0.19em] text-[#d8b456] font-['Century_Gothic',sans-serif]">FABRIC &amp; PERFORMANCE</p>
-        <h2 id="fabric-heading" class="mt-4 text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">Seamless nylon-spandex for a smooth compression look.</h2>
+        <h2 id="fabric-heading" class="mt-4 text-[30px] font-bold leading-[1.16] sm:text-[38px] font-['Century_Gothic',sans-serif]">Seamless knit</h2>
         <div class="mt-9 grid gap-6 md:grid-cols-3">
           {[
-            ['90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)', 'A seamless knitted base for stretch, compression and a smooth hand feel.'],
-            ['Moisture-wicking structure', 'Built for gym, yoga, Pilates and summer fitness scenes where breathability matters.'],
+            ['90% Nylon / 10% Spandex (90% Polyamide / 10% Elastane)', 'Check the fabric under the lighting and movement conditions your customers expect.'],
+            ['Sample checks', 'Check coverage on a sample before making performance claims.'],
             ['Wear-resistant finish', 'Suitable for repeated try-on, active use and athleisure merchandising.'],
           ].map(([title, description]) => (
             <div class="border border-white/12 bg-[#090a0c] p-6">
@@ -427,7 +398,7 @@ const faqSchema = {
         </div>
         <ul class="grid gap-4 text-[14px] leading-[1.75] text-white/68 font-['Century_Gothic',sans-serif]">
           <li>Check V-neck depth, racerback coverage and chest support against your customer fit expectation.</li>
-          <li>Review capri length, waistband compression and invisible scrunch position on the selected size.</li>
+          <li>Use the sample to check the neckline, waistband and hem finish before bulk ordering.</li>
           <li>Confirm opacity, stretch recovery, color consistency and logo placement before bulk production.</li>
           <li>Approve carton, label, hang tag and packaging details before shipment.</li>
         </ul>
@@ -537,7 +508,7 @@ const faqSchema = {
             <label for="product-inquiry-type" class="block text-[11px] font-bold tracking-[0.12em] text-white/85 font-['Century_Gothic',sans-serif]">INQUIRY TYPE</label>
             <select id="product-inquiry-type" name="inquiry_type" class="mt-2 w-full border border-white/20 bg-[#0b0c0f] px-4 py-3 text-[14px] text-white outline-none transition-colors focus:border-[#d8b456] font-['Century_Gothic',sans-serif]">
               <option value="Sample">Sample</option>
-              <option value="Ready Stock">Ready Stock</option>
+              <option value="Ready Stock" selected>Ready Stock</option>
               <option value="Private Label">Private Label</option>
               <option value="Full OEM">Full OEM</option>
             </select>

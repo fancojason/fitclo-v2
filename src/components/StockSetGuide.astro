@@ -1,4 +1,5 @@
 ---
+import { stockReview } from '../data/stockReview';
 import PriceBreaks from './PriceBreaks.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCatalogProductByStyleCode } from '../data/productCatalog';
@@ -109,7 +110,9 @@ const product={'@context':'https://schema.org','@type':'Product','@id':url+'#pro
    ['Sample','One '+(single?unit:'complete set')+'. Sample price and freight quoted separately.'],
    ['Unbranded dispatch',unbranded]
  ].map(([name,value])=>({'@type':'PropertyValue',name,value}))};
-const faq={'@context':'https://schema.org','@type':'FAQPage','@id':url+'#questions',mainEntity:g.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))};
+const review = stockReview(sku, Astro.url.pathname);
+const questions = review ? [...g.questions, ['What should I inspect on the ' + sku + ' sample?', review.check]] : g.questions;
+const faq={'@context':'https://schema.org','@type':'FAQPage','@id':url+'#questions',mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))};
 const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison])=>({
  guide:{compareTitle,comparison},prod:getCatalogProductByStyleCode(code)!
 })):(Object.keys(guides) as SetCode[]).map(k=>({guide:guides[k],prod:getCatalogProductByStyleCode(k)!}));
@@ -208,7 +211,7 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
      <p class="eyebrow">Buyer FAQ</p><h2 id="faq-heading">Before you order</h2><p>{sku}</p>
      <img class="faq-photo" style={faqImage.w<340?`max-width:${faqImage.w}px`:undefined} src={faqImage.thumb} srcset={faqImage.w<=380?undefined:faqImage.thumb+' 380w, '+faqImage.src+' '+faqImage.w+'w'} sizes="(max-width:860px) 1px, (max-width:1100px) 30vw, 340px" width={faqImage.w} height={faqImage.h} loading="lazy" decoding="async" alt={faqImage.alt}/>
     </div>
-    <div>{g.questions.map(([question,answer],i)=><details open={i===0}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+    <div>{questions.map(([question,answer],i)=><details open={i===0}><summary>{question}</summary><p>{answer}</p></details>)}</div>
    </section>
   </div>
   <section id="brief" class="section" aria-labelledby="brief-title">

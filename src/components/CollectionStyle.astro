@@ -1,4 +1,5 @@
 ---
+import { stockReview } from '../data/stockReview';
 import StyleBuyingGuide from './StyleBuyingGuide.astro';
 import ProductBuyingGuide from './ProductBuyingGuide.astro';
 import { getCatalogProductByStyleCode } from '../data/productCatalog';
@@ -19,8 +20,10 @@ const comparisons=guide.alternatives.map(([code,title,reason])=>{
  if(!other)throw Error('Missing comparison '+code);
  return {code,title,reason,src:other.image,alt:other.name,href:productDetailLinks[other.id]||'/products/?q='+encodeURIComponent(code)+'#catalog'};
 });
+const review = stockReview(sku, Astro.url.pathname);
 const questions=[
  ...guide.qa,
+ ...(review ? [['How should I check the fabric on '+sku+'?', review.check]] : []),
  ['Can I split the order across sizes and colors?', 'Fitclo lists '+p.moq+' per style as an order reference. '+guide.example+' Ask for confirmation of stock and any per-color minimum before committing.'],
  ['What do you need to quote delivery?', 'Include the quantity, branding and packing requirements, delivery country, postal code and target arrival date. Ask for sample charges, shipping costs and the earliest dispatch date separately.']
 ];

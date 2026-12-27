@@ -1,4 +1,5 @@
 ---
+import { stockReview } from '../data/stockReview';
 import StockSample from './StockSample.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCatalogProductByStyleCode } from '../data/productCatalog';
@@ -36,8 +37,13 @@ const collection='/products/'+p.category+'/';
 if(related.some(r=>!r||!productDetailLinks[r.id])) throw Error('Missing comparison for '+sku);
 const crumbs=[['Home','/'],['Products','/products/'],[style.category,collection],[sku,productDetailLinks[p.id]]];
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))};
+const review = stockReview(sku, Astro.url.pathname);
+const reviewQuestion = 'How should I check the fabric on ' + sku + '?';
+const questions = review ? [...style.qa, [reviewQuestion, review.check]] : style.qa;
+const faq = {'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({'@type':'Question', name,acceptedAnswer:{'@type':'Answer',text}}))};
 const item={'@context':'https://schema.org','@type':'ItemPage','@id':url,url,inLanguage:'en',publisher:{'@id':origin+'/#organization'},mainEntity:{
  '@type':'Product','@id':url+'#product',url,sku,name,description:style.intro,
+ ...(review && {brand:{'@type':'Brand',name:'FITCLO'}}),
  category:style.category,material:fabric||undefined,color:colors.map(c=>c.name),size:sizes,
  image:photos.map(pic=>origin+pic.src),additionalProperty:[
   {'@type':'PropertyValue',propertyID:'catalog-order-reference',name:'Ready-stock MOQ',value:reference},
@@ -52,7 +58,7 @@ const gallery=[
 ];
 ---
 <BaseLayout title={style.title} description={style.meta} canonicalURL={url} image={origin+photos[0].src}
- preloadImage={p.image} structuredData={[item,breadcrumb]} includeBreadcrumbSchema={false}
+ preloadImage={p.image} structuredData={[item,breadcrumb,...(review ? [faq] : [])]} includeBreadcrumbSchema={false}
  whatsappProductCode={sku} whatsappProductName={name}>
  <article class="studio" data-inquiry-view-code={sku} style={'--accent-set:'+style.accent+';--tint:'+style.shade}>
   <input type="hidden" name="product_code" value={sku}/><input type="hidden" name="product_name" value={name}/>
@@ -158,7 +164,7 @@ const gallery=[
    <div>
     <p class="kicker">Wholesale &amp; samples</p>
     <h2 id="sample-title">Before you order {sku}</h2>
-    {style.qa.map(([q,answer],i)=><details open={i===0}><summary>{q}</summary><p>{answer}</p></details>)}
+    {questions.map(([q,answer],i)=><details open={i===0}><summary>{q}</summary><p>{answer}</p></details>)}
     <details><summary>Can I mix colors and sizes?</summary><p>Fitclo uses {reference} as a starting point. Send quantities by color and size for a stock check and a confirmed minimum.{isSet?' If you need different sizes for the top and bottoms, ask us to check the pairing.':''}</p></details>
     <details><summary>Can I order a sample with my logo?</summary><p>Send the artwork, requested placement, color, size and delivery country. {style.note} Ask for sample and freight costs, branding options, minimums and lead times before placing a bulk order.</p><a class="under" href="/private-label/">Explore private label options</a></details>
     <details><summary>What should I check on the sample?</summary><p>{style.focus}</p><a href="/activewear-sampling-product-development/" class="under">Sampling and product development</a></details>

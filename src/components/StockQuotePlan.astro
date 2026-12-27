@@ -1,0 +1,100 @@
+---
+import PriceBreaks from './PriceBreaks.astro';
+const {sku,sets,colors}=Astro.props as {sku:string;sets:boolean;colors:string[]};
+---
+<div class="plan" data-stock-plan={sku} data-unit={sets?'sets':'pieces'} data-english-quote>
+  <div class="plan-choice">
+    <label>Color
+      <select data-plan-color>
+        <option value="">Any available color</option>
+        {colors.map(name=><option>{name}</option>)}
+      </select>
+    </label>
+    <label>Quantity ({sets?'sets':'pieces'})
+      <input data-plan-qty type="number" inputmode="numeric" step="1" min="1" max="99999" value="20" required />
+    </label>
+  </div>
+  <details>
+    <summary>Add sizes or compare quantities</summary>
+    <label>Sizes or color mix
+      <input data-plan-mix type="text" maxlength="75" placeholder="e.g. S × 8, M × 12"/>
+    </label>
+    <PriceBreaks light unit={sets?'sets':'pcs'}/>
+  </details>
+</div>
+<script>
+  import { pricePicker } from '../lib/price-breaks.mjs';
+  import { productContacts } from '../lib/product-contacts';
+  const panel=document.querySelector<HTMLElement>('[data-stock-plan]');
+  if(panel && location.pathname.startsWith('/products/')){
+    const sku=panel.dataset.stockPlan!;
+    const unit=panel.dataset.unit!;
+    const quote='/inquiry/#bulk='+encodeURIComponent(sku);
+    const sampleHref='/inquiry/?sample=1#bulk='+encodeURIComponent(sku);
+    const color=panel.querySelector<HTMLSelectElement>('[data-plan-color]')!;
+    const qty=panel.querySelector<HTMLInputElement>('[data-plan-qty]')!;
+    const split=panel.querySelector<HTMLInputElement>('[data-plan-mix]')!;
+    const picker=pricePicker(panel);
+    const other=panel.querySelector<HTMLInputElement>('[data-other]')!;
+    const {chats,quotes}=productContacts();
+    const sample=document.querySelector<HTMLAnchorElement>('.sample-help>a')!;
+    const selection=()=>[color.value,split.value.trim()].filter(Boolean).join(' · ');
+    function sync(){
+      const n=qty.validity.valid?qty.valueAsNumber:0;
+      const count=n?' for '+n+' '+(n===1?unit.slice(0,-1):unit):'';
+      const text=['Ready-stock inquiry for '+sku+'. Please confirm availability and wholesale pricing'+count+'.',
+        selection()?'Color / sizes: '+selection():'',picker.text(undefined,{base:n})].filter(Boolean).join('\n');
+      chats(text);
+    }
+    panel.addEventListener('input',sync);
+    panel.addEventListener('change',sync);
+    window.addEventListener('pageshow',sync);
+    sync();
+    // The original gallery keeps its preview and zoom behavior.
+    for(const chip of document.querySelectorAll<HTMLAnchorElement>('main a.chip, main a.shade')){
+      chip.addEventListener('click',()=>{
+        const name=chip.textContent!.trim();
+        if([...color.options].some(o=>o.value===name)){color.value=name;sync();}
+      });
+    }
+    const floating=document.querySelector<HTMLAnchorElement>('.quote-float');
+    if(floating && floating.getAttribute('href')==='#product-inquiry') quotes.push(floating);
+    for(const link of [...quotes,sample]){
+      const one=link===sample;
+      if(!one) link.setAttribute('href',quote);
+      link.addEventListener('click',e=>{
+        const invalid=!other.validity.valid?other:!one && !qty.validity.valid?qty:null;
+        if(invalid){
+          e.preventDefault();
+          if(invalid===other) panel.querySelector('details')!.open=true;
+          invalid.reportValidity();
+          return;
+        }
+        const name=one?color.value:selection();
+        const reference=one && split.value.trim()?'\nSize / mix reference only (one sample requested): '+split.value.trim():'';
+        const message=one?'Sample request for '+sku+'. Please confirm the sample price and shipping separately.':
+          'Ready-stock inquiry for '+sku+'. Please confirm availability, wholesale pricing and dispatch timing.';
+        try {
+          sessionStorage.setItem('fitclo:set-brief',JSON.stringify({
+            sku,at:Date.now(),kind:one?'sample':'stock',prices:picker.values(),message:message+reference,generatedHeader:message,
+            lines:[{name,qty:one?1:qty.valueAsNumber}]
+          }));
+          if(one){
+            link.setAttribute('href',quote);
+            setTimeout(()=>link.setAttribute('href',sampleHref),0);
+          }
+        } catch { link.setAttribute('href',one?sampleHref:quote); }
+      });
+    }
+  }
+</script>
+<style>
+  .plan{margin:16px 0;color:#20272e}
+  .plan-choice{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(132px,1fr);gap:12px}
+  .plan label{display:block;min-width:0;font-size:14px;font-weight:600;line-height:1.4}
+  .plan input,.plan select{width:100%;height:44px;display:block;margin-top:5px;padding:8px;border:1px solid #a5adb5;background:white;border-radius:6px;font:400 16px/1.25 Arial,sans-serif}
+  .plan summary{cursor:pointer;font-size:14px;line-height:1.5;padding:12px 0;font-weight:600}
+  .plan details{margin:0;border:0;padding:0}
+  .plan details label{margin-bottom:12px}
+  @media(max-width:380px){.plan-choice{grid-template-columns:1fr}}
+</style>

@@ -1,5 +1,4 @@
 import { pricePicker } from './price-breaks.mjs';
-// Only imported by the two stock set previews.
 export function initSetGuide() {
   const root = document.querySelector<HTMLElement>('[data-set-code]');
   if (!root) return;
@@ -13,8 +12,10 @@ export function initSetGuide() {
   const shades = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-shade]'));
   const views = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view]'));
   const hero = root.querySelector<HTMLImageElement>('#hero-photo')!;
-  const waLinks = Array.from(document.links).filter(a=>['api.whatsapp.com','wa.me'].includes(a.hostname));
-  const stockLinks = Array.from(document.links).filter(a=>a.origin===location.origin && a.pathname==='/inquiry/');
+  const waLinks = Array.from(document.links).filter(a=>
+    a.matches('[data-stock-wa], .r7-contact a') && ['api.whatsapp.com','wa.me'].includes(a.hostname));
+  const stockLinks = Array.from(document.links).filter(a=>a.origin===location.origin && a.pathname==='/inquiry/' &&
+    !a.search && (!a.hash || a.hash==='#bulk='+encodeURIComponent(sku)));
   const mixed = color.querySelector<HTMLOptionElement>('[value=mixed]')!;
   let lastSingle = color.value;
   function view(name:string) {
@@ -37,17 +38,45 @@ export function initSetGuide() {
   const colorLine = ()=> color.value==='mixed'
     ? 'Color mix: '+mix.map(c=>c.qty+' '+c.name).join(', ') : 'Preferred color: '+color.value;
   let previousOrder = firstLine(), previousColor = colorLine();
-  function outgoing(includePrices=true) {
+  // A buyer can edit the template or replace it entirely. Reuse only explicit,
+  // unambiguous quantities. Never append the old example to a revised mix.
+  const preferred = /^(?:Preferred color|Color mix):\s*(.+)$/i;
+  const stockPrefix = 'Ready-stock inquiry for '+sku+'. Please quote ';
+  function purchase() {
     const text = letter.value.trim();
-    const extra = [];
-    if(!text.includes(sku)) extra.push(sku);
-    if(!text.includes(colorLine())) extra.push(colorLine());
-    if(includePrices){
-      const base=route.value==='stock' && text.startsWith(firstLine()) ? 20 : 0;
-      const request=prices.text(undefined,{base,sample:route.value==='sample'});
-      if(request && !text.includes(request))extra.push(request);
+    const rows = text.split('\n');
+    const stock = route.value==='stock';
+    const sample = route.value==='sample';
+    const header = rows[0];
+    const stated = stock && header.startsWith(stockPrefix)
+      ? header.slice(stockPrefix.length).match(/^([1-9]\d{0,5}) (?:pieces?|sets?)\b/) : null;
+    const line = rows.find(s=>preferred.test(s)) || colorLine();
+    const choice = line.match(preferred)?.[1].trim() || '';
+    const multi = /^Color mix:/i.test(line);
+    let lines = [{name:multi?'':choice,qty:sample?1:Number(stated?.[1]||0)}];
+    if (multi && stock) {
+      const entries = line===colorLine() && color.value==='mixed' ? mix : choice.split(',').map(entry=>{
+        const part = entry.trim().match(/^([1-9]\d{0,5})\s+(.+)$/);
+        return {qty:Number(part?.[1]||0),name:part?.[2]||''};
+      });
+      if (entries.length>=2 && entries.length<=3 && entries.every(e=>e.qty && e.name.length<=110)) {
+        lines=entries;
+      }
     }
-    return [text,...extra].filter(Boolean).join('\n');
+    const total = lines.reduce((sum,l)=>sum+l.qty,0);
+    if (lines.length>1 && header===firstLine() && total!==20) {
+      rows[0]=header.replace('Please quote 20 ', 'Please quote '+total+' ');
+    }
+    if (sample && !rows[0].startsWith('Sample request for '+sku+'.')) rows.unshift(firstLine());
+    else if (!text.includes(sku)) rows.unshift(firstLine().split('. ')[0]+'.');
+    if (!rows.some(s=>preferred.test(s))) rows.splice(1,0,line);
+    return {rows,lines,total,sample};
+  }
+  function outgoing() {
+    const {rows,total,sample}=purchase();
+    const request=prices.text(undefined,{base:total,sample});
+    if(request && !rows.includes(request)) rows.push(request);
+    return rows.filter(Boolean).join('\n');
   }
   function syncLinks() {
     const text = outgoing();
@@ -70,11 +99,12 @@ export function initSetGuide() {
     if(changeView) view(many?'cover':color.value);
     const lines=letter.value.split('\n');
     if(previousOrder!==firstLine()) {
-      if(lines[0]===previousOrder) lines[0]=firstLine();
+      if(lines[0].startsWith(previousOrder)) lines[0]=firstLine()+lines[0].slice(previousOrder.length);
+      else if(lines[0].startsWith(previousOrder.split('. ')[0]+'.')) lines[0]=firstLine();
       else lines.unshift(firstLine());
     }
     if(previousColor!==colorLine()) {
-      const at=lines.indexOf(previousColor);
+      const at=lines.findIndex(s=>preferred.test(s));
       if(at>=0) lines[at]=colorLine();
       else lines.splice(1,0,colorLine());
     }
@@ -120,17 +150,32 @@ export function initSetGuide() {
   for (const a of stockLinks) {
     a.href=root.dataset.quote!;
     a.addEventListener('click',()=>{
-      const qty = route.value==='sample'?1:route.value==='stock'?20:0;
-      const single = {name:color.value,qty:letter.value.startsWith(firstLine())?qty:0};
-      const lines = color.value==='mixed' && letter.value.includes(colorLine()) ? mix :
-        color.value==='mixed' ? [{name:'',qty:0}] : [single];
+      const {rows,lines,sample}=purchase();
+      const header=rows[0];
+      const generated=lines.every(l=>l.qty>0) && header===firstLine();
+      // For edited quantities keep the buyer's notes, letting the quote form
+      // summarize the structured rows just once (also after editing the form).
+      if (!generated && rows[0].startsWith(stockPrefix) && lines[0].qty) {
+        const amount=lines.reduce((n,l)=>n+l.qty,0);
+        const phrasing=rows[0].slice(stockPrefix.length);
+        const count=phrasing.match(/^([1-9]\d{0,5}) (?:pieces?|sets?) total across available colors and sizes\. /);
+        if (count && Number(count[1])===amount) rows[0]='Ready-stock inquiry for '+sku+'. '+phrasing.slice(count[0].length);
+      }
+      if (!generated) {
+        const info=lines.length>1?'Color mix: '+lines.map(l=>l.qty+' '+l.name).join(', '):'Preferred color: '+lines[0].name;
+        const at=rows.indexOf(info);
+        if(at>=0 && rows.some((r,i)=>i!==at && r.includes(sku))) rows.splice(at,1);
+      }
       try {
         sessionStorage.setItem('fitclo:set-brief',JSON.stringify({
-          sku,at:Date.now(),kind:route.value,lines,message:outgoing(false),prices:prices.values(),
+          sku,at:Date.now(),kind:route.value,lines,message:rows.join('\n'),prices:prices.values(),
           // Let the form rebuild only the untouched generated header from the editable rows.
-          generatedHeader:lines.every(l=>l.qty>0) && letter.value.split('\n')[0]===firstLine()?firstLine():''
+          generatedHeader:generated?header:''
         }));
-      } catch { /* The URL still preselects the SKU when storage is disabled. */ }
+        a.href=root!.dataset.quote!;
+      } catch {
+        a.href=sample?'/inquiry/?sample=1#bulk='+encodeURIComponent(sku):root!.dataset.quote!;
+      }
     });
   }
   const dialog=root.querySelector<HTMLDialogElement>('#zoom')!;

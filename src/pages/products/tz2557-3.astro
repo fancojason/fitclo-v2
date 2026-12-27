@@ -98,7 +98,7 @@ const whatsappUrl = getWhatsAppUrl({ productCode: sku, productName });
             <p class="mt-3 text-[15px] font-semibold text-[#d8b456]">Style {sku}</p>
             <p class="mt-6 max-w-[660px] text-[16px] leading-[1.75] text-white/75">A two-piece women's yoga and workout set pairing an open-back halter sports bra with high-waist flare pants. The wide ribbed waistband and flared leg give it a distinct studio-to-athleisure profile. The supplied specification is seamless knitted 90% Polyamide / 10% Elastane (90% Nylon / 10% Spandex).</p>
             <dl class="mt-8 grid gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2">{facts.map(([label, value]) => <div><dt class="text-[11px] font-bold tracking-[.12em] text-[#d8b456]">{label}</dt><dd class="mt-2 text-[14px] leading-[1.55] text-white/85">{value}</dd></div>)}</dl>
-            <div class="mt-8 flex flex-wrap gap-3"><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center rounded-full bg-[#d8b456] px-6 text-[13px] font-bold text-[#101010]">Request Wholesale Quote</a><a href="#product-inquiry" class="inline-flex min-h-12 items-center rounded-full border border-white/35 px-6 text-[13px] font-bold">Send Product Inquiry</a></div>
+            <div class="mt-8 flex flex-wrap gap-3"><a href="#product-inquiry" data-product-track="click_quote_cta" class="inline-flex min-h-12 items-center rounded-full bg-[#d8b456] px-6 text-[13px] font-bold text-[#101010]">Request Wholesale Quote</a><a href="#product-inquiry" class="inline-flex min-h-12 items-center rounded-full border border-white/35 px-6 text-[13px] font-bold">Send Product Inquiry</a></div>
           </div>
         </div>
       </div>
@@ -143,9 +143,11 @@ const whatsappUrl = getWhatsAppUrl({ productCode: sku, productName });
         <label class="text-[12px] font-bold">BUSINESS EMAIL<input name="email" type="email" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold">WHATSAPP / PHONE<input name="phone" type="tel" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold">COUNTRY / REGION<input name="country" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
-        <label class="text-[12px] font-bold">ESTIMATED QUANTITY<input name="quantity" placeholder="For example: 20 sets" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
+        <template data-set-intent data-english-quote><label class="text-[12px] font-bold">INQUIRY TYPE<select name="inquiry_type" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white"><option>Ready Stock</option><option>Sample</option><option>Private Label</option><option>Full OEM</option></select></label></template>
+        <label class="text-[12px] font-bold sm:col-span-2">ESTIMATED QUANTITY<input name="quantity" placeholder="For example: 20 sets" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold sm:col-span-2">COLORS & SIZES<input name="colors_sizes" placeholder="Preferred colors and size mix" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white" /></label>
         <label class="text-[12px] font-bold sm:col-span-2">MESSAGE<textarea name="message" rows="4" class="mt-2 w-full border border-white/20 bg-[#090a0c] px-4 py-3 text-white"></textarea></label>
+        <p class="text-[13px] text-white/75 sm:col-span-2" data-english-quote>Choose Sample for one set. WhatsApp uses your order details, destination and notes. Your contact fields stay on this form.</p>
         <button type="submit" class="min-h-12 bg-[#d8b456] px-5 py-3 text-[13px] font-bold text-[#101010] sm:col-span-2">Send Product Inquiry</button>
         <p class="hidden text-[13px] sm:col-span-2" data-product-form-status aria-live="polite"></p>
       </form>
@@ -155,6 +157,8 @@ const whatsappUrl = getWhatsAppUrl({ productCode: sku, productName });
 
 <script>
   import { submitInquiry } from '../../lib/inquiry-client';
+  import { connectSetForm } from '../../lib/embedded-set-inquiry';
+  connectSetForm();
   const gallery = document.querySelector<HTMLElement>('[data-product-gallery]');
   if (gallery) {
     const main = gallery.querySelector<HTMLImageElement>('[data-gallery-main]');

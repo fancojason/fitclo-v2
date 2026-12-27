@@ -790,7 +790,338 @@ const revisedCopy = new Map(['nl', 'pt-br', 'ru'].map((locale, i) =>
   [locale, new Map([...dictionaries.get(locale), ...updates.map(row => [row[0], row[i + 1]])])]
 ));
 
+// Size labels and color references keep their catalog spelling across languages.
+const buyerFacts = [
+  [
+    "Color references",
+    "Kleurvoorbeelden",
+    "Referências de cor",
+    "Цвета для сверки"
+  ],
+  [
+    "20 pieces per style",
+    "20 stuks per model",
+    "20 peças por modelo",
+    "20 штук одной модели"
+  ],
+  [
+    "1 unbranded piece",
+    "1 stuk zonder logo",
+    "1 peça sem marca",
+    "1 изделие без логотипа"
+  ],
+  [
+    "20 sets per style",
+    "20 sets per model",
+    "20 conjuntos por modelo",
+    "20 комплектов одной модели"
+  ],
+  [
+    "Unbranded MOQ",
+    "Minimum zonder logo",
+    "Mínimo sem marca",
+    "Минимум без логотипа"
+  ],
+  [
+    "Sample",
+    "Proefmodel",
+    "Amostra",
+    "Образец"
+  ],
+  [
+    "Sizes",
+    "Maten",
+    "Tamanhos",
+    "Размеры"
+  ],
+  [
+    "Style code",
+    "Modelcode",
+    "Código do modelo",
+    "Артикул"
+  ],
+  [
+    "Fabric",
+    "Stof",
+    "Tecido",
+    "Ткань"
+  ],
+  [
+    "Buyer FAQ",
+    "Vragen van inkopers",
+    "Perguntas de compradores",
+    "Вопросы покупателей"
+  ],
+  [
+    "Can I mix colors and sizes?",
+    "Kan ik kleuren en maten combineren?",
+    "Posso misturar cores e tamanhos?",
+    "Можно ли сочетать разные цвета и размеры?"
+  ],
+  [
+    "Yes. The minimum is 20 complete sets of one style. Mix available colors and sizes across that total. We check the combinations before quoting.",
+    "Ja. Het minimum is 20 complete sets van één model. U kunt beschikbare kleuren en maten combineren. We controleren uw verdeling vóór de offerte.",
+    "Sim. O mínimo é de 20 conjuntos completos do mesmo modelo. Combine as cores e os tamanhos disponíveis. Conferimos a grade antes do orçamento.",
+    "Да. Минимум — 20 полных комплектов одной модели. Можно сочетать доступные цвета и размеры. Перед расчётом цены мы проверим наличие."
+  ],
+  [
+    "Yes. The minimum is 20 pieces of one style. Mix available colors and sizes across that total. We check the combinations before quoting.",
+    "Ja. Het minimum is 20 stuks van één model. U kunt beschikbare kleuren en maten combineren. We controleren uw verdeling vóór de offerte.",
+    "Sim. O mínimo é de 20 peças do mesmo modelo. Combine as cores e os tamanhos disponíveis. Conferimos a grade antes do orçamento.",
+    "Да. Минимум — 20 изделий одной модели. Можно сочетать доступные цвета и размеры. Перед расчётом цены мы проверим наличие."
+  ],
+  [
+    "How do I compare a sample with a bulk order?",
+    "Hoe vergelijk ik een proefmodel met een grotere bestelling?",
+    "Como comparar uma amostra com um pedido em quantidade?",
+    "Как сравнить стоимость образца и партии?"
+  ],
+  [
+    "Request one unbranded set and list the quantities you want quoted separately. Include the destination and postal code for a sample shipping quote.",
+    "Vraag één set zonder logo aan en geef de aantallen op waarvoor u aparte prijzen wilt. Vermeld de bestemming en postcode voor de verzendkosten van het proefmodel.",
+    "Peça um conjunto sem marca e informe as quantidades para orçamentos separados. Inclua o destino e o CEP para calcular o frete da amostra.",
+    "Запросите один комплект без логотипа и перечислите объёмы партий для отдельного расчёта. Укажите пункт назначения и индекс для расчёта доставки образца."
+  ],
+  [
+    "Request one unbranded piece and list the quantities you want quoted separately. Include the destination and postal code for a sample shipping quote.",
+    "Vraag één stuk zonder logo aan en geef de aantallen op waarvoor u aparte prijzen wilt. Vermeld de bestemming en postcode voor de verzendkosten van het proefmodel.",
+    "Peça uma peça sem marca e informe as quantidades para orçamentos separados. Inclua o destino e o CEP para calcular o frete da amostra.",
+    "Запросите одно изделие без логотипа и перечислите объёмы партий для отдельного расчёта. Укажите пункт назначения и индекс для расчёта доставки образца."
+  ],
+  [
+    "Does the stock minimum cover branding?",
+    "Geldt het voorraadminimum ook voor eigen branding?",
+    "O mínimo de pronta entrega vale para personalização?",
+    "Действует ли этот минимум для нанесения логотипа?"
+  ],
+  [
+    "Logo, label and packaging costs, minimums and lead times depend on the method. Send the artwork and placement for a separate quote.",
+    "Kosten, minimale aantallen en levertijden voor logo’s, labels en verpakking hangen af van de techniek. Stuur uw ontwerp en de gewenste plaatsing voor een aparte offerte.",
+    "Custos, mínimos e prazos de logotipo, etiquetas e embalagem dependem do método. Envie a arte e indique a posição para um orçamento separado.",
+    "Стоимость, минимальная партия и сроки для логотипа, этикеток и упаковки зависят от технологии. Пришлите макет и укажите место нанесения для отдельного расчёта."
+  ],
+  [
+    "Confirm the selected shade, garment measurements and fabric label on the sample. Stock and dispatch depend on the requested size and color mix.",
+    "Controleer op het proefmodel de kleur, afmetingen en het samenstellingsetiket. Beschikbaarheid en verzending hangen af van de gekozen maten en kleuren.",
+    "Confira a cor, as medidas e a etiqueta de composição na amostra. A disponibilidade e o envio dependem da grade de cores e tamanhos.",
+    "Сверьте оттенок, мерки и состав на этикетке образца. Наличие и отправка зависят от выбранных цветов и размеров."
+  ],
+  [
+    "Send your color and size breakdown for a stock check. We confirm dispatch separately from transit time.",
+    "Stuur de verdeling per kleur en maat voor een voorraadcontrole. We bevestigen de verzenddatum apart van de transportduur.",
+    "Envie a grade por cor e tamanho para conferirmos o estoque. Confirmamos o despacho separadamente do prazo de transporte.",
+    "Пришлите разбивку по цветам и размерам для проверки наличия. Срок отправки и время в пути уточняются отдельно."
+  ],
+  [
+    "A relaxed half-zip sweatshirt with a high collar, dropped shoulders and an adjustable drawcord at the hem.",
+    "Een ruimvallende sweater met halve rits, hoge kraag, afhangende schouders en verstelbaar trekkoord in de zoom.",
+    "Moletom de modelagem solta com meio zíper, gola alta, ombros caídos e cordão ajustável na barra.",
+    "Свободная толстовка с короткой молнией, высоким воротником, спущенной линией плеча и утяжкой по низу."
+  ],
+  [
+    "FWT3619 navy half-zip sweatshirt with a stand collar and dropped shoulders",
+    "Donkerblauwe sweater FWT3619 met halve rits, opstaande kraag en afhangende schouders",
+    "Moletom azul-marinho FWT3619 com meio zíper, gola alta e ombros caídos",
+    "Тёмно-синяя толстовка FWT3619 с короткой молнией, воротником-стойкой и спущенной линией плеча"
+  ]
+];
+const reviewCopy = new Map(['nl','pt-br','ru'].map((locale,i) => [
+  locale, new Map([...dictionaries.get(locale), ...buyerFacts.map(row => [row[0],row[i+1]])])
+]));
+const reviewPaths = new Map([
+  [
+    "/products/sm2606-bra/",
+    "sm2606-bra"
+  ],
+  [
+    "/products/tz5529-19/",
+    "TZ5529-19"
+  ],
+  [
+    "/products/ebx7028/",
+    "EBX7028"
+  ],
+  [
+    "/products/5296/",
+    "5296"
+  ],
+  [
+    "/products/2301/",
+    "2301"
+  ],
+  [
+    "/products/3370/",
+    "3370"
+  ],
+  [
+    "/products/b3086/",
+    "B3086"
+  ],
+  [
+    "/products/b3086-k7013/",
+    "B3086+K7013"
+  ],
+  [
+    "/products/ny6231-ck6090/",
+    "NY6231+CK6090"
+  ],
+  [
+    "/products/3366/",
+    "3366"
+  ],
+  [
+    "/products/3378/",
+    "3378"
+  ],
+  [
+    "/products/4073/",
+    "4073"
+  ],
+  [
+    "/products/4160/",
+    "4160"
+  ],
+  [
+    "/products/5496/",
+    "5496"
+  ],
+  [
+    "/products/a5796/",
+    "A5796"
+  ],
+  [
+    "/products/ck6258/",
+    "CK6258"
+  ],
+  [
+    "/products/ck6259/",
+    "CK6259"
+  ],
+  [
+    "/products/dwt7755/",
+    "DWT7755"
+  ],
+  [
+    "/products/fwt3619/",
+    "FWT3619"
+  ],
+  [
+    "/products/fwx2551/",
+    "FWX2551"
+  ],
+  [
+    "/products/ny6189-lbk6189/",
+    "NY6189+LBK6189"
+  ],
+  [
+    "/products/qs6b0101/",
+    "QS6B0101"
+  ],
+  [
+    "/products/tz2588-3/",
+    "TZ2588-3"
+  ],
+  [
+    "/products/tz2588-5/",
+    "TZ2588-5"
+  ],
+  [
+    "/products/tz2588-6/",
+    "TZ2588-6"
+  ],
+  [
+    "/products/tz2588-8/",
+    "TZ2588-8"
+  ],
+  [
+    "/products/tzdkyy488/",
+    "TZDKYY488"
+  ],
+  [
+    "/products/wxyy489/",
+    "WXYY489"
+  ],
+  [
+    "/products/xtny7025/",
+    "XTNY7025"
+  ],
+  [
+    "/products/y4100/",
+    "Y4100"
+  ],
+  [
+    "/products/yy126/",
+    "YY126"
+  ],
+  [
+    "/products/0636/",
+    "0636"
+  ],
+  [
+    "/products/wt6089-ny1401-yk1352/",
+    "WT6089+NY1401+YK1352"
+  ],
+  [
+    "/products/tz5558-11/",
+    "TZ5558-11"
+  ],
+  [
+    "/products/tz5560-2/",
+    "TZ5560-2"
+  ],
+  [
+    "/products/3708/",
+    "3708"
+  ],
+  [
+    "/products/tz2578-6/",
+    "TZ2578-6"
+  ],
+  [
+    "/products/tz2557-8/",
+    "TZ2557-8"
+  ],
+  [
+    "/products/tz4506-3/",
+    "TZ4506-3"
+  ],
+  [
+    "/products/tz4506-4/",
+    "TZ4506-4"
+  ],
+  [
+    "/products/tz4510-14/",
+    "TZ4510-14"
+  ],
+  [
+    "/products/tz4535-12/",
+    "TZ4535-12"
+  ],
+  [
+    "/products/tz5555-4/",
+    "TZ5555-4"
+  ],
+  [
+    "/products/tz5555-7/",
+    "TZ5555-7"
+  ],
+  [
+    "/products/tz9599-6/",
+    "TZ9599-6"
+  ],
+  [
+    "/products/tz9616-2/",
+    "TZ9616-2"
+  ],
+  [
+    "/products/yw572-kw441/",
+    "YW572+KW441"
+  ]
+]);
+
 export function stockSetCopy(locale, path, html) {
+  const reviewed = reviewPaths.get(path);
+  if (reviewed && html.includes('data-set-actions="' + reviewed + '"')) return reviewCopy.get(locale);
   const sku = sets.get(path);
   if (!sku || !html.includes('data-set-actions="' + sku + '"')) return;
   return (revised.has(sku) ? revisedCopy : dictionaries).get(locale);

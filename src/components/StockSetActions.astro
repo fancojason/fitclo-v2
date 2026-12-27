@@ -3,22 +3,23 @@ import PriceBreaks from './PriceBreaks.astro';
 
 interface Props {
   sku: string;
+  single?: boolean;
 }
-const { sku } = Astro.props;
+const { sku, single = false } = Astro.props;
 const bulk = '#bulk=' + encodeURIComponent(sku);
 ---
-<div class="set-actions" data-set-actions={sku}>
+<div class="set-actions" data-set-actions={sku} data-order-unit={single ? 'pieces' : undefined}>
   <div class="choice">
     <a class="order" href={'/inquiry/' + bulk} data-product-track="click_quote_cta">Get a wholesale quote <span aria-hidden="true">↗</span></a>
-    <a class="sample" href={'/inquiry/?sample=1' + bulk} data-product-track="click_sample_cta">Request 1 sample set</a>
+    <a class="sample" href={'/inquiry/?sample=1' + bulk} data-product-track="click_sample_cta">Request 1 sample {single ? 'piece' : 'set'}</a>
   </div>
   <p>Mix available colors and sizes within this style. We quote the sample and shipping separately.</p>
   <div class="options">
     <details data-english-quote>
       <summary>Compare quantity breaks</summary>
       <div class="tiers">
-        <p>Start with 20 unbranded sets or one sample. Add other quantities for separate quotes, then choose a button above. You can edit your order before sending.</p>
-        <PriceBreaks unit="sets" />
+        <p>Start with 20 unbranded {single ? 'pieces' : 'sets'} or one sample. Add other quantities for separate quotes, then choose a button above. You can edit your order before sending.</p>
+        <PriceBreaks unit={single ? 'pcs' : 'sets'} />
       </div>
     </details>
     <a href="#customization">Logo &amp; label options <span aria-hidden="true">↓</span></a>
@@ -46,7 +47,8 @@ const bulk = '#bulk=' + encodeURIComponent(sku);
       return;
     }
     const picker = pricePicker(panel);
-    const sync = () => picker.text('sets');
+    const unit = panel.dataset.orderUnit === 'pieces' ? 'pieces' : 'sets';
+    const sync = () => picker.text(unit === 'sets' ? 'sets' : 'pcs');
     panel.addEventListener('input', sync);
     window.addEventListener('pageshow', sync);
     sync();
@@ -67,7 +69,7 @@ const bulk = '#bulk=' + encodeURIComponent(sku);
           if (isSample && !prices.length) return;
           const generatedHeader = isSample
             ? 'Sample request for ' + sku + '. Please confirm the sample price and shipping separately.'
-            : 'Ready-stock inquiry for ' + sku + '. Please quote 20 sets total across available colors and sizes. Please confirm availability and dispatch timing.';
+            : 'Ready-stock inquiry for ' + sku + '. Please quote 20 ' + unit + ' total across available colors and sizes. Please confirm availability and dispatch timing.';
           sessionStorage.setItem(key, JSON.stringify({
             sku, at: Date.now(), kind: isSample ? 'sample' : 'stock',
             lines: [{name: '', qty: isSample ? 1 : 20}], prices,

@@ -122,6 +122,22 @@ function russianNavigation(page, path, group, paths, russianOriginal) {
   return css ? html.replace('</head>', '<style data-ru-navigation>'+css+'</style></head>') : html;
 }
 
+// The archived German quote header has two language selectors. Use the same
+// published alternates as the footer. de-quote.js adds the current SKU only
+// when the buyer switches, before the shared change handler navigates.
+function germanInquiryMenu(page, group) {
+  const options = ['en','es','de','nl','pt-br','ru'].filter(lang => group.has(lang)).map(lang => {
+    const target = group.get(lang);
+    if (!target.endsWith('/inquiry/')) throw Error('Unexpected inquiry alternate '+target);
+    const code = lang === 'pt-br' ? 'pt-BR' : lang;
+    return '<option value="'+target+'" data-language="'+code+'"'+
+      (lang === 'de' ? ' selected' : '')+'>'+names[lang]+'</option>';
+  }).join('');
+  return page.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, header =>
+    header.replace(/(<select\b[^>]*\bdata-language-selector\b[^>]*>)[\s\S]*?<\/select>/g,
+      (_, open) => open+options+'</select>'));
+}
+
 // Run after the localized catalog pass. Only offer models actually linked
 // from German quote buttons, using the same units as the main quote form.
 function germanInquiry(root) {
@@ -248,6 +264,7 @@ export function linkLocales(root) {
       `<link rel="alternate" hreflang="${code === 'pt-br' ? 'pt-BR' : code}" href="${site}${url}">`).join('');
     let html = original.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head =>
       head.replace(alternate, '').replace('</head>', tags+'</head>'));
+    if (path === '/de/inquiry/') html = germanInquiryMenu(html, group);
     if (path === '/de/blogs/') {
       html = html.replace(/(<a\s[^>]*?\bhref=")(\/blogs\/[-\w]+\/?)(?=")/g, (match, start, href) => {
         const target = groups.get(href.replace(/\/?$/, '/'))?.get('de');

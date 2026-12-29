@@ -1,4 +1,10 @@
 export const productDetailLinks: Record<string, string> = {
+  'scalloped-waist-tennis-skort-26088': '/products/26088/',
+  'leopard-trim-cross-back-workout-tank-wwk26688': '/products/wwk26688/',
+  'long-sleeve-open-back-jumpsuit-2672': '/products/2672/',
+  'short-sleeve-half-zip-tennis-skort-set-sy124-sy125': '/products/sy124-sy125/',
+  'mock-neck-crop-top-balloon-pants-set-qs6c0235': '/products/qs6c0235/',
+  'keyhole-tank-flare-pants-set-bx6318-yk1329': '/products/bx6318-yk1329/',
   'contrast-trim-v-neck-tennis-dress-lt2668': '/products/lt2668/',
   'ballet-wrap-halter-bra-shorts-set-6820-6128-2650': '/products/6820-6128-2650/',
   'scalloped-open-back-long-sleeve-crop-top-8818': '/products/8818/',

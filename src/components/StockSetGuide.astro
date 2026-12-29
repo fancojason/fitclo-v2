@@ -97,7 +97,10 @@ const orders=[
   ['brand','Logo & labels','Private label inquiry for '+sku+'. Please quote branding on [piece and position], including setup, minimums, a sample and lead time.'],
   ['custom','Custom development','Development inquiry based on '+sku+'. I would like to change [detail]. Please quote sampling, minimums and production time.'],
 ];
-const start=[orders[0][2],'Preferred color: '+lead,'Sizes and quantities: [add your breakdown]','Ship to: [country and postal code]'].join('\n');
+const briefHint=profile && 'briefHint' in profile ? profile.briefHint : undefined;
+const start=[orders[0][2],'Preferred color: '+lead,...(briefHint ? [] : [
+  'Sizes and quantities: [add your breakdown]','Ship to: [country and postal code]'
+])].join('\n');
 const wa=new URL(getWhatsAppUrl({productCode:sku,productName:p.name,category:p.category}));
 wa.searchParams.set('text',start);
 const crumbs=[['Home','/'],['Products','/products/'],[section,categoryLink],[sku,route]];
@@ -226,7 +229,8 @@ const comparisons=profile?profile.comparison.map(([code,compareTitle,comparison]
     </div>
     <div class="paper">
      <label for="brief-letter">Your editable request</label>
-     <textarea rows="8" id="brief-letter" maxlength="3000">{start}</textarea>
+     {briefHint && <p id="brief-hint">{briefHint}</p>}
+     <textarea rows="8" id="brief-letter" aria-describedby={briefHint ? 'brief-hint' : undefined} maxlength="3000">{start}</textarea>
      <div class="controls"><a class="solid" href={quote} data-english-quote>Open inquiry form ↗</a><a href={wa.href} data-stock-wa id="brief-wa" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><button id="brief-copy" type="button">Copy request</button></div>
      <p role="status" id="brief-status">Your style code and color will travel with your request.</p>
     </div>

@@ -1,0 +1,13 @@
+---
+import StockSetGuide from '../../components/StockSetGuide.astro';
+---
+<StockSetGuide sku="WWK26688" />
+
+<style is:global>
+  #colors .palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 780px;
+    margin-inline: auto;
+  }
+  .gallery:has([data-view="cover"][aria-pressed="true"]) .stage .magnify { top: 14px; bottom: auto; }
+</style>

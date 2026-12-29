@@ -122,6 +122,28 @@ function russianNavigation(page, path, group, paths, russianOriginal) {
   return css ? html.replace('</head>', '<style data-ru-navigation>'+css+'</style></head>') : html;
 }
 
+// Run after the localized catalog pass. Only offer models actually linked
+// from German quote buttons, using the same units as the main quote form.
+function germanInquiry(root) {
+  const file = join(root,'de/inquiry/index.html');
+  const page = readFileSync(file,'utf8');
+  if (page.includes('id="de-quote-models"')) return;
+  const catalog = readFileSync(join(root,'de/products/index.html'),'utf8');
+  const models = new Map();
+  for (const [,sku] of catalog.matchAll(/href="\/de\/inquiry\/\?style=([^"&#]+)#inquiry-form"/g)) {
+    const code = decodeURIComponent(sku);
+    const p = catalogByCode.get(code);
+    if (!p) throw Error('Unknown German quote style '+code);
+    models.set(code, /sets/i.test(p.moq) || p.category==='matching-sets' || code==='3335' ? 'Set' : 'Stück');
+  }
+  if (!models.size || !page.includes('</header>')) throw Error('Missing German quote markup');
+  const data = JSON.stringify([...models]).replaceAll('<','\\u003c');
+  const client = readFileSync(new URL('./localized-inquiry/de-quote.js',import.meta.url),'utf8');
+  writeFileSync(file,page.replace('</header>', () => '</header>'+
+    '<script type="application/json" id="de-quote-models">'+data+'</script>'+
+    '<script data-de-quote>'+client+'</script>'));
+}
+
 // Only the Russian inquiry page needs this draft. Accept a detail referrer
 // only if the Russian detail is actually published for that catalog item.
 function russianInquiry(page, paths) {
@@ -267,6 +289,7 @@ export function linkLocales(root) {
   finishEnglishSets(root);
   syncStockCatalogs(root, {catalog: productCatalog, ready: readyStockCatalog,
     links: productDetailLinks, paths: mappedPaths(), groups, localizeCatalog});
+  germanInquiry(root);
   return changed;
 }
 

@@ -8,6 +8,8 @@ import { brazilianNavigation } from './localized-inquiry/pt-br-navigation.mjs';
 import { russianSetCopy } from './localized-inquiry/ru-stock-sets.mjs';
 import { alignMarketGuides } from './localized-inquiry/market-guide-links.mjs';
 import { finishEnglishSets } from './localized-inquiry/en-matching-sets.mjs';
+import { syncStockCatalogs } from './localized-inquiry/stock-catalogs.mjs';
+import { readyStockCatalog } from '../src/data/readyStockCatalog.ts';
 import { productCatalog } from '../src/data/productCatalog.ts';
 import { productDetailLinks } from '../src/data/productDetailLinks.ts';
 import { catalogActions, catalogCopy } from '../src/lib/catalog-actions.ts';
@@ -263,6 +265,8 @@ export function linkLocales(root) {
     }
   }
   finishEnglishSets(root);
+  syncStockCatalogs(root, {catalog: productCatalog, ready: readyStockCatalog,
+    links: productDetailLinks, paths: mappedPaths(), groups, localizeCatalog});
   return changed;
 }
 

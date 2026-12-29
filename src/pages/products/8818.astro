@@ -1,0 +1,9 @@
+---
+import StockSetGuide from '../../components/StockSetGuide.astro';
+---
+<StockSetGuide sku="8818" />
+
+<style is:global>
+  /* Leave the inset back view on the cover unobstructed. */
+  .gallery:has([data-view="cover"][aria-pressed="true"]) .stage .magnify { top: 14px; bottom: auto; }
+</style>

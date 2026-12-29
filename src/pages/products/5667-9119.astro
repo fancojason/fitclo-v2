@@ -1,0 +1,10 @@
+---
+import StockSetGuide from '../../components/StockSetGuide.astro';
+---
+<StockSetGuide sku="5667+9119" />
+
+<style is:global>
+  @media (min-width: 641px) {
+    #colors .palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

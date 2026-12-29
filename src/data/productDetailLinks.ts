@@ -1,4 +1,10 @@
 export const productDetailLinks: Record<string, string> = {
+  'contrast-trim-v-neck-tennis-dress-lt2668': '/products/lt2668/',
+  'ballet-wrap-halter-bra-shorts-set-6820-6128-2650': '/products/6820-6128-2650/',
+  'scalloped-open-back-long-sleeve-crop-top-8818': '/products/8818/',
+  'camo-bandeau-crop-top-fbx5592-2': '/products/fbx5592-2/',
+  'off-shoulder-tee-bermuda-shorts-set-cx6320-zk6320': '/products/cx6320-zk6320/',
+  'striped-cross-back-bra-shorts-set-5667-9119': '/products/5667-9119/',
   'scoop-neck-bra-biker-shorts-set-b6527-k3611': '/products/b6527-k3611/',
   'sleeveless-top-flare-pants-set-hd255wcb211-hd255wca02': '/products/hd255wcb211-hd255wca02/',
   'contrast-trim-bra-leggings-set-dwc516148-dwp516147': '/products/dwc516148-dwp516147/',

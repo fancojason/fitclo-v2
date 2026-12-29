@@ -1,6 +1,12 @@
 // Reviewed labels for stock not yet included in the original ES/DE catalogs.
 // Membership, units, media and detail URLs always come from the live build.
 export const labels = new Map([
+  ['26088', { es: 'Falda pantalón de tenis con cintura festoneada', de: 'Tennisrock mit Wellenbund und Innenhose' }],
+  ['WWK26688', { es: 'Top deportivo con tirantes cruzados y ribete de leopardo', de: 'Sporttop mit Kreuzträgern und Leopardenbesatz' }],
+  ['2672', { es: 'Mono largo de yoga con manga larga y espalda abierta', de: 'Langärmliger Yoga-Einteiler mit offenem Rücken' }],
+  ['SY124+SY125', { es: 'Conjunto de tenis con camiseta de media cremallera y falda pantalón', de: 'Tennisset mit Kurzarmshirt, kurzem Reißverschluss und Faltenrock' }],
+  ['QS6C0235', { es: 'Conjunto de top corto de cuello alto y pantalón bombacho', de: 'Set aus Crop-Top mit Stehkragen und Ballonhose' }],
+  ['BX6318+YK1329', { es: 'Conjunto de top con abertura frontal y pantalón acampanado', de: 'Set aus Top mit Brustausschnitt und Schlaghose' }],
   ['LT2668', { es: 'Vestido de tenis de escote en V con pantalón corto integrado', de: 'Tenniskleid mit V-Ausschnitt und integrierten Shorts' }],
   ['6820+6128+2650', { es: 'Conjunto de tres piezas con top cruzado, sujetador halter y shorts', de: 'Dreiteiliges Set aus Wickeltop, Neckholder-Sport-BH und Shorts' }],
   ['8818', { es: 'Top corto de manga larga con bordes festoneados y espalda abierta', de: 'Bauchfreies Langarmshirt mit Wellenkante und offenem Rücken' }],

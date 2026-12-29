@@ -39,6 +39,10 @@ const message = isSpanish
 const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category, language: isSpanish ? 'es' : 'en', customMessage: message });
 // Only these new-arrival tiles use square catalog photos and a short localized title.
 const arrivals: Record<string, { title: string; badge: string; options: string }> = isSpanish ? {
+  '26088': { title: 'Falda pantalón', badge: 'Cintura festoneada', options: 'Logo, etiqueta colgante y bolsa' },
+  'WWK26688': { title: 'Top cruzado', badge: 'Ribete de leopardo', options: 'Color, talla y diseño' },
+  '2672': { title: 'Mono de yoga', badge: 'Espalda abierta', options: 'Logo, etiqueta de cuidado y caja de color' },
+  'SY124+SY125': { title: 'Conjunto de tenis', badge: 'Media cremallera', options: 'Etiqueta colgante, etiqueta de cuidado y bolsa' },
   'LT2668': { title: 'Vestido de tenis', badge: 'Shorts integrados', options: 'Logo, etiqueta colgante y bolsa' },
   '6820+6128+2650': { title: 'Conjunto de ballet', badge: 'Tres piezas', options: 'Color, talla y diseño' },
   '8818': { title: 'Top festoneado', badge: 'Espalda abierta', options: 'Logo, etiqueta de cuidado y caja de color' },
@@ -48,6 +52,10 @@ const arrivals: Record<string, { title: string; badge: string; options: string }
   'FZK5129': { title: 'Capri de pernera ancha', badge: 'Cintura ajustable', options: 'Logo, etiqueta de cuidado y caja de color' },
   'FDK9656-1': { title: 'Shorts de cintura vichy', badge: 'Cintura plegable', options: 'Etiqueta colgante, etiqueta de cuidado y bolsa' },
 } : {
+  '26088': { title: 'Tennis skort', badge: 'Scalloped waist', options: 'Logo, hang tag and packaging bag' },
+  'WWK26688': { title: 'Cross-back tank', badge: 'Leopard trim', options: 'Color, size and design' },
+  '2672': { title: 'Yoga jumpsuit', badge: 'Low open back', options: 'Logo, care label and color box' },
+  'SY124+SY125': { title: 'Tennis set', badge: 'Half-zip top', options: 'Hang tag, care label and packaging bag' },
   'LT2668': { title: 'V-neck tennis dress', badge: 'Built-in shorts', options: 'Logo, hang tag and packaging bag' },
   '6820+6128+2650': { title: 'Ballet wrap set', badge: 'Three pieces', options: 'Color, size and design' },
   '8818': { title: 'Scalloped crop top', badge: 'Open back', options: 'Logo, care label and color box' },

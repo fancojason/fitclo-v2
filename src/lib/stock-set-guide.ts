@@ -1,4 +1,5 @@
 import { pricePicker } from './price-breaks.mjs';
+import { setSamplePrices } from './sample-prices';
 export function initSetGuide() {
   const root = document.querySelector<HTMLElement>('[data-set-code]');
   if (!root) return;
@@ -74,6 +75,7 @@ export function initSetGuide() {
   }
   function outgoing() {
     const {rows,total,sample}=purchase();
+    if(location.pathname.startsWith('/products/'))setSamplePrices(root!,sample);
     const request=prices.text(undefined,{base:total,sample});
     if(request && !rows.includes(request)) rows.push(request);
     return rows.filter(Boolean).join('\n');

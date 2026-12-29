@@ -29,7 +29,7 @@ function styleBrief({sku,unit,rows},tiers,multiple) {
   if(total)questions.push('Could you please confirm availability and pricing?');
   const ask=breakText(tiers,unit,false,{base:total,sample:!!samples.length&&!total});
   if(ask)questions.push(ask);
-  return [lines.filter(Boolean).join('\n'),questions.join('\n')].filter(Boolean).join('\n\n');
+  return [lines.filter(Boolean).join('\n'),questions.join(samples.length?'\n\n':'\n')].filter(Boolean).join('\n\n');
 }
 
 // Only classify explicit choices. A duplicate break at the same style total

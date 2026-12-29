@@ -63,6 +63,7 @@ wa.searchParams.set('text',start);
 <script>
 import { productActions } from '../lib/product-actions';
 import { pricePicker } from '../lib/price-breaks.mjs';
+ import { setSamplePrices } from '../lib/sample-prices';
 (()=>{
  const scope=document.querySelector<HTMLElement>('#brief[data-style-code]');
  if(!scope || !location.pathname.startsWith('/products/'))return;
@@ -81,6 +82,7 @@ import { pricePicker } from '../lib/price-breaks.mjs';
  };
  const qty=()=>route.value==='sample'?1:route.value==='stock'&&text().startsWith(lines()[0])?20:0;
  function sync(){
+  setSamplePrices(scope!,route.value==='sample');
   const u=new URL(base);
   let msg=text();
   const extra=prices.text(undefined,{base:qty(),sample:route.value==='sample'});

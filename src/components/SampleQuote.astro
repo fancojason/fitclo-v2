@@ -1,0 +1,54 @@
+<fieldset data-sample-quote hidden disabled>
+  <legend>Sample quote</legend>
+  <div class="sample-options" role="radiogroup" aria-labelledby="sample-question" aria-required="true">
+    <div id="sample-question">Would you like your logo on the sample? <span>*</span></div>
+    <div class="sample-picks">
+      {[['none','No logo'],['custom','Add my logo'],['both','Quote both']].map(([value,label]) =>
+        <label><input type="radio" name="sample_logo" value={value} required /><span>{label}</span></label>
+      )}
+    </div>
+    <p data-logo-hint>We’ll confirm logo costs and timing separately.</p>
+  </div>
+  <div class="sample-shipping">
+    <div data-country-slot></div>
+    <div>
+      <label for="sample-postal">ZIP / postal code <span data-postal-star>*</span></label>
+      <input type="text" id="sample-postal" name="postal_code" autocomplete="shipping postal-code" maxlength="20" placeholder="e.g. 02108 or SW1A 1AA" required />
+    </div>
+  </div>
+  <label class="sample-no-code"><input type="checkbox" name="no_postal_code" value="yes" />My destination has no postal code</label>
+  <p class="sample-privacy">We use this to quote shipping. No street address needed.</p>
+</fieldset>
+<style is:inline>
+  #inquiry-form .fv-brand-row[hidden]{display:none!important}
+  #bulk [data-sample-quote]{margin:22px 0 24px;padding:16px 18px 17px;background:#e5bc6710;border:1px solid #80683f;border-radius:10px;font-size:16px;color:#f4f2eb;line-height:1.4;scroll-margin-top:110px}
+  #bulk [data-sample-quote] legend{font-size:18px;font-weight:650;letter-spacing:-.02em;padding:0 7px;color:#ebc97f}
+  #bulk #sample-question{font-weight:600;text-wrap:balance}
+  #bulk #sample-question span,#bulk [data-postal-star]{color:#e9c477}
+  #bulk .sample-picks{display:grid;grid-template-columns:1fr 1.22fr 1.12fr;gap:8px;margin-top:12px}
+  #bulk .sample-picks label{position:relative;cursor:pointer;min-width:0;display:flex}
+  #bulk .sample-picks input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;opacity:0;scroll-margin-top:145px}
+  #bulk .sample-picks label>span{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #6b6861;border-radius:7px;background:#181819;color:#eee;font-size:15px;font-weight:600;line-height:1.2;padding:8px 4px;width:100%;min-height:46px;text-align:center}
+  #bulk .sample-picks label:hover span{border-color:#e6c67e}
+  #bulk .sample-picks input:checked+span{border-color:#e5c177;background:#e5bd6c22;color:#f7d896}
+  @media(max-width:499px){#bulk .sample-picks input:checked+span{background:#e5c177;color:#17130b}}
+  #bulk .sample-picks input:focus-visible+span,#bulk .sample-shipping input:focus,#bulk .sample-no-code input:focus-visible{outline:2px solid #e7bf73;outline-offset:3px}
+  #bulk [data-sample-quote] p{margin:9px 0 0;font-size:14px;line-height:1.45;color:#c6c5c2}
+  #bulk .sample-shipping{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;border-top:1px solid #ffffff23;margin-top:16px;padding-top:16px}
+  #bulk .sample-shipping label{margin:0;display:block;color:#efeee9;font-size:15px;letter-spacing:0;text-transform:none;font-weight:600;line-height:1.4}
+  #bulk .sample-shipping input{display:block;width:100%;min-height:46px;margin:7px 0 0;padding:10px 12px;background:#141516;border:1px solid #676560;border-radius:6px;font-size:16px;color:#fff;scroll-margin-top:134px}
+  #bulk .sample-shipping input::placeholder{color:#a09f9d;opacity:1}
+  #bulk .sample-shipping input:disabled{opacity:.52}
+  #bulk .sample-no-code{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;width:fit-content;color:#e4e1dc;cursor:pointer}
+  #bulk .sample-no-code input{flex:none;margin:0;width:17px;height:17px;accent-color:#e5bf6e}
+  #bulk [data-sample-quote] .sample-privacy{margin-top:0}
+  @media(min-width:500px){#bulk .sample-picks label>span::before{content:"";width:13px;height:13px;flex:none;border-radius:50%;border:1px solid #96928c}
+  #bulk .sample-picks input:checked+span::before{background:#e9c477;box-shadow:inset 0 0 0 3px #342e24;border-color:#e9c477}}
+  @media(max-width:600px){
+    #bulk [data-sample-quote]{padding:13px 12px 14px}
+    #bulk .sample-shipping{grid-template-columns:1fr;gap:14px}
+    #bulk .sample-picks{gap:6px}
+    #bulk .sample-picks label>span{font-size:14px;min-height:52px;text-wrap:balance}
+  }
+  @media(max-width:360px){#bulk .sample-picks{grid-template-columns:1fr}#bulk .sample-picks label>span{min-height:44px}}
+</style>

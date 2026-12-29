@@ -1,5 +1,6 @@
 ---
 import PriceBreaks from './PriceBreaks.astro';
+import SampleQuote from './SampleQuote.astro';
 import { getWhatsAppUrl } from '../lib/whatsapp';
 import { productCatalog } from '../data/productCatalog';
 const styles = [...productCatalog].sort((a,b) => a.styleCode.localeCompare(b.styleCode));
@@ -40,6 +41,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   </template>
   <button type="button" id="add-line">+ Add a style</button>
   <output aria-live="polite"></output>
+  <SampleQuote />
   <div class="compare-block">
     <PriceBreaks />
     <a class="wa-preview" data-quote-wa hidden target="_blank" rel="noopener noreferrer" href={getWhatsAppUrl({path:'/inquiry/',catalog:true})}>Review this request in WhatsApp ↗</a>
@@ -50,6 +52,8 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
   import { trackInquiryEvent } from '../lib/inquiry-client';
   import { pricePicker } from '../lib/price-breaks.mjs';
   import { summarizeOrder } from '../lib/quote-lines.mjs';
+  import { sampleShipping } from '../lib/sample-shipping';
+  import { setSamplePrices } from '../lib/sample-prices';
   const box=document.querySelector<HTMLElement>('#bulk')!;
   if (box) {
   const form=box.closest('form')!;
@@ -80,9 +84,22 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     if(!selected.length)picker.load([]);
   }
   const destination=form.querySelector<HTMLInputElement>('#destination');
+  const shipping=guideBuyer && destination ? sampleShipping(form,destination) : null;
+  // Keep postal information out of navigable page links and analytics.
+  // Only attach the destination when the buyer opens a WhatsApp draft.
+  let sampleChat='';
+  for(const link of [wa,...contacts]){
+    link.addEventListener('click',event=>{
+      if(!sampleChat || event.defaultPrevented)return;
+      event.preventDefault();
+      window.open(sampleChat,'_blank','noopener,noreferrer');
+    });
+  }
   const formatUnit=(unit:string,n:number)=>unit==='sets'?n===1?'set':'sets':n===1?'piece':'pieces';
   const sampleMode=new URLSearchParams(location.search).get('sample')==='1';
   function update(){
+    const hasSample=guideBuyer && !!rows.querySelector('[data-qty][data-sample="yes"]');
+    if(guideBuyer)setSamplePrices(box,hasSample);
     const compare=picker.values().length>0;
     const lines=Array.from(rows.querySelectorAll('fieldset')).map((row,i)=>{
       const sel=row.querySelector('select')!;
@@ -92,13 +109,13 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       const qty=row.querySelector<HTMLInputElement>('[data-qty]')!;
       qty.required=!compare;
       qty.placeholder=compare?'Optional':'';
-      const sample=row.querySelector<HTMLButtonElement>('[data-sample]')!;
+      const sample=row.querySelector<HTMLButtonElement>('button[data-sample]')!;
       const split=row.querySelector<HTMLInputElement>('[data-split]')!;
       if(guideBuyer){
         const help=row.querySelector<HTMLElement>('[data-quantity-help]')!;
         const show=!!sel.value && qty.validity.valueMissing && !qty.validity.badInput;
         help.hidden=!show;
-        row.querySelector<HTMLButtonElement>('[data-show-prices]')!.hidden=!show;
+        row.querySelector<HTMLButtonElement>('[data-show-prices]')!.hidden=!show || hasSample;
         if(show){
           qty.placeholder='Quantity';
           if(!help.id)help.id='qty-help-'+(++nextLineId);
@@ -122,6 +139,9 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       split.placeholder=one?'Sample color and size, e.g. Black · M':'Black · S 4 / M 8 / L 6 / XL 2';
       return {sku:sel.value,unit,quantity:qty.value,details:split.value,sample:one};
     });
+    const samples=lines.filter(line=>line.sku && line.sample);
+    const samplesOnly=!!samples.length && samples.length===lines.length;
+    const sample=shipping?.(samples.length,samplesOnly);
     const units=new Set(lines.map(l=>l.unit).filter(Boolean));
     const unit=units.size===1?[...units][0]:'auto';
     const summary=summarizeOrder(lines,picker.values());
@@ -131,8 +151,8 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     if(!lines.length)summary.brief=priceText;
     if(compare && !summary.quantity && lines.length)summary.quantity='Price comparison only';
     add.disabled=lines.length>=limit;
-    box.querySelector('output')!.textContent=lines.length ? (summary.complete?(requested?'Requested: ':''):'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
-    box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length;
+    box.querySelector('output')!.textContent=lines.length ? (summary.complete?(requested?samplesOnly?'Sample quantity: ':'Requested: ':''):'Complete each line. Subtotal: ')+(summary.quantity||'—')+(add.disabled?' · 15-line limit':'') : '';
+    box.querySelector<HTMLElement>('.reminder')!.hidden=!lines.length || !!sample;
     const detailsProvided = summary.complete && Boolean(summary.brief);
     // A partial line already blocks submission. A note cannot fix it.
     // With no lines, an ordinary inquiry still requires a non-blank message.
@@ -140,15 +160,18 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     message.required = !detailsProvided && !blockedLine;
     if(guideBuyer) box.querySelector('output')!.hidden=blockedLine && !summary.quantity;
     const rule = form.querySelector('label[for="message"]');
-    if (rule) rule.textContent = blockedLine ? 'Additional notes (optional)' : detailsProvided ? 'Tell us what you need (optional with complete style lines)' : 'Tell us what you need *';
-    const body=[summary.brief,message.value.trim()].filter(Boolean).join('\n\n');
+    if (rule) rule.textContent = (blockedLine || samplesOnly) ? 'Additional notes (optional)' : detailsProvided ? 'Tell us what you need (optional with complete style lines)' : 'Tell us what you need *';
+    const notes=message.value.trim();
+    const body=[summary.brief,notes].filter(Boolean).join('\n\n');
     const length = body.length;
     message.setCustomValidity(length>5000?'Shorten the message or remove lines to stay within 5,000 characters.':message.required && message.value && !message.value.trim() ? 'Enter your request or complete a style line.' : '');
     const country=destination?.value.trim();
     const route=form.querySelector<HTMLInputElement>('[name=inquiry_type]:checked')?.value;
     const whatsapp=new URL(waBase);
     const greeting=route?.startsWith('Custom')?"Hi FITCLO! I'd like a custom or private label quote.":'Hi FITCLO!';
-    whatsapp.searchParams.set('text',[greeting,body,country?'Ship to: '+country:''].filter(Boolean).join('\n\n'));
+    const chatText=[greeting,body,sample?.logo?'Sample logo: '+sample.logo:'',
+      !sample && country?'Ship to: '+country:''].filter(Boolean).join('\n\n');
+    whatsapp.searchParams.set('text',chatText);
     wa.hidden=(!detailsProvided && (!!lines.length || !message.value.trim())) || length>5000 || !box.querySelector<HTMLInputElement>('[data-other]')!.validity.valid;
     wa.href=wa.hidden?waBase:whatsapp.href;
     const chat=new URL(waBase);
@@ -162,7 +185,14 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       chat.searchParams.set('text',[greeting,...styles,'Could you confirm availability, wholesale prices and the minimum order per style?'].join('\n'));
     }
     for(const link of contacts)link.href=chat.href;
-    if(trigger)trigger.dataset.waUrl=chat.href;
+    sampleChat='';
+    if(sample && !wa.hidden && detailsProvided && (sample.country || sample.postcode)){
+      const target=new URL(whatsapp);
+      const ship=[sample.country, sample.postcode && 'ZIP / postal code: '+sample.postcode].filter(Boolean).join(' · ');
+      target.searchParams.set('text',chatText+'\nShip to: '+ship);
+      sampleChat=target.href;
+    }
+    if(trigger)trigger.dataset.waUrl=sampleChat || chat.href;
     // Tag only A07's quote controls. Do not read the buyer's text for analytics.
     const branding=route?.startsWith('Custom') || !!form.querySelector('.fv-brand-row input:checked');
     const validBreak=box.querySelector<HTMLInputElement>('[data-other]')!.validity.valid;
@@ -171,7 +201,7 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
     for(const control of [wa,...contacts,trigger]){
       if(control)control.dataset.waQuoteIntent=intent;
     }
-    return {...summary,body};
+    return {...summary,body,sample,samples,samplesOnly,route};
   }
   function insert(code=''){
     if(rows.children.length>=limit)return false;
@@ -258,7 +288,15 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
       e.formData.set('product_type','Catalog quote');
       e.formData.set('product_code',Array.from(new Set(codes)).join(', '));
       e.formData.set('quantity',s.quantity);
-
+      if(s.sample){
+        if(s.samplesOnly && s.route?.startsWith('Ready')){
+          e.formData.set('inquiry_type','Sample request');
+        }
+        e.formData.set('country',s.sample.country);
+        e.formData.set('sample_items',s.samples.map(line=>
+          [line.sku,'1 '+formatUnit(line.unit!,1),line.details.trim()].filter(Boolean).join(' · ')
+        ).join('\n'));
+      }
     }
   });
   form.addEventListener('reset',()=>{
@@ -310,12 +348,20 @@ if (new Set(styles.map(p=>p.styleCode)).size !== styles.length) throw Error('Dup
             const header=notes[0];
             const start=draft.kind==='sample'?'Sample request for '+sku+'. ':
               'Ready-stock inquiry for '+sku+'. Please quote 20 '+(rows.querySelector('select')!.selectedOptions[0].dataset.unit==='sets'?'sets':'pieces')+' total across available colors and sizes. ';
-            if(header.startsWith(start))notes[0]=header.slice(start.length).replace(/^Please quote (?:1|one) /,'Please quote the ');
+            if(header.startsWith(start)){
+              const generated=header.slice(start.length);
+              // This is a verified, untouched template. The sample choice now
+              // decides branding. Never rewrite a buyer's own edited notes.
+              notes[0]=draft.kind==='sample' ? generated.replace(/\bunbranded /i,'')
+                .replace(/^Please confirm the sample price and shipping separately\.$/,'')
+                .replace(/^Please quote one (?:piece|set) and shipping separately\.$/,'') :
+                generated.replace(/^Please quote (?:1|one) /,'Please quote the ');
+            }
             if(notes[1]==='Preferred color: '+draft.lines[0].name || (draft.lines.length>1 && notes[1]==='Color mix: '+draft.lines.map((l:{qty:number,name:string})=>l.qty+' '+l.name).join(', ')))notes.splice(1,1);
           }
           importedSku=sku;
-          importedNote=message.value=notes.join('\n').slice(0,4000);
-          if(Array.isArray(draft.prices)) picker.load(draft.prices);
+          importedNote=message.value=notes.join('\n').replace(/^\n/,'').slice(0,4000);
+          if(Array.isArray(draft.prices) && !(guideBuyer && draft.kind==='sample')) picker.load(draft.prices);
           const custom=draft.kind==='brand'||draft.kind==='custom';
           const radio=form.querySelector<HTMLInputElement>(custom?'[name=inquiry_type][value^=Custom]':'[name=inquiry_type][value^=Ready]');
           if(radio) radio.checked=true;
@@ -343,8 +389,8 @@ button{padding:.6rem 0;text-decoration:underline;text-underline-offset:4px}butto
 #bulk .sample-row{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:0 0 12px}
 #bulk .sample-row:has([data-quantity-help]:not([hidden])){margin:12px 0 16px;padding:12px 14px 4px;gap:0 18px;background:#e2bf7010;border-left:2px solid #cfaf68;border-radius:0 6px 6px 0}
 #bulk [data-quantity-help]{flex-basis:100%;color:#dedee1;line-height:1.45;font-size:15px}
-#bulk [data-show-prices],#bulk .sample-row:has([data-quantity-help]:not([hidden])) [data-sample]{min-height:44px;padding:7px 0;line-height:1.35;font-size:15px;text-align:left;text-decoration-thickness:1px}
-#bulk [data-show-prices]:hover,#bulk [data-sample]:hover{color:#ffe1a1}
+#bulk [data-show-prices],#bulk .sample-row:has([data-quantity-help]:not([hidden])) button[data-sample]{min-height:44px;padding:7px 0;line-height:1.35;font-size:15px;text-align:left;text-decoration-thickness:1px}
+#bulk [data-show-prices]:hover,#bulk button[data-sample]:hover{color:#ffe1a1}
 #bulk [data-qty]{scroll-margin:128px 0}
 #bulk [data-qty][aria-invalid="true"]{border-color:#e6bd6b;outline:1px solid #e6bd6b}
 #bulk [data-price]:focus+span{outline:2px solid #e9c681;outline-offset:3px}

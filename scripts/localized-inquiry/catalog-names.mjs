@@ -1,6 +1,12 @@
 // Reviewed labels for stock not yet included in the original ES/DE catalogs.
 // Membership, units, media and detail URLs always come from the live build.
 export const labels = new Map([
+  ['LT2668', { es: 'Vestido de tenis de escote en V con pantalón corto integrado', de: 'Tenniskleid mit V-Ausschnitt und integrierten Shorts' }],
+  ['6820+6128+2650', { es: 'Conjunto de tres piezas con top cruzado, sujetador halter y shorts', de: 'Dreiteiliges Set aus Wickeltop, Neckholder-Sport-BH und Shorts' }],
+  ['8818', { es: 'Top corto de manga larga con bordes festoneados y espalda abierta', de: 'Bauchfreies Langarmshirt mit Wellenkante und offenem Rücken' }],
+  ['FBX5592-2', { es: 'Top bandeau de camuflaje sin tirantes', de: 'Trägerloses Bandeau-Top in Camouflage' }],
+  ['CX6320+ZK6320', { es: 'Conjunto de camiseta de hombro descubierto y bermudas', de: 'Set aus asymmetrischem T-Shirt und Bermudashorts' }],
+  ['5667+9119', { es: 'Conjunto de sujetador deportivo de tirantes cruzados y shorts de rayas', de: 'Gestreiftes Set aus Sport-BH mit gekreuzten Trägern und Shorts' }],
   ['TZ5529-26', { es: 'Conjunto de chaqueta con cremallera y pantalón acampanado', de: 'Set aus Jacke mit Reißverschluss und Schlaghose' }],
   ['NY6188+CK6188', { es: 'Conjunto de sujetador con ribete en contraste y pantalón acampanado de cintura plegable', de: 'Set aus Sport-BH mit Kontrastbesatz und Schlaghose mit Umschlagbund' }],
   ['3918', { es: 'Falda pantalón de tenis con lunares y cintura en V', de: 'Tennisrock mit Punkten und V-Bund' }],

@@ -39,11 +39,19 @@ const message = isSpanish
 const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category, language: isSpanish ? 'es' : 'en', customMessage: message });
 // Only these new-arrival tiles use square catalog photos and a short localized title.
 const arrivals: Record<string, { title: string; badge: string; options: string }> = isSpanish ? {
+  'LT2668': { title: 'Vestido de tenis', badge: 'Shorts integrados', options: 'Logo, etiqueta colgante y bolsa' },
+  '6820+6128+2650': { title: 'Conjunto de ballet', badge: 'Tres piezas', options: 'Color, talla y diseño' },
+  '8818': { title: 'Top festoneado', badge: 'Espalda abierta', options: 'Logo, etiqueta de cuidado y caja de color' },
+  'FBX5592-2': { title: 'Top de camuflaje', badge: 'Sin tirantes', options: 'Etiqueta colgante, etiqueta de cuidado y bolsa' },
   '3918': { title: 'Falda de tenis de lunares', badge: 'Bolsillos para móvil', options: 'Logo, etiqueta colgante y bolsa' },
   'LD2682': { title: 'Camiseta de cebra', badge: 'Espalda abierta', options: 'Color, talla y diseño' },
   'FZK5129': { title: 'Capri de pernera ancha', badge: 'Cintura ajustable', options: 'Logo, etiqueta de cuidado y caja de color' },
   'FDK9656-1': { title: 'Shorts de cintura vichy', badge: 'Cintura plegable', options: 'Etiqueta colgante, etiqueta de cuidado y bolsa' },
 } : {
+  'LT2668': { title: 'V-neck tennis dress', badge: 'Built-in shorts', options: 'Logo, hang tag and packaging bag' },
+  '6820+6128+2650': { title: 'Ballet wrap set', badge: 'Three pieces', options: 'Color, size and design' },
+  '8818': { title: 'Scalloped crop top', badge: 'Open back', options: 'Logo, care label and color box' },
+  'FBX5592-2': { title: 'Camo bandeau', badge: 'Strapless cut', options: 'Hang tag, care label and packaging bag' },
   '3918': { title: 'Polka dot tennis skort', badge: 'Phone pockets', options: 'Logo, hang tag and packaging bag' },
   'LD2682': { title: 'Zebra print tee', badge: 'Open back', options: 'Color, size and design' },
   'FZK5129': { title: 'Wide-leg capris', badge: 'Drawstring waist', options: 'Logo, care label and color box' },

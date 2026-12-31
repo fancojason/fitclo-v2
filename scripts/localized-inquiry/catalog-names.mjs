@@ -1,6 +1,12 @@
 // Reviewed labels for stock not yet included in the original ES/DE catalogs.
 // Membership, units, media and detail URLs always come from the live build.
 export const labels = new Map([
+  ['QS6B0122', { es: 'Vestido de tenis de manga larga con media cremallera', de: 'Langarm-Tenniskleid mit kurzem Reißverschluss' }],
+  ['WWK26675-WF', { es: 'Mono deportivo de leopardo con cremallera y pernera acampanada', de: 'Sportoverall mit Leopardenmuster, Frontreißverschluss und Schlagbein' }],
+  ['FCK9658', { es: 'Pantalón ancho de yoga con cintura en contraste y cordón', de: 'Weite Yogahose mit Kontrastbund und Kordelzug' }],
+  ['WWK26526gb', { es: 'Camiseta deportiva de manga larga con escote cuadrado', de: 'Langarm-Sportshirt mit eckigem Ausschnitt' }],
+  ['1637+5918', { es: 'Conjunto de lunares con sujetador deportivo y shorts de cintura plegable', de: 'Gepunktes Set aus Sport-BH und Shorts mit Umschlagbund' }],
+  ['QZ1364', { es: 'Falda pantalón de tenis de cintura alta con bolsillo lateral', de: 'Hoch geschnittener Tennisrock mit Innenhose und Seitentasche' }],
   ['26088', { es: 'Falda pantalón de tenis con cintura festoneada', de: 'Tennisrock mit Wellenbund und Innenhose' }],
   ['WWK26688', { es: 'Top deportivo con tirantes cruzados y ribete de leopardo', de: 'Sporttop mit Kreuzträgern und Leopardenbesatz' }],
   ['2672', { es: 'Mono largo de yoga con manga larga y espalda abierta', de: 'Langärmliger Yoga-Einteiler mit offenem Rücken' }],

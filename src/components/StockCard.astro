@@ -39,6 +39,10 @@ const message = isSpanish
 const whatsappUrl = getWhatsAppUrl({ productCode: product.styleCode, productName: product.name, category: product.category, language: isSpanish ? 'es' : 'en', customMessage: message });
 // Only these new-arrival tiles use square catalog photos and a short localized title.
 const arrivals: Record<string, { title: string; badge: string; options: string }> = isSpanish ? {
+  'QS6B0122': { title: 'Vestido de tenis', badge: 'Shorts aparte', options: 'Logo, talla y etiqueta de cuidado' },
+  'WWK26675-WF': { title: 'Mono acampanado', badge: 'Estampado animal', options: 'Etiqueta colgante, color y bolsa' },
+  'FCK9658': { title: 'Pantalón ancho', badge: 'Cintura con cordón', options: 'Logo, caja de color y diseño' },
+  'WWK26526gb': { title: 'Camiseta deportiva', badge: 'Escote cuadrado', options: 'Etiqueta de cuidado, etiqueta colgante y talla' },
   '26088': { title: 'Falda pantalón', badge: 'Cintura festoneada', options: 'Logo, etiqueta colgante y bolsa' },
   'WWK26688': { title: 'Top cruzado', badge: 'Ribete de leopardo', options: 'Color, talla y diseño' },
   '2672': { title: 'Mono de yoga', badge: 'Espalda abierta', options: 'Logo, etiqueta de cuidado y caja de color' },
@@ -52,6 +56,10 @@ const arrivals: Record<string, { title: string; badge: string; options: string }
   'FZK5129': { title: 'Capri de pernera ancha', badge: 'Cintura ajustable', options: 'Logo, etiqueta de cuidado y caja de color' },
   'FDK9656-1': { title: 'Shorts de cintura vichy', badge: 'Cintura plegable', options: 'Etiqueta colgante, etiqueta de cuidado y bolsa' },
 } : {
+  'QS6B0122': { title: 'Tennis dress', badge: 'Separate shorts', options: 'Logo, size and care label' },
+  'WWK26675-WF': { title: 'Flare jumpsuit', badge: 'Leopard print', options: 'Hang tag, color and packaging bag' },
+  'FCK9658': { title: 'Wide-leg pants', badge: 'Drawstring waist', options: 'Logo, color box and design' },
+  'WWK26526gb': { title: 'Workout top', badge: 'Square neck', options: 'Care label, hang tag and size' },
   '26088': { title: 'Tennis skort', badge: 'Scalloped waist', options: 'Logo, hang tag and packaging bag' },
   'WWK26688': { title: 'Cross-back tank', badge: 'Leopard trim', options: 'Color, size and design' },
   '2672': { title: 'Yoga jumpsuit', badge: 'Low open back', options: 'Logo, care label and color box' },

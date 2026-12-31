@@ -124,6 +124,9 @@ function describe(html, rows, lang, rootList=false) {
       const before=new Map((page.mainEntity?.itemListElement??[]).map(v=>[v.item?.identifier,v.item]));
       page.mainEntity={'@type':'ItemList',numberOfItems:rows.length,itemListElement:rows.map(({p,name,url},i)=>{
         const item={...before.get(p.styleCode),'@type':'Thing',name,identifier:p.styleCode,image:new URL(p.image,site).href};
+        // A corrected name can also invalidate the archived ItemList description.
+        const description = labels.get(p.styleCode)?.description?.[lang];
+        if (description && item.description) item.description = description;
         if (url) item.url=site+url;
         else delete item.url;
         return {'@type':'ListItem',position:i+1,item};

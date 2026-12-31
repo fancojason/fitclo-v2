@@ -1,6 +1,14 @@
 // Reviewed labels for stock not yet included in the original ES/DE catalogs.
 // Membership, units, media and detail URLs always come from the live build.
 export const labels = new Map([
+  ['FWX2551', {
+    es: 'Sujetador deportivo de escote redondo con tirante al cuello',
+    de: 'Neckholder-Sport-BH mit U-Ausschnitt',
+    description: {
+      es: 'El tirante fino rodea el cuello y deja al descubierto la parte superior de la espalda.',
+      de: 'Das schmale Trägerband verläuft um den Nacken und lässt den oberen Rücken frei.',
+    },
+  }],
   ['QS6B0122', { es: 'Vestido de tenis de manga larga con media cremallera', de: 'Langarm-Tenniskleid mit kurzem Reißverschluss' }],
   ['WWK26675-WF', { es: 'Mono deportivo de leopardo con cremallera y pernera acampanada', de: 'Sportoverall mit Leopardenmuster, Frontreißverschluss und Schlagbein' }],
   ['FCK9658', { es: 'Pantalón ancho de yoga con cintura en contraste y cordón', de: 'Weite Yogahose mit Kontrastbund und Kordelzug' }],

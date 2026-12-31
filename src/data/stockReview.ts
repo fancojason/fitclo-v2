@@ -413,7 +413,7 @@ const reviews: Record<string, Review> = {
   },
   "FWX2551": {
     "path": "/products/fwx2551/",
-    "check": "Measure the strap width at the shoulder and the front scoop depth. Ask for an inside view of your selected color to confirm the cup construction before labeling it.",
+    "check": "Try a forward bend and an overhead reach. Check for pressure at the neck and whether the underband stays in place. Ask for an inside view to confirm the cup construction.",
     "colors": [
       "Black",
       "Burgundy",

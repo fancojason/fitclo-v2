@@ -21,7 +21,7 @@ export function GET() {
     '[Activewear sourcing questions](https://www.fitcloo.com/activewear-sourcing-questions/): Compare named styles, mixed sizes, order minimums, logo approvals, sample fees, freight and repeat orders.',
     '',
     '## Product comparisons and sample questions',
-    '- [Sports bra construction](https://www.fitcloo.com/products/sports-bras/) — Compare the butterfly back on WXYY489, wide straps on FWX2551 and the B3086 printed bra. Assess support with a fitted sample.',
+    '- [Sports bra construction](https://www.fitcloo.com/products/sports-bras/) — Compare the butterfly back on WXYY489, the slim halter strap on FWX2551 and the B3086 printed bra. Assess support with a fitted sample.',
     '- [Fabric comparison](https://www.fitcloo.com/blogs/fabrics/) — Ask for composition and finished weight by color before comparing the opacity and recovery of 5496 and CK6258.',
     '- [Wholesale catalog](https://www.fitcloo.com/products/) — Search by style code. Quantities are catalog references. Confirm prices, variants and stock before ordering.',
     '',

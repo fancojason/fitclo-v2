@@ -1248,10 +1248,31 @@ const reviewPaths = new Map([
   ]
 ]);
 
+// FWX2551 is a halter. Use the reviewed name on the two catalog surfaces
+// that mirror its English card, including the alt text and accessible chat label.
+const halterLabels = {
+  nl: ['Halter-sportbeha met ronde hals', 'model', 'Chat met Fitclo over de halter-sportbeha met ronde hals'],
+  'pt-br': ['Top esportivo frente única com decote redondo', 'modelo', 'Fale com a Fitclo sobre o top esportivo frente única com decote redondo'],
+  ru: ['Спортивный топ с круглым вырезом и бретелью через шею', 'модель', 'Обсудить с Fitclo спортивный топ с круглым вырезом и бретелью через шею'],
+};
+
 export function stockSetCopy(locale, path, html) {
-  if ((path === '/products/' || path === '/products/jackets/') && html.includes('/images/products/reference/fwt3619/navy-front.webp')) {
-    const i = ['nl','pt-br','ru'].indexOf(locale);
-    if (i >= 0) return new Map(styleNotes.map(row => [row[0],row[i+1]]));
+  const catalogNotes = path === '/products/' || path === '/products/jackets/';
+  const catalogBra = path === '/products/' || path === '/products/sports-bras/';
+  const i = ['nl','pt-br','ru'].indexOf(locale);
+  if (i >= 0 && (catalogNotes || catalogBra)) {
+    const copy = new Map();
+    if (catalogNotes && html.includes('/images/products/reference/fwt3619/navy-front.webp')) {
+      for (const row of styleNotes) copy.set(row[0], row[i+1]);
+    }
+    if (catalogBra && html.includes('data-wa-product-code="FWX2551"')) {
+      const [name, model, chat] = halterLabels[locale];
+      const source = 'Scoop-Neck Halter Sports Bra';
+      copy.set(source, name);
+      copy.set(source + ', style FWX2551', name + ', ' + model + ' FWX2551');
+      copy.set('Chat with Fitclo about ' + source, chat);
+    }
+    if (copy.size) return copy;
   }
   const reviewed = reviewPaths.get(path);
   if (reviewed && html.includes('data-set-actions="' + reviewed + '"')) return reviewCopy.get(locale);

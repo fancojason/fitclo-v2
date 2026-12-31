@@ -5,7 +5,7 @@ import { businessFacts as terms } from './businessFacts';
 
 export const questions = [
   ['bra-strap-fit','Fit','Do wider straps guarantee a higher support level?',
-   'No. Compare the wide straps on FWX2551 and the butterfly back on WXYY489 in the same size. Ask for underband measurements and cup construction. Check band movement and strap pressure in the activity your customers perform before making a support claim.',
+   'No. Try the halter style FWX2551 and the butterfly-back style WXYY489 in the same size. Ask for underband measurements and cup construction. Check band movement and strap pressure in the activity your customers perform before making a support claim.',
    'Please quote fit samples for both bras and confirm band measurements, strap widths and pad options for sizes S and L.', ['FWX2551','WXYY489']],
   ['bra-or-set','Stock','Can I order a sports bra alone and as a matching set?',
    'B3086 is the separate bra reference. B3086+K7013 pairs a bra with capri leggings. Request a price per bra and a separate price per complete set. Confirm the print lot, component sizes and whether the same colors will be available for replenishment.',

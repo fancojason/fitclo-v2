@@ -1,4 +1,10 @@
 export const productDetailLinks: Record<string, string> = {
+  'half-zip-long-sleeve-tennis-dress-qs6b0122': '/products/qs6b0122/',
+  'leopard-print-zip-front-flare-jumpsuit-wwk26675-wf': '/products/wwk26675-wf/',
+  'contrast-waist-drawstring-yoga-pants-fck9658': '/products/fck9658/',
+  'square-neck-long-sleeve-workout-top-wwk26526gb': '/products/wwk26526gb/',
+  'polka-dot-sports-bra-foldover-shorts-set-1637-5918': '/products/1637-5918/',
+  'high-waist-side-pocket-tennis-skort-qz1364': '/products/qz1364/',
   'scalloped-waist-tennis-skort-26088': '/products/26088/',
   'leopard-trim-cross-back-workout-tank-wwk26688': '/products/wwk26688/',
   'long-sleeve-open-back-jumpsuit-2672': '/products/2672/',

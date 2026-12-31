@@ -1,0 +1,10 @@
+---
+import StockSetGuide from '../../components/StockSetGuide.astro';
+---
+<StockSetGuide sku="FCK9658" />
+
+<style is:global>
+  .gallery .stage .magnify { top: 12px; left: 12px; bottom: auto; right: auto; }
+  @media (max-width: 640px) { .gallery .stage .magnify { width: 34px; height: 34px; } }
+  @media (min-width: 641px) { #colors .palette { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

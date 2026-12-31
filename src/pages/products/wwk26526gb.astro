@@ -1,0 +1,11 @@
+---
+import StockSetGuide from '../../components/StockSetGuide.astro';
+---
+<StockSetGuide sku="WWK26526gb" />
+
+<style is:global>
+  [data-set-code="WWK26526gb"] :is(.heading .eyebrow span, #colors .eyebrow, #brief .eyebrow) { text-transform: none; }
+  @media (min-width: 641px) { #colors .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 940px; margin-inline: auto; } }
+  @media (max-width: 640px) { #colors .palette button:last-child { grid-column: 1 / -1; width: calc(50% - 7px); justify-self: center; } }
+  .gallery:has([data-view="cover"][aria-pressed="true"]) .stage .magnify { top: 14px; bottom: auto; }
+</style>

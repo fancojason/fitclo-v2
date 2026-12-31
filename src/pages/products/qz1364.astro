@@ -1,0 +1,12 @@
+---
+import StockSetGuide from '../../components/StockSetGuide.astro';
+---
+<StockSetGuide sku="QZ1364" />
+
+<style is:global>
+  @media (min-width: 1080px) { #colors .palette.many { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; } }
+  @media (min-width: 641px) and (max-width: 1079px) { #colors .palette.many { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  #colors .palette.many .frame { width: 100%; }
+  @media (max-width: 640px) { #colors .palette button:last-child { grid-column: 1 / -1; width: calc(50% - 7px); justify-self: center; } }
+  .gallery:has([data-view="cover"][aria-pressed="true"]) .stage .magnify { top: 14px; bottom: auto; }
+</style>

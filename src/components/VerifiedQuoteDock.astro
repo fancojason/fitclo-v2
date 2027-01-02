@@ -1,0 +1,120 @@
+<!-- Render only inside the English stock actions. Keep the original link and
+     its product, quantity and analytics handlers. The header owns WhatsApp. -->
+<style is:inline>
+  @media (max-width: 1023px) {
+    /* Hide the pill before scripts run, including on a slow first load. */
+    html:lang(en) body .floating-controls:not([data-quote-style]) > .quote-float {
+      display: none;
+    }
+    html:lang(en) body .floating-controls[data-quote-style]:not([hidden]) {
+      /* Override the shared mobile pill's inset without changing other pages. */
+      inset: auto 0 0 !important;
+      width: auto;
+      max-width: none;
+      gap: 12px;
+      padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      box-sizing: border-box;
+      border-top: 1px solid #ffffff21;
+      background: #0e1013;
+      box-shadow: 0 -6px 20px #0002;
+      pointer-events: auto;
+    }
+    html:lang(en) body .floating-controls[data-quote-style]::before {
+      content: "";
+      order: -2;
+      flex: 0 0 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: #202227 var(--quote-photo) center / contain no-repeat;
+    }
+    html:lang(en) body .floating-controls[data-quote-style]::after {
+      content: attr(data-quote-style);
+      order: -1;
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      min-width: 0;
+      margin-right: auto;
+      color: #ecebed;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    html:root:lang(en) body .floating-controls[data-quote-style] > .quote-float {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
+      min-height: 45px;
+      gap: 7px;
+      padding: 8px 16px;
+      transition: background-color .15s;
+    }
+    html:root body .floating-controls[data-quote-style] > .quote-float span {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    /* Keep the reading area clear when focus, a menu or a dialog takes over. */
+    html:lang(en) body:has(:is(input,select,textarea,[contenteditable]):focus, .buyer-menu[open], dialog[open]) .floating-controls[data-quote-style],
+    html:lang(en) body .floating-controls[data-quote-style][hidden] {
+      display: none;
+    }
+    html:has(.floating-controls[data-quote-style]) {
+      scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+  }
+  @media (max-width: 374px), (max-height: 480px) {
+    html:lang(en) body .floating-controls[data-quote-style]::before {
+      display: none;
+    }
+  }
+  @media (max-width: 389px), (max-height: 480px) {
+    /* Allow a full two-part style code alongside the fixed-width action. */
+    html:lang(en) body .floating-controls[data-quote-style]::after {
+      font-size: clamp(13px, 3.75vw, 14px);
+    }
+    html:root:lang(en) body .floating-controls[data-quote-style] > .quote-float {
+      padding-inline: 12px;
+    }
+  }
+</style>
+<script is:inline type="module">
+  const actions = document.querySelector('[data-english-quote] [data-set-actions]');
+  const intro = actions?.closest('div.grid');
+  const sku = actions?.dataset.setActions;
+  const dock = document.querySelector('.floating-controls');
+  const link = dock?.querySelector('a.quote-float');
+  const compact = matchMedia('(max-width: 1023px)');
+
+  if (intro && sku && link && document.documentElement.lang === 'en' && 'IntersectionObserver' in window) {
+    // Observe the full overview, not a tiny sentinel that an anchor jump can skip.
+    // Include the color chart and inline WhatsApp action in that protected area.
+    const photo = intro.querySelector('figure img');
+    const end = document.querySelectorAll('#customization ~ section, #customization ~ aside, footer');
+    const visible = new Set();
+    let passed = false;
+    function sync() {
+      const show = compact.matches && passed && visible.size === 0;
+      if (show) {
+        dock.dataset.quoteStyle = sku;
+        if (photo) dock.style.setProperty('--quote-photo', 'url(' + JSON.stringify(photo.src) + ')');
+      } else {
+        delete dock.dataset.quoteStyle;
+        dock.style.removeProperty('--quote-photo');
+      }
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === intro) {
+          passed = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+        } else if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      sync();
+    });
+    observer.observe(intro);
+    end.forEach(el => observer.observe(el));
+    compact.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+  }
+</script>

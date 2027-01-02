@@ -1,6 +1,7 @@
 ---
 import { stockReview } from '../data/stockReview';
 import StockSetActions from './StockSetActions.astro';
+import VerifiedQuoteDock from './VerifiedQuoteDock.astro';
 import { stockSetUpdates, stockQuestions } from '../data/stockSetUpdates';
 import StockSample from './StockSample.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -133,7 +134,10 @@ const breadcrumbSchema = {
             <div><dt class="text-xs text-[#d8b456]">Current variants</dt><dd class="mt-2 font-semibold">Confirm colors, sizes and live stock</dd></div>
           </dl>
           )}
-          {guide || review ? <div data-english-quote><StockSetActions single={!isSet} sku={product.styleCode} /></div> : (
+          {guide || review ? <div data-english-quote>
+            <StockSetActions single={!isSet} sku={product.styleCode} />
+            <VerifiedQuoteDock />
+          </div> : (
           <a data-english-quote href={'/inquiry/#bulk='+encodeURIComponent(product.styleCode)} class="mr-3 mt-8 inline-flex min-h-12 items-center border border-[#d8b456] px-6 font-bold text-[#efcc83]">Request a written quote</a>
           )}
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex min-h-12 items-center bg-[#d8b456] px-6 font-bold text-[#101010]">Ask about style {product.styleCode}</a>
